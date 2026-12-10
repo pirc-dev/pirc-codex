@@ -19239,9 +19239,9 @@ function standIn(agent, first) {
     if (!content.some((b2) => b2.type === "text") && e.answer) content.push({ type: "text", text: e.answer });
     (e.toolUses ?? []).forEach((u2, i2) => content.push({ type: "toolCall", id: a2.tools[i2]?.id ?? u2.id, name: a2.tools[i2]?.name ?? u2.name, arguments: u2.input ?? {} }));
     if (e.usage) {
-      const { input, output, cacheRead, cacheWrite } = e.usage;
-      a2.message.usage = { ...emptyUsage(), input, output, cacheRead, cacheWrite, totalTokens: input + output + cacheRead + cacheWrite };
-      state.context = input + cacheRead + cacheWrite + output;
+      const { input: input2, output, cacheRead, cacheWrite } = e.usage;
+      a2.message.usage = { ...emptyUsage(), input: input2, output, cacheRead, cacheWrite, totalTokens: input2 + output + cacheRead + cacheWrite };
+      state.context = input2 + cacheRead + cacheWrite + output;
     }
     a2.message.stopReason = e.stopReason ?? "stop";
     live()?.onMessageEnd(a2.message);
@@ -19300,6 +19300,35 @@ function standIn(agent, first) {
     } finally {
       closers.delete(id);
     }
+  }
+  async function input(id, title, placeholder = "") {
+    const closing = new AbortController();
+    closers.set(id, () => closing.abort());
+    try {
+      return await ui.input(title, placeholder, { signal: closing.signal });
+    } finally {
+      closers.delete(id);
+    }
+  }
+  function questionnaire(id, questions) {
+    return new Promise((resolve2) => {
+      const done = (v2) => {
+        off();
+        closers.delete(id);
+        resolve2(v2);
+      };
+      const off = pi.events.on("rpiv:ask-user:answer", (d2) => {
+        const a2 = d2;
+        if (a2.toolCallId !== id) return;
+        pi.events.emit("rpiv:ask-user:answer-result", { requestId: a2.requestId, ok: true });
+        done(a2.cancel ? void 0 : { answers: a2.answers ?? [], ...a2.globalNote ? { globalNote: a2.globalNote } : {} });
+      });
+      closers.set(id, () => {
+        pi.events.emit("rpiv:ask-user:blocked", { active: false, toolCallId: id });
+        done(void 0);
+      });
+      pi.events.emit("rpiv:ask-user:prompt", { toolCallId: id, questions });
+    });
   }
   const closeQuestion = (id) => closers.get(id)?.();
   let link;
@@ -19382,6 +19411,7 @@ function standIn(agent, first) {
     link = linkPircd();
     host.dialogs.install(ui, () => host.dialogs);
     host.widgets.install(ui, () => host.widgets);
+    host.dialogs.listen(pi.events);
     host.bind(pi, ctx, { type: "session_start", reason: "startup" });
     const l2 = live();
     if (l2) {
@@ -19420,13 +19450,15 @@ function standIn(agent, first) {
     context,
     history,
     select,
+    input,
+    questionnaire,
     closeQuestion,
     announce: () => live()?.onAnnouncementChanged()
   };
 }
 
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.5.3-dev+b65aef477552" : "dev";
+var VERSION = true ? "0.5.3-dev+146f99d3473f" : "dev";
 var HERE = dirname5(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join9(homedir3(), ".codex");
 async function hook() {
@@ -19604,6 +19636,7 @@ async function bridge(thread) {
     }
   }
   function started(item) {
+    if (item.type === "fileChange") changing.set(item.id, (item.changes ?? []).map((c2) => c2.path));
     if (item.type === "agentMessage" || item.type === "reasoning") return;
     const call = tool(item);
     if (call) s2.toolCall(item.id, call.name, call.args);
@@ -19628,12 +19661,82 @@ async function bridge(thread) {
       }
     }
   }
-  async function approval(id, method, p2) {
-    const what = method === "item/fileChange/requestApproval" ? `Allow Codex to change files?${p2.reason ? ` ${p2.reason}` : ""}` : `Allow Codex to run: ${p2.command ?? "a command"}?${p2.reason ? ` (${p2.reason})` : ""}`;
-    const pick = await s2.select(String(id), what.slice(0, 400), ["Yes", "Yes, for this session", "No"]);
-    if (pick === void 0) return;
-    const decision = pick === "Yes" ? "accept" : pick === "No" ? "decline" : "acceptForSession";
-    send({ id, result: { decision } });
+  async function choose(id, title, choices) {
+    const pick = await s2.select(String(id), title.slice(0, 400), choices.map((c3) => c3.label));
+    const c2 = choices.find((x2) => x2.label === pick);
+    if (c2) send({ id, result: c2.reply });
+  }
+  const who = (p2) => p2.threadId && p2.threadId !== thread ? "A subagent of Codex" : "Codex";
+  const changing = /* @__PURE__ */ new Map();
+  function approval(id, method, p2) {
+    const decide = (decision) => ({ decision });
+    if (method === "item/fileChange/requestApproval") {
+      const paths = changing.get(p2.itemId) ?? [];
+      const title2 = `Allow ${who(p2)} to change ${paths.length ? paths.join(", ") : "files"}?${p2.reason ? ` (${p2.reason})` : ""}`;
+      return choose(id, title2, [
+        { label: "Yes", reply: decide("accept") },
+        { label: "Yes, for this session", reply: decide("acceptForSession") },
+        { label: "No, and tell Codex what to do differently", reply: decide("cancel") },
+        { label: "No, carry on", reply: decide("decline") }
+      ]);
+    }
+    const kind = p2.kind ?? "command";
+    const net = p2.networkApprovalContext;
+    const title = kind === "writeStdin" ? `Allow ${who(p2)} to type into: ${p2.command ?? "a running command"}?` : net ? `Allow ${who(p2)} to reach ${net.host} (${net.protocol})${p2.command ? ` for: ${p2.command}` : ""}?` : `Allow ${who(p2)} to run: ${p2.command ?? "a command"}${p2.cwd ? ` in ${p2.cwd}` : ""}?`;
+    const choices = [{ label: "Yes", reply: decide("accept") }];
+    if (kind !== "humanCommand") {
+      choices.push({ label: "Yes, for this session", reply: decide("acceptForSession") });
+      const rule = p2.proposedExecpolicyAmendment;
+      if (rule?.length) choices.push({ label: `Yes, and don't ask again for commands that start with: ${rule.join(" ")}`, reply: decide({ acceptWithExecpolicyAmendment: { execpolicy_amendment: rule } }) });
+      for (const a2 of p2.proposedNetworkPolicyAmendments ?? []) {
+        choices.push({ label: `${a2.action === "deny" ? "Always block" : "Always allow"} ${a2.host}`, reply: decide({ applyNetworkPolicyAmendment: { network_policy_amendment: a2 } }) });
+      }
+    }
+    choices.push({ label: "No, and tell Codex what to do differently", reply: decide("cancel") }, { label: "No, carry on", reply: decide("decline") });
+    return choose(id, `${title}${p2.reason ? ` (${p2.reason})` : ""}`, choices);
+  }
+  function permissions(id, p2) {
+    const asked = p2.permissions ?? {};
+    const what = [
+      ...(asked.fileSystem?.write ?? asked.fileSystem?.writableRoots ?? []).map((r2) => `write ${r2}`),
+      ...(asked.fileSystem?.read ?? asked.fileSystem?.readableRoots ?? []).map((r2) => `read ${r2}`),
+      ...asked.network ? ["network access"] : []
+    ];
+    const title = `${who(p2)} asks for more access${what.length ? `: ${what.join(", ")}` : ""}${p2.reason ? ` (${p2.reason})` : ""}`;
+    return choose(id, title, [
+      { label: "Allow for this turn", reply: { permissions: asked, scope: "turn" } },
+      { label: "Allow for this session", reply: { permissions: asked, scope: "session" } },
+      { label: "No", reply: { permissions: {} } }
+    ]);
+  }
+  async function questions(id, p2) {
+    const answers = {};
+    const qs = p2.questions ?? [];
+    for (const [n2, q2] of qs.entries()) {
+      const qid = `${id}:${n2}`;
+      const title = `${q2.header ? `${q2.header}: ` : ""}${q2.question}`;
+      if (q2.isSecret) {
+        await s2.select(qid, `${title} (a secret: answer it at the computer)`, ["I'll answer it at the computer"]);
+        return;
+      }
+      let answer;
+      if (q2.options?.length) {
+        const other = "Something else\u2026";
+        const labels = q2.options.map((o2) => o2.description ? `${o2.label}: ${o2.description}` : o2.label);
+        const pick = await s2.select(qid, title, q2.isOther ? [...labels, other] : labels);
+        if (pick === void 0) return;
+        answer = pick === other ? await s2.input(`${qid}:other`, title) : q2.options[labels.indexOf(pick)]?.label;
+      } else {
+        answer = await s2.input(qid, title);
+      }
+      if (answer === void 0) return;
+      answers[q2.id] = { answers: [answer] };
+    }
+    send({ id, result: { answers } });
+  }
+  function elicitation(id, p2) {
+    const what = p2.message ?? p2.request?.message ?? "asks for input";
+    return choose(id, `MCP server ${p2.serverName}: ${what} (answer it at the computer)`, [{ label: "Decline", reply: { action: "decline" } }]);
   }
   let closed = false;
   function quit() {
@@ -19643,6 +19746,17 @@ async function bridge(thread) {
     release();
     ws.close();
     setTimeout(() => process.exit(0), 500).unref();
+  }
+  const family = /* @__PURE__ */ new Set([thread]);
+  function noteChild(item) {
+    if (item?.type === "collabAgentToolCall") for (const t3 of item.receiverThreadIds ?? []) family.add(t3);
+  }
+  function closeAll(id) {
+    s2.closeQuestion(id);
+    for (let n2 = 0; n2 < 10; n2++) {
+      s2.closeQuestion(`${id}:${n2}`);
+      s2.closeQuestion(`${id}:${n2}:other`);
+    }
   }
   ws.on("message", (data) => {
     let m2;
@@ -19659,17 +19773,43 @@ async function bridge(thread) {
       return;
     }
     const p2 = m2.params ?? {};
-    if (p2.threadId !== void 0 && p2.threadId !== thread) {
+    if (m2.method === "thread/started" && p2.thread?.parentThreadId && family.has(p2.thread.parentThreadId)) family.add(p2.thread.id);
+    if (p2.threadId !== void 0 && !family.has(p2.threadId)) {
       return;
     }
     try {
+      if (p2.threadId !== void 0 && p2.threadId !== thread) {
+        noteChild(p2.item);
+        switch (m2.method) {
+          case "item/started":
+            if (p2.item?.type === "fileChange") changing.set(p2.item.id, (p2.item.changes ?? []).map((c2) => c2.path));
+            return;
+          case "item/commandExecution/requestApproval":
+          case "item/fileChange/requestApproval":
+            return void approval(m2.id, m2.method, p2);
+          case "item/permissions/requestApproval":
+            return void permissions(m2.id, p2);
+          case "item/tool/requestUserInput":
+            return void questions(m2.id, p2);
+          case "mcpServer/elicitation/request":
+            return void elicitation(m2.id, p2);
+          case "serverRequest/resolved":
+            return closeAll(String(p2.requestId));
+        }
+        return;
+      }
+      noteChild(p2.item);
       switch (m2.method) {
         case "turn/started":
           turn = p2.turn?.id;
           return s2.working(true);
-        case "turn/completed":
+        case "turn/completed": {
           turn = void 0;
+          const st2 = p2.turn?.status;
+          if (st2 === "failed") s2.stepEnd({ answer: `Codex: the turn failed${p2.turn?.error?.message ? `: ${p2.turn.error.message}` : ""}`, stopReason: "error" }, true);
+          else if (st2 === "interrupted") s2.stepEnd({ stopReason: "aborted" });
           return s2.working(false);
+        }
         case "item/started":
           return started(p2.item);
         case "item/completed":
@@ -19687,8 +19827,14 @@ async function bridge(thread) {
         case "item/commandExecution/requestApproval":
         case "item/fileChange/requestApproval":
           return void approval(m2.id, m2.method, p2);
+        case "item/permissions/requestApproval":
+          return void permissions(m2.id, p2);
+        case "item/tool/requestUserInput":
+          return void questions(m2.id, p2);
+        case "mcpServer/elicitation/request":
+          return void elicitation(m2.id, p2);
         case "serverRequest/resolved":
-          return s2.closeQuestion(String(p2.requestId));
+          return closeAll(String(p2.requestId));
         case "thread/closed":
           return quit();
       }
