@@ -3720,7 +3720,7 @@ var require_websocket_server = __commonJS({
 
 // extension/src/codex/bridge.ts
 import { spawn as spawn2 } from "node:child_process";
-import { mkdirSync as mkdirSync7, readFileSync as readFileSync6, renameSync as renameSync6, writeFileSync as writeFileSync6, rmSync as rmSync4, existsSync as existsSync7 } from "node:fs";
+import { mkdirSync as mkdirSync7, readFileSync as readFileSync7, renameSync as renameSync6, writeFileSync as writeFileSync6, rmSync as rmSync4, existsSync as existsSync7 } from "node:fs";
 import { homedir as homedir3, tmpdir as tmpdir2 } from "node:os";
 import { dirname as dirname6, join as join10, resolve as resolve2, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15025,8 +15025,11 @@ function rexFollow(env = process.env, start = spawn) {
     };
   };
 }
-async function detectPlace(env = process.env, seen) {
-  const rex = await rexHere(env, run);
+function placeInfo(p2) {
+  return p2 ? { kind: p2.kind, group: p2.group, groupNumber: p2.groupNumber, window: p2.window, windowNumber: p2.windowNumber, pane: p2.pane, display: p2.display } : void 0;
+}
+async function detectPlace(env = process.env, seen, pid = process.pid) {
+  const rex = await rexHere(env, run, void 0, pid);
   seen?.(rex);
   return (rex && rexPlace(rex)) ?? await herdrPlace(env) ?? await tmuxPlace(env);
 }
@@ -16689,12 +16692,12 @@ var Subagents = class {
       })
     ];
     this.resync();
-    const look = setInterval(() => {
+    const look2 = setInterval(() => {
       if (this.list().some((k2) => k2.status === 5)) this.resync();
     }, QUEUED_LOOK_MS);
-    look.unref?.();
+    look2.unref?.();
     return () => {
-      clearInterval(look);
+      clearInterval(look2);
       for (const off of offs) off();
       if (this.bus === bus) this.bus = void 0;
     };
@@ -23253,6 +23256,10 @@ var CodexSession = class {
     return this.turn ? `t.${this.turn}` : `t${this.turns}`;
   }
   // --- the session as resumed ------------------------------------------------
+  /** The terminal's place changed: the info says the new one. */
+  placeChanged() {
+    if (this.model) this.model.infoChange({ place: placeInfo(this.o.place?.()) });
+  }
   /** The session from `thread/resume`'s answer, with Codex's models. */
   start(thread, resumed, models) {
     this.thread = thread;
@@ -23277,6 +23284,7 @@ var CodexSession = class {
       modelLabel: this.current?.name ?? String(resumed.model ?? ""),
       effortLabel: this.effort,
       deliveries: [1, 2],
+      place: placeInfo(this.o.place?.()),
       muted: marks2?.muted === true,
       pinned: marks2?.pinned ?? 0,
       hidden: marks2?.hidden === true
@@ -23806,6 +23814,21 @@ var CodexSession = class {
     };
   }
 };
+function pastOf(r2, skip) {
+  const ms3 = (s2) => BigInt(Math.max(0, Math.floor(Number(s2) * 1e3) || 0));
+  return {
+    agent: "codex",
+    next: typeof r2.nextCursor === "string" ? r2.nextCursor : "",
+    sessions: (Array.isArray(r2.data) ? r2.data : []).filter((t2) => typeof t2.id === "string" && t2.id !== skip && !t2.ephemeral).map((t2) => ({
+      id: t2.id,
+      title: typeof t2.name === "string" ? t2.name : "",
+      folder: typeof t2.cwd === "string" ? t2.cwd : "",
+      firstPrompt: (typeof t2.preview === "string" ? t2.preview : "").trim().split("\n")[0].slice(0, 200),
+      createdAt: ms3(t2.createdAt),
+      modifiedAt: ms3(t2.updatedAt ?? t2.createdAt)
+    }))
+  };
+}
 function toolOf(item) {
   switch (item.type) {
     case "commandExecution":
@@ -23886,8 +23909,94 @@ function previewText(text, attachments) {
   return photos > 1 ? `${photos} images` : photos ? "An image" : "";
 }
 
+// extension/src/codex/terminal.ts
+import { readFileSync as readFileSync6, readlinkSync } from "node:fs";
+import { basename as basename3 } from "node:path";
+var PLACE_KEYS = ["TMUX", "TMUX_PANE", "TMUX_TMPDIR", "REX_BLOCK", "REX_SERVER", "REX_SESSION", "REX_BIN_DIR", "HERDR_ENV", "HERDR_PANE_ID", "HERDR_SOCKET_PATH"];
+var HEADLESS = /* @__PURE__ */ new Set(["exec", "e", "app-server", "mcp", "mcp-server", "login", "logout", "apply", "a", "sandbox", "debug", "completion", "cloud", "features", "help", "proto", "responses-api-proxy", "stdio-to-uds", "generate-ts", "generate-json-schema"]);
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function terminals(procs) {
+  const out = [];
+  for (const p2 of procs) {
+    let a2 = p2.args;
+    if (a2.length > 1 && basename3(a2[0]) === "node") a2 = a2.slice(1);
+    if (basename3(a2[0] ?? "") !== "codex") continue;
+    if (HEADLESS.has(a2[1] ?? "")) continue;
+    out.push({ ...p2, args: a2 });
+  }
+  const pids = new Set(out.map((p2) => p2.pid));
+  return out.filter((p2) => !pids.has(p2.ppid));
+}
+function terminalOf(thread, folder2, ts) {
+  const named2 = ts.filter((t2) => t2.args.includes(thread));
+  if (named2.length) return named2.length === 1 ? named2[0] : void 0;
+  const here = ts.filter((t2) => t2.cwd === folder2 && !t2.args.some((a2) => UUID.test(a2)));
+  return here.length === 1 ? here[0] : void 0;
+}
+function placeVars(line) {
+  const out = {};
+  let last;
+  for (const w2 of line.split(" ")) {
+    const m2 = /^([A-Z_][A-Z0-9_]*)=(.*)$/.exec(w2);
+    if (m2) {
+      last = m2[1];
+      out[last] = m2[2];
+    } else if (last) {
+      out[last] += ` ${w2}`;
+    }
+  }
+  return Object.fromEntries(Object.entries(out).filter(([k2]) => PLACE_KEYS.includes(k2)));
+}
+var look = {
+  run,
+  async cwd(pid) {
+    if (process.platform === "linux") {
+      try {
+        return readlinkSync(`/proc/${pid}/cwd`);
+      } catch {
+        return void 0;
+      }
+    }
+    try {
+      const out = await run("lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"], process.env);
+      return out.split("\n").find((l2) => l2.startsWith("n"))?.slice(1);
+    } catch {
+      return void 0;
+    }
+  },
+  async env(pid) {
+    if (process.platform === "linux") {
+      try {
+        const vars2 = readFileSync6(`/proc/${pid}/environ`, "utf8").split("\0");
+        return Object.fromEntries(vars2.map((v2) => [v2.slice(0, v2.indexOf("=")), v2.slice(v2.indexOf("=") + 1)]).filter(([k2]) => PLACE_KEYS.includes(k2)));
+      } catch {
+        return {};
+      }
+    }
+    try {
+      return placeVars((await run("ps", ["-E", "-ww", "-o", "command=", "-p", String(pid)], process.env)).trim());
+    } catch {
+      return {};
+    }
+  },
+  place: (env, pid) => detectPlace(env, void 0, pid)
+};
+async function codexPlace(thread, folder2, l2 = look) {
+  const procs = [];
+  for (const line of (await l2.run("ps", ["-A", "-ww", "-o", "pid=,ppid=,args="], process.env)).split("\n")) {
+    const m2 = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);
+    if (m2) procs.push({ pid: Number(m2[1]), ppid: Number(m2[2]), args: m2[3].trim().split(/\s+/) });
+  }
+  const ts = await Promise.all(terminals(procs).map(async (t3) => ({ ...t3, cwd: await l2.cwd(t3.pid) })));
+  const t2 = terminalOf(thread, folder2, ts);
+  if (!t2) return void 0;
+  const env = { ...process.env };
+  for (const k2 of PLACE_KEYS) delete env[k2];
+  return l2.place({ ...env, ...await l2.env(t2.pid) }, t2.pid);
+}
+
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.7.1-test.40" : "dev";
+var VERSION = true ? "0.7.1-test.43" : "dev";
 var HERE = dirname6(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join10(homedir3(), ".codex");
 var MARKS = join10(dirname6(configPath()), "codex-sessions");
@@ -23895,7 +24004,7 @@ var marks = {
   read(id) {
     if (!/^[\w-]+$/.test(id)) return void 0;
     try {
-      const m2 = JSON.parse(readFileSync6(join10(MARKS, `${id}.json`), "utf8"));
+      const m2 = JSON.parse(readFileSync7(join10(MARKS, `${id}.json`), "utf8"));
       return { muted: m2.muted === true, pinned: typeof m2.pinned === "number" && Number.isFinite(m2.pinned) && m2.pinned > 0 ? m2.pinned : 0, hidden: m2.hidden === true };
     } catch {
       return void 0;
@@ -23926,7 +24035,7 @@ function savePhoto(sessionId, data, mediaType) {
 function readPhoto(path2) {
   if (!resolve2(path2).startsWith(PHOTOS + sep)) return void 0;
   try {
-    return readFileSync6(path2);
+    return readFileSync7(path2);
   } catch {
     return void 0;
   }
@@ -23944,7 +24053,7 @@ function claim(thread) {
   mkdirSync7(dir, { recursive: true, mode: 448 });
   const file = join10(dir, `${thread.replace(/[^A-Za-z0-9-]/g, "")}.pid`);
   if (existsSync7(file)) {
-    const pid = Number(readFileSync6(file, "utf8"));
+    const pid = Number(readFileSync7(file, "utf8"));
     try {
       if (pid && pid !== process.pid) {
         process.kill(pid, 0);
@@ -23956,15 +24065,14 @@ function claim(thread) {
   writeFileSync6(file, String(process.pid));
   return () => {
     try {
-      if (Number(readFileSync6(file, "utf8")) === process.pid) rmSync4(file);
+      if (Number(readFileSync7(file, "utf8")) === process.pid) rmSync4(file);
     } catch {
     }
   };
 }
 var EFFORT = { off: "none", minimal: "minimal", low: "low", medium: "medium", high: "high", xhigh: "xhigh" };
-var PLACE = ["TMUX", "TMUX_PANE", "TMUX_TMPDIR", "REX_BLOCK", "REX_SERVER", "REX_SESSION", "HERDR_ENV", "HERDR_PANE_ID", "HERDR_SOCKET_PATH"];
 async function bridge(thread) {
-  for (const k2 of PLACE) delete process.env[k2];
+  for (const k2 of PLACE_KEYS) delete process.env[k2];
   const claimed = claim(thread);
   if (!claimed) return;
   const release = claimed;
@@ -23999,9 +24107,17 @@ async function bridge(thread) {
       resumeArgs: ["resume", "{}"],
       minor: MODEL_MINOR
     }),
-    (line) => s2.host.log(`Codex: ${line}`)
+    (line) => s2.host.log(`Codex: ${line}`),
+    // Every one but this session, newest change first.
+    async (list) => {
+      const r2 = await request2("thread/list", { limit: Math.min(list.max || 50, PAGE_MAX2), cursor: list.cursor || void 0, cwd: list.folder || void 0, sortKey: "updated_at" }).catch((e) => {
+        throw /cursor/i.test(e.message) ? new Refused(INVALID, e.message) : e;
+      });
+      return pastOf(r2, thread);
+    }
   );
   let codex;
+  let places;
   let models = [];
   let model;
   let effort;
@@ -24236,6 +24352,7 @@ async function bridge(thread) {
   function quit() {
     if (closed) return;
     closed = true;
+    places?.stop();
     if (codex) {
       codex.model.ended(1);
       adapter.remove(codex.model.sessionId);
@@ -24382,6 +24499,14 @@ async function bridge(thread) {
   const turns = t2.turns ?? [];
   loadHistory(turns);
   if (pircdSettings(configPath()).model) {
+    const folder2 = String(t2.cwd ?? resumed.cwd ?? "");
+    const p2 = new PlaceTracker(
+      () => codex?.placeChanged(),
+      (e) => s2.log(`where the terminal is: ${e.message ?? e}`),
+      () => codexPlace(thread, folder2)
+    );
+    places = p2;
+    await p2.refresh();
     const c2 = new CodexSession({
       version: VERSION,
       emit: (b2) => adapter.emitter(c2.model.sessionId)(b2),
@@ -24391,11 +24516,13 @@ async function bridge(thread) {
       readPhoto,
       saveFile: (sessionId, client, a2) => a2.path ? files.takeFile(sessionId || "session", client, a2.name, a2.mediaType, a2.path) : files.saveWhole(sessionId || "session", client, a2.name, a2.mediaType, a2.inline),
       launchId: process.env[LAUNCH_ENV],
-      marks
+      marks,
+      place: () => p2.current
     });
     c2.start(thread, resumed, codexModels);
     codex = c2;
     adapter.add(c2.model);
+    p2.watch();
   }
   s2.start({ sessionId: thread, cwd: t2.cwd ?? resumed.cwd, file: t2.path ?? "", name: t2.name ?? void 0, echo: false });
   const last = turns.at(-1);
