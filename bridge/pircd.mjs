@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.5.3-dev+146f99d3473f. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.39. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -2123,7 +2123,7 @@ var require_extension = __commonJS({
       if (dest[name] === void 0) dest[name] = [elem];
       else dest[name].push(elem);
     }
-    function parse(header) {
+    function parse2(header) {
       const offers = /* @__PURE__ */ Object.create(null);
       let params = /* @__PURE__ */ Object.create(null);
       let mustUnescape = false;
@@ -2263,7 +2263,7 @@ var require_extension = __commonJS({
         }).join(", ");
       }).join(", ");
     }
-    module.exports = { format, parse };
+    module.exports = { format, parse: parse2 };
   }
 });
 
@@ -2276,7 +2276,7 @@ var require_websocket = __commonJS({
     var http = __require("http");
     var net = __require("net");
     var tls = __require("tls");
-    var { randomBytes: randomBytes5, createHash: createHash3 } = __require("crypto");
+    var { randomBytes: randomBytes8, createHash: createHash3 } = __require("crypto");
     var { Duplex, Readable } = __require("stream");
     var { URL: URL2 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -2297,7 +2297,7 @@ var require_websocket = __commonJS({
     var {
       EventTarget: { addEventListener, removeEventListener }
     } = require_event_target();
-    var { format, parse } = require_extension();
+    var { format, parse: parse2 } = require_extension();
     var { toBuffer } = require_buffer_util();
     var kAborted = /* @__PURE__ */ Symbol("kAborted");
     var protocolVersions = [8, 13];
@@ -2827,7 +2827,7 @@ var require_websocket = __commonJS({
         }
       }
       const defaultPort = isSecure ? 443 : 80;
-      const key2 = randomBytes5(16).toString("base64");
+      const key2 = randomBytes8(16).toString("base64");
       const request = isSecure ? https.request : http.request;
       const protocolSet = /* @__PURE__ */ new Set();
       let perMessageDeflate;
@@ -2987,7 +2987,7 @@ var require_websocket = __commonJS({
           }
           let extensions;
           try {
-            extensions = parse(secWebSocketExtensions);
+            extensions = parse2(secWebSocketExtensions);
           } catch (err) {
             const message = "Invalid Sec-WebSocket-Extensions header";
             abortHandshake(websocket, socket, message);
@@ -3279,7 +3279,7 @@ var require_subprotocol = __commonJS({
   "node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/subprotocol.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
-    function parse(header) {
+    function parse2(header) {
       const protocols = /* @__PURE__ */ new Set();
       let start = -1;
       let end = -1;
@@ -3315,7 +3315,7 @@ var require_subprotocol = __commonJS({
       protocols.add(protocol);
       return protocols;
     }
-    module.exports = { parse };
+    module.exports = { parse: parse2 };
   }
 });
 
@@ -3508,8 +3508,8 @@ var require_websocket_server = __commonJS({
        */
       shouldHandle(req) {
         if (this.options.path) {
-          const index = req.url.indexOf("?");
-          const pathname = index !== -1 ? req.url.slice(0, index) : req.url;
+          const index2 = req.url.indexOf("?");
+          const pathname = index2 !== -1 ? req.url.slice(0, index2) : req.url;
           if (pathname !== this.options.path) return false;
         }
         return true;
@@ -3721,8 +3721,9 @@ var require_websocket_server = __commonJS({
 });
 
 // extension/src/pircd-cli.ts
-import { statSync as statSync4 } from "node:fs";
-import { userInfo as userInfo3 } from "node:os";
+import { spawn as spawn2 } from "node:child_process";
+import { existsSync as existsSync5, realpathSync as realpathSync4, statSync as statSync8 } from "node:fs";
+import { userInfo as userInfo4 } from "node:os";
 
 // extension/src/account.ts
 import { createHash, createPrivateKey, createPublicKey, randomBytes, sign } from "node:crypto";
@@ -7301,23 +7302,23 @@ var decimalFrom1e7WithLeadingZeros = (digit1e7) => {
   const partial = String(digit1e7);
   return "0000000".slice(partial.length) + partial;
 };
-function varint32write(value, bytes) {
+function varint32write(value, bytes2) {
   if (value >>> 0 < 128) {
-    bytes.push(value);
+    bytes2.push(value);
     return;
   }
   if (value >= 0) {
     while (value > 127) {
-      bytes.push(value & 127 | 128);
+      bytes2.push(value & 127 | 128);
       value = value >>> 7;
     }
-    bytes.push(value);
+    bytes2.push(value);
   } else {
     for (let i2 = 0; i2 < 9; i2++) {
-      bytes.push(value & 127 | 128);
+      bytes2.push(value & 127 | 128);
       value = value >> 7;
     }
-    bytes.push(1);
+    bytes2.push(1);
   }
 }
 function varint32read() {
@@ -7459,6 +7460,34 @@ function assertUInt64String(value) {
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/scalar.js
+function scalarEquals(type, a2, b2) {
+  if (a2 === b2) {
+    return true;
+  }
+  if (type == ScalarType.BYTES) {
+    if (!(a2 instanceof Uint8Array) || !(b2 instanceof Uint8Array)) {
+      return false;
+    }
+    if (a2.length !== b2.length) {
+      return false;
+    }
+    for (let i2 = 0; i2 < a2.length; i2++) {
+      if (a2[i2] !== b2[i2]) {
+        return false;
+      }
+    }
+    return true;
+  }
+  switch (type) {
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      return a2 == b2;
+  }
+  return false;
+}
 function scalarZeroValue(type, longAsString) {
   switch (type) {
     case ScalarType.STRING:
@@ -7480,10 +7509,74 @@ function scalarZeroValue(type, longAsString) {
       return 0;
   }
 }
+function isScalarZeroValue(type, value) {
+  switch (type) {
+    case ScalarType.BOOL:
+      return value === false;
+    case ScalarType.STRING:
+      return value === "";
+    case ScalarType.BYTES:
+      return value instanceof Uint8Array && !value.byteLength;
+    case ScalarType.DOUBLE:
+    case ScalarType.FLOAT:
+      return Object.is(value, 0);
+    default:
+      return value == 0;
+  }
+}
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/unsafe.js
+var IMPLICIT = 2;
+var unsafeLocal = /* @__PURE__ */ Symbol.for("reflect unsafe local");
+function unsafeOneofCase(target, oneof) {
+  const c2 = target[oneof.localName].case;
+  if (c2 === void 0) {
+    return c2;
+  }
+  return oneof.fields.find((f2) => f2.localName === c2);
+}
+function unsafeIsSet(target, field) {
+  const name = field.localName;
+  if (field.oneof) {
+    return target[field.oneof.localName].case === name;
+  }
+  if (field.presence != IMPLICIT) {
+    return target[name] !== void 0 && Object.prototype.hasOwnProperty.call(target, name);
+  }
+  switch (field.fieldKind) {
+    case "list":
+      return target[name].length > 0;
+    case "map":
+      return Object.keys(target[name]).length > 0;
+    case "scalar":
+      return !isScalarZeroValue(field.scalar, target[name]);
+    case "enum":
+      return target[name] !== field.enum.values[0].number;
+  }
+  throw new Error("message field with implicit presence");
+}
 function unsafeIsSetExplicit(target, localName) {
   return Object.prototype.hasOwnProperty.call(target, localName) && target[localName] !== void 0;
+}
+function unsafeGet(target, field) {
+  if (field.oneof) {
+    const oneof = target[field.oneof.localName];
+    if (oneof.case === field.localName) {
+      return oneof.value;
+    }
+    return void 0;
+  }
+  return target[field.localName];
+}
+function unsafeSet(target, field, value) {
+  if (field.oneof) {
+    target[field.oneof.localName] = {
+      case: field.localName,
+      value
+    };
+  } else {
+    target[field.localName] = value;
+  }
 }
 function setOwn(obj, key2, value) {
   if (key2 === "__proto__") {
@@ -7497,16 +7590,88 @@ function setOwn(obj, key2, value) {
     obj[key2] = value;
   }
 }
+function getOwn(obj, key2) {
+  return Object.prototype.hasOwnProperty.call(obj, key2) ? obj[key2] : void 0;
+}
+function unsafeClear(target, field) {
+  const name = field.localName;
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    if (target[oneofLocalName].case === name) {
+      target[oneofLocalName] = { case: void 0 };
+    }
+  } else if (field.presence != IMPLICIT) {
+    delete target[name];
+  } else {
+    switch (field.fieldKind) {
+      case "map":
+        target[name] = {};
+        break;
+      case "list":
+        target[name] = [];
+        break;
+      case "enum":
+        target[name] = field.enum.values[0].number;
+        break;
+      case "scalar":
+        target[name] = scalarZeroValue(field.scalar, field.longAsString);
+        break;
+    }
+  }
+}
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/guard.js
 function isObject(arg) {
   return arg !== null && typeof arg == "object" && !Array.isArray(arg);
 }
+function isReflectList(arg, field) {
+  var _a2, _b, _c, _d;
+  if (isObject(arg) && unsafeLocal in arg && "add" in arg && "field" in arg && typeof arg.field == "function") {
+    if (field !== void 0) {
+      const a2 = field;
+      const b2 = arg.field();
+      return a2.listKind == b2.listKind && a2.scalar === b2.scalar && ((_a2 = a2.message) === null || _a2 === void 0 ? void 0 : _a2.typeName) === ((_b = b2.message) === null || _b === void 0 ? void 0 : _b.typeName) && ((_c = a2.enum) === null || _c === void 0 ? void 0 : _c.typeName) === ((_d = b2.enum) === null || _d === void 0 ? void 0 : _d.typeName);
+    }
+    return true;
+  }
+  return false;
+}
+function isReflectMap(arg, field) {
+  var _a2, _b, _c, _d;
+  if (isObject(arg) && unsafeLocal in arg && "has" in arg && "field" in arg && typeof arg.field == "function") {
+    if (field !== void 0) {
+      const a2 = field, b2 = arg.field();
+      return a2.mapKey === b2.mapKey && a2.mapKind == b2.mapKind && a2.scalar === b2.scalar && ((_a2 = a2.message) === null || _a2 === void 0 ? void 0 : _a2.typeName) === ((_b = b2.message) === null || _b === void 0 ? void 0 : _b.typeName) && ((_c = a2.enum) === null || _c === void 0 ? void 0 : _c.typeName) === ((_d = b2.enum) === null || _d === void 0 ? void 0 : _d.typeName);
+    }
+    return true;
+  }
+  return false;
+}
+function isReflectMessage(arg, messageDesc2) {
+  return isObject(arg) && unsafeLocal in arg && "desc" in arg && isObject(arg.desc) && arg.desc.kind === "message" && (messageDesc2 === void 0 || arg.desc.typeName == messageDesc2.typeName);
+}
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/wrappers.js
+function isWrapper(arg) {
+  return isWrapperTypeName(arg.$typeName);
+}
 function isWrapperDesc(messageDesc2) {
   const f2 = messageDesc2.fields[0];
   return isWrapperTypeName(messageDesc2.typeName) && f2 !== void 0 && f2.fieldKind == "scalar" && f2.name == "value" && f2.number == 1;
+}
+function hasCustomJsonRepresentation(desc) {
+  switch (desc.typeName) {
+    case "google.protobuf.Any":
+    case "google.protobuf.Timestamp":
+    case "google.protobuf.Duration":
+    case "google.protobuf.FieldMask":
+    case "google.protobuf.Struct":
+    case "google.protobuf.Value":
+    case "google.protobuf.ListValue":
+      return true;
+    default:
+      return isWrapperDesc(desc);
+  }
 }
 var wrapperTypeNames = /* @__PURE__ */ new Set([
   "google.protobuf.DoubleValue",
@@ -7526,7 +7691,7 @@ function isWrapperTypeName(name) {
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/create.js
 var EDITION_PROTO3 = 999;
 var EDITION_PROTO2 = 998;
-var IMPLICIT = 2;
+var IMPLICIT2 = 2;
 function create(schema, init) {
   if (isMessage(init, schema)) {
     return init;
@@ -7653,7 +7818,7 @@ function compileInitMessage(desc) {
         properties.push({
           name,
           kind: INIT_SINGULAR,
-          constant: member.presence == IMPLICIT ? zeroValue : void 0,
+          constant: member.presence == IMPLICIT2 ? zeroValue : void 0,
           convert: member.fieldKind == "scalar" && member.scalar == ScalarType.BYTES ? toU8Arr : void 0
         });
         if (usePrototype) {
@@ -7708,7 +7873,7 @@ function needsPrototypeChain(desc) {
     case EDITION_PROTO2:
       return true;
     default:
-      return desc.fields.some((f2) => f2.presence != IMPLICIT && f2.fieldKind != "message" && !f2.oneof);
+      return desc.fields.some((f2) => f2.presence != IMPLICIT2 && f2.fieldKind != "message" && !f2.oneof);
   }
 }
 function createZeroValue(field) {
@@ -7720,6 +7885,11 @@ function createZeroValue(field) {
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/error.js
+var errorNames = [
+  "FieldValueInvalidError",
+  "FieldListRangeError",
+  "ForeignFieldError"
+];
 var FieldError = class extends Error {
   constructor(fieldOrOneof, message, name = "FieldValueInvalidError") {
     super(message);
@@ -7727,6 +7897,9 @@ var FieldError = class extends Error {
     this.field = () => fieldOrOneof;
   }
 };
+function isFieldError(arg) {
+  return arg instanceof Error && errorNames.includes(arg.name) && "field" in arg && typeof arg.field == "function";
+}
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wire/text-encoding.js
 var te2;
@@ -7747,16 +7920,16 @@ function getTextEncoding() {
       encodeUtf8(text) {
         return textEncoder.encode(text);
       },
-      decodeUtf8(bytes, strict) {
+      decodeUtf8(bytes2, strict) {
         if (strict) {
           if (!textDecoderStrict) {
             textDecoderStrict = new globals.TextDecoder("utf-8", {
               fatal: true
             });
           }
-          return textDecoderStrict.decode(bytes);
+          return textDecoderStrict.decode(bytes2);
         }
-        return textDecoder.decode(bytes);
+        return textDecoder.decode(bytes2);
       },
       checkUtf8(text) {
         try {
@@ -7782,9 +7955,9 @@ function getTextEncoding() {
 }
 function emulateEncodeInto(encodeUtf8) {
   return (text, dest) => {
-    const bytes = encodeUtf8(text);
-    dest.set(bytes);
-    return { written: bytes.byteLength };
+    const bytes2 = encodeUtf8(text);
+    dest.set(bytes2);
+    return { written: bytes2.byteLength };
   };
 }
 
@@ -7826,11 +7999,11 @@ var BinaryWriter = class {
    * was last used.
    */
   view() {
-    const bytes = this.buffer;
+    const bytes2 = this.buffer;
     const view = this.viewCache;
-    if (view.byteLength === bytes.byteLength)
+    if (view.byteLength === bytes2.byteLength)
       return view;
-    const newView = new DataView(bytes.buffer);
+    const newView = new DataView(bytes2.buffer);
     this.viewCache = newView;
     return newView;
   }
@@ -8311,20 +8484,20 @@ var BinaryReader = class {
    * `strict` is true, throw on invalid UTF-8 instead of substituting U+FFFD.
    */
   string(strict) {
-    const bytes = this.bytes();
-    const len = bytes.length;
+    const bytes2 = this.bytes();
+    const len = bytes2.length;
     if (len <= ASCII_MAX_LENGTH) {
       const codes = new Array(len);
       for (let i2 = 0; i2 < len; i2++) {
-        const byte = bytes[i2];
+        const byte = bytes2[i2];
         if (byte > 127) {
-          return this.decodeUtf8(bytes, strict);
+          return this.decodeUtf8(bytes2, strict);
         }
         codes[i2] = byte;
       }
       return String.fromCharCode.apply(String, codes);
     }
-    return this.decodeUtf8(bytes, strict);
+    return this.decodeUtf8(bytes2, strict);
   }
 };
 function assertInt32(arg) {
@@ -8357,6 +8530,232 @@ function assertFloat32(arg) {
   }
   if (!Number.isFinite(Math.fround(arg)) && Number.isFinite(arg)) {
     throw new Error("invalid float32: " + arg);
+  }
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/reflect-check.js
+function checkField(field, value) {
+  const check = field.fieldKind == "list" ? isReflectList(value, field) : field.fieldKind == "map" ? isReflectMap(value, field) : checkSingular(field, value);
+  if (check === true) {
+    return void 0;
+  }
+  let reason;
+  switch (field.fieldKind) {
+    case "list":
+      reason = `expected ${formatReflectList(field)}, got ${formatVal(value)}`;
+      break;
+    case "map":
+      reason = `expected ${formatReflectMap(field)}, got ${formatVal(value)}`;
+      break;
+    default: {
+      reason = reasonSingular(field, value, check);
+    }
+  }
+  return new FieldError(field, reason);
+}
+function checkListItem(field, index2, value) {
+  const check = checkSingular(field, value);
+  if (check !== true) {
+    return new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
+  }
+  return void 0;
+}
+function checkMapEntry(field, key2, value) {
+  const checkKey2 = checkScalarValue(field.mapKey)(key2);
+  if (checkKey2 !== true) {
+    return new FieldError(field, `invalid map key: ${reasonSingular({ scalar: field.mapKey }, key2, checkKey2)}`);
+  }
+  const checkVal = checkSingular(field, value);
+  if (checkVal !== true) {
+    return new FieldError(field, `map entry ${formatVal(key2)}: ${reasonSingular(field, value, checkVal)}`);
+  }
+  return void 0;
+}
+function checkSingular(field, value) {
+  if (field.scalar !== void 0) {
+    return checkScalarValue(field.scalar)(value);
+  }
+  if (field.enum !== void 0) {
+    if (field.enum.open) {
+      return checkScalarValue(ScalarType.INT32)(value);
+    }
+    return field.enum.values.some((v2) => v2.number === value);
+  }
+  return isReflectMessage(value, field.message);
+}
+function checkScalarValue(scalar) {
+  switch (scalar) {
+    case ScalarType.DOUBLE:
+      return (value) => typeof value == "number";
+    case ScalarType.FLOAT:
+      return (value) => {
+        if (typeof value != "number") {
+          return false;
+        }
+        if (!Number.isFinite(Math.fround(value)) && Number.isFinite(value)) {
+          return `${value.toFixed()} out of range`;
+        }
+        return true;
+      };
+    case ScalarType.INT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+      return (value) => {
+        if (typeof value !== "number" || !Number.isInteger(value)) {
+          return false;
+        }
+        if (value > INT32_MAX || value < INT32_MIN) {
+          return `${value.toFixed()} out of range`;
+        }
+        return true;
+      };
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+      return (value) => {
+        if (typeof value !== "number" || !Number.isInteger(value)) {
+          return false;
+        }
+        if (value > UINT32_MAX || value < 0) {
+          return `${value.toFixed()} out of range`;
+        }
+        return true;
+      };
+    case ScalarType.BOOL:
+      return (value) => typeof value == "boolean";
+    case ScalarType.STRING:
+      return (value) => {
+        if (typeof value != "string") {
+          return false;
+        }
+        return getTextEncoding().checkUtf8(value) || "invalid UTF8";
+      };
+    case ScalarType.BYTES:
+      return (value) => value instanceof Uint8Array;
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      return (value) => {
+        if (typeof value == "bigint" || typeof value == "number" || typeof value == "string" && value.length > 0) {
+          try {
+            protoInt64.parse(value);
+            return true;
+          } catch (_2) {
+            return `${value} out of range`;
+          }
+        }
+        return false;
+      };
+    case ScalarType.FIXED64:
+    case ScalarType.UINT64:
+      return (value) => {
+        if (typeof value == "bigint" || typeof value == "number" || typeof value == "string" && value.length > 0) {
+          try {
+            protoInt64.uParse(value);
+            return true;
+          } catch (_2) {
+            return `${value} out of range`;
+          }
+        }
+        return false;
+      };
+  }
+}
+function reasonSingular(field, val, details2) {
+  details2 = typeof details2 == "string" ? `: ${details2}` : `, got ${formatVal(val)}`;
+  if (field.scalar !== void 0) {
+    return `expected ${scalarTypeDescription(field.scalar)}` + details2;
+  }
+  if (field.enum !== void 0) {
+    return `expected ${field.enum.toString()}` + details2;
+  }
+  return `expected ${formatReflectMessage(field.message)}` + details2;
+}
+function formatVal(val) {
+  switch (typeof val) {
+    case "object":
+      if (val === null) {
+        return "null";
+      }
+      if (val instanceof Uint8Array) {
+        return `Uint8Array(${val.length})`;
+      }
+      if (Array.isArray(val)) {
+        return `Array(${val.length})`;
+      }
+      if (isReflectList(val)) {
+        return formatReflectList(val.field());
+      }
+      if (isReflectMap(val)) {
+        return formatReflectMap(val.field());
+      }
+      if (isReflectMessage(val)) {
+        return formatReflectMessage(val.desc);
+      }
+      if (isMessage(val)) {
+        return `message ${val.$typeName}`;
+      }
+      return "object";
+    case "string":
+      return val.length > 30 ? "string" : `"${val.split('"').join('\\"')}"`;
+    case "boolean":
+      return String(val);
+    case "number":
+      return String(val);
+    case "bigint":
+      return String(val) + "n";
+    default:
+      return typeof val;
+  }
+}
+function formatReflectMessage(desc) {
+  return `ReflectMessage (${desc.typeName})`;
+}
+function formatReflectList(field) {
+  switch (field.listKind) {
+    case "message":
+      return `ReflectList (${field.message.toString()})`;
+    case "enum":
+      return `ReflectList (${field.enum.toString()})`;
+    case "scalar":
+      return `ReflectList (${ScalarType[field.scalar]})`;
+  }
+}
+function formatReflectMap(field) {
+  switch (field.mapKind) {
+    case "message":
+      return `ReflectMap (${ScalarType[field.mapKey]}, ${field.message.toString()})`;
+    case "enum":
+      return `ReflectMap (${ScalarType[field.mapKey]}, ${field.enum.toString()})`;
+    case "scalar":
+      return `ReflectMap (${ScalarType[field.mapKey]}, ${ScalarType[field.scalar]})`;
+  }
+}
+function scalarTypeDescription(scalar) {
+  switch (scalar) {
+    case ScalarType.STRING:
+      return "string";
+    case ScalarType.BOOL:
+      return "boolean";
+    case ScalarType.INT64:
+    case ScalarType.SINT64:
+    case ScalarType.SFIXED64:
+      return "bigint (int64)";
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+      return "bigint (uint64)";
+    case ScalarType.BYTES:
+      return "Uint8Array";
+    case ScalarType.DOUBLE:
+      return "number (float64)";
+    case ScalarType.FLOAT:
+      return "number (float32)";
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+      return "number (uint32)";
+    case ScalarType.INT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+      return "number (int32)";
   }
 }
 
@@ -8467,6 +8866,418 @@ function wktValueToReflect(json2) {
   return value;
 }
 
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/reflect.js
+function reflect(messageDesc2, message, check = true) {
+  return new ReflectMessageImpl(messageDesc2, message, check);
+}
+var messageSortedFields = /* @__PURE__ */ new WeakMap();
+var ReflectMessageImpl = class {
+  get sortedFields() {
+    const cached = messageSortedFields.get(this.desc);
+    if (cached) {
+      return cached;
+    }
+    const sortedFields = this.desc.fields.concat().sort((a2, b2) => a2.number - b2.number);
+    messageSortedFields.set(this.desc, sortedFields);
+    return sortedFields;
+  }
+  constructor(messageDesc2, message, check = true) {
+    this.lists = /* @__PURE__ */ new Map();
+    this.maps = /* @__PURE__ */ new Map();
+    this.check = check;
+    this.desc = messageDesc2;
+    this.message = this[unsafeLocal] = message !== null && message !== void 0 ? message : create(messageDesc2);
+    this.fields = messageDesc2.fields;
+    this.oneofs = messageDesc2.oneofs;
+    this.members = messageDesc2.members;
+  }
+  findNumber(number) {
+    if (!this._fieldsByNumber) {
+      this._fieldsByNumber = new Map(this.desc.fields.map((f2) => [f2.number, f2]));
+    }
+    return this._fieldsByNumber.get(number);
+  }
+  oneofCase(oneof) {
+    assertOwn(this.message, oneof);
+    return unsafeOneofCase(this.message, oneof);
+  }
+  isSet(field) {
+    assertOwn(this.message, field);
+    return unsafeIsSet(this.message, field);
+  }
+  clear(field) {
+    assertOwn(this.message, field);
+    unsafeClear(this.message, field);
+  }
+  get(field) {
+    assertOwn(this.message, field);
+    const value = unsafeGet(this.message, field);
+    switch (field.fieldKind) {
+      case "list":
+        let list = this.lists.get(field);
+        if (!list || list[unsafeLocal] !== value) {
+          this.lists.set(
+            field,
+            // biome-ignore lint/suspicious/noAssignInExpressions: no
+            list = new ReflectListImpl(field, value, this.check)
+          );
+        }
+        return list;
+      case "map":
+        let map = this.maps.get(field);
+        if (!map || map[unsafeLocal] !== value) {
+          this.maps.set(
+            field,
+            // biome-ignore lint/suspicious/noAssignInExpressions: no
+            map = new ReflectMapImpl(field, value, this.check)
+          );
+        }
+        return map;
+      case "message":
+        return messageToReflect(field, value, this.check);
+      case "scalar":
+        return value === void 0 ? scalarZeroValue(field.scalar, false) : longToReflect(field, value);
+      case "enum":
+        return value !== null && value !== void 0 ? value : field.enum.values[0].number;
+    }
+  }
+  set(field, value) {
+    assertOwn(this.message, field);
+    if (this.check) {
+      const err = checkField(field, value);
+      if (err) {
+        throw err;
+      }
+    }
+    let local;
+    if (field.fieldKind == "message") {
+      local = messageToLocal(field, value);
+    } else if (isReflectMap(value) || isReflectList(value)) {
+      local = value[unsafeLocal];
+    } else {
+      local = longToLocal(field, value);
+    }
+    unsafeSet(this.message, field, local);
+  }
+  getUnknown() {
+    return this.message.$unknown;
+  }
+  setUnknown(value) {
+    this.message.$unknown = value;
+  }
+};
+function assertOwn(owner, member) {
+  if (member.parent.typeName !== owner.$typeName) {
+    throw new FieldError(member, `cannot use ${member.toString()} with message ${owner.$typeName}`, "ForeignFieldError");
+  }
+}
+var ReflectListImpl = class {
+  field() {
+    return this._field;
+  }
+  get size() {
+    return this._arr.length;
+  }
+  constructor(field, unsafeInput, check) {
+    this._field = field;
+    this._arr = this[unsafeLocal] = unsafeInput;
+    this.check = check;
+  }
+  get(index2) {
+    const item = this._arr[index2];
+    return item === void 0 ? void 0 : listItemToReflect(this._field, item, this.check);
+  }
+  set(index2, item) {
+    if (index2 < 0 || index2 >= this._arr.length) {
+      throw new FieldError(this._field, `list item #${index2 + 1}: out of range`);
+    }
+    if (this.check) {
+      const err = checkListItem(this._field, index2, item);
+      if (err) {
+        throw err;
+      }
+    }
+    this._arr[index2] = listItemToLocal(this._field, item);
+  }
+  add(item) {
+    if (this.check) {
+      const err = checkListItem(this._field, this._arr.length, item);
+      if (err) {
+        throw err;
+      }
+    }
+    this._arr.push(listItemToLocal(this._field, item));
+    return void 0;
+  }
+  clear() {
+    this._arr.splice(0, this._arr.length);
+  }
+  [Symbol.iterator]() {
+    return this.values();
+  }
+  keys() {
+    return this._arr.keys();
+  }
+  *values() {
+    for (const item of this._arr) {
+      yield listItemToReflect(this._field, item, this.check);
+    }
+  }
+  *entries() {
+    for (let i2 = 0; i2 < this._arr.length; i2++) {
+      yield [i2, listItemToReflect(this._field, this._arr[i2], this.check)];
+    }
+  }
+};
+var ReflectMapImpl = class {
+  constructor(field, unsafeInput, check = true) {
+    this.obj = this[unsafeLocal] = unsafeInput !== null && unsafeInput !== void 0 ? unsafeInput : {};
+    this.check = check;
+    this._field = field;
+  }
+  field() {
+    return this._field;
+  }
+  set(key2, value) {
+    if (this.check) {
+      const err = checkMapEntry(this._field, key2, value);
+      if (err) {
+        throw err;
+      }
+    }
+    setOwn(this.obj, mapKeyToLocal(key2), mapValueToLocal(this._field, value));
+    return this;
+  }
+  delete(key2) {
+    const k2 = mapKeyToLocal(key2);
+    const has = Object.prototype.hasOwnProperty.call(this.obj, k2);
+    if (has) {
+      delete this.obj[k2];
+    }
+    return has;
+  }
+  clear() {
+    for (const key2 of Object.keys(this.obj)) {
+      delete this.obj[key2];
+    }
+  }
+  get(key2) {
+    let val = getOwn(this.obj, mapKeyToLocal(key2));
+    if (val !== void 0) {
+      val = mapValueToReflect(this._field, val, this.check);
+    }
+    return val;
+  }
+  has(key2) {
+    return Object.prototype.hasOwnProperty.call(this.obj, mapKeyToLocal(key2));
+  }
+  *keys() {
+    for (const objKey of Object.keys(this.obj)) {
+      yield mapKeyToReflect(objKey, this._field.mapKey);
+    }
+  }
+  *entries() {
+    for (const objEntry of Object.entries(this.obj)) {
+      yield [
+        mapKeyToReflect(objEntry[0], this._field.mapKey),
+        mapValueToReflect(this._field, objEntry[1], this.check)
+      ];
+    }
+  }
+  [Symbol.iterator]() {
+    return this.entries();
+  }
+  get size() {
+    return Object.keys(this.obj).length;
+  }
+  *values() {
+    for (const val of Object.values(this.obj)) {
+      yield mapValueToReflect(this._field, val, this.check);
+    }
+  }
+  forEach(callbackfn, thisArg) {
+    for (const mapEntry of this.entries()) {
+      callbackfn.call(thisArg, mapEntry[1], mapEntry[0], this);
+    }
+  }
+};
+function messageToLocal(field, value) {
+  if (!isReflectMessage(value)) {
+    return value;
+  }
+  if (isWrapper(value.message) && !field.oneof && field.fieldKind == "message") {
+    return value.message.value;
+  }
+  if (value.desc.typeName == "google.protobuf.Struct" && field.parent.typeName != "google.protobuf.Value") {
+    return wktStructToLocal(value.message);
+  }
+  return value.message;
+}
+function messageToReflect(field, value, check) {
+  if (value !== void 0) {
+    if (isWrapperDesc(field.message) && !field.oneof && field.fieldKind == "message") {
+      value = {
+        $typeName: field.message.typeName,
+        value: longToReflect(field.message.fields[0], value)
+      };
+    } else if (field.message.typeName == "google.protobuf.Struct" && field.parent.typeName != "google.protobuf.Value" && isObject(value)) {
+      value = wktStructToReflect(value);
+    }
+  }
+  return new ReflectMessageImpl(field.message, value, check);
+}
+function listItemToLocal(field, value) {
+  if (field.listKind == "message") {
+    return messageToLocal(field, value);
+  }
+  return longToLocal(field, value);
+}
+function listItemToReflect(field, value, check) {
+  if (field.listKind == "message") {
+    return messageToReflect(field, value, check);
+  }
+  return longToReflect(field, value);
+}
+function mapValueToLocal(field, value) {
+  if (field.mapKind == "message") {
+    return messageToLocal(field, value);
+  }
+  return longToLocal(field, value);
+}
+function mapValueToReflect(field, value, check) {
+  if (field.mapKind == "message") {
+    return messageToReflect(field, value, check);
+  }
+  return value;
+}
+function mapKeyToLocal(key2) {
+  return typeof key2 == "string" || typeof key2 == "number" ? key2 : String(key2);
+}
+function mapKeyToReflect(key2, type) {
+  switch (type) {
+    case ScalarType.STRING:
+      return key2;
+    case ScalarType.INT32:
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32: {
+      const n2 = Number.parseInt(key2);
+      if (Number.isFinite(n2)) {
+        return n2;
+      }
+      break;
+    }
+    case ScalarType.BOOL:
+      switch (key2) {
+        case "true":
+          return true;
+        case "false":
+          return false;
+      }
+      break;
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+      try {
+        return protoInt64.uParse(key2);
+      } catch (_a2) {
+      }
+      break;
+    default:
+      try {
+        return protoInt64.parse(key2);
+      } catch (_b) {
+      }
+      break;
+  }
+  return key2;
+}
+function longToReflect(field, value) {
+  switch (field.scalar) {
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      if ("longAsString" in field && field.longAsString && typeof value == "string") {
+        value = protoInt64.parse(value);
+      }
+      break;
+    case ScalarType.FIXED64:
+    case ScalarType.UINT64:
+      if ("longAsString" in field && field.longAsString && typeof value == "string") {
+        value = protoInt64.uParse(value);
+      }
+      break;
+  }
+  return value;
+}
+function longToLocal(field, value) {
+  switch (field.scalar) {
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      if ("longAsString" in field && field.longAsString) {
+        value = String(value);
+      } else if (typeof value == "string" || typeof value == "number") {
+        value = protoInt64.parse(value);
+      }
+      break;
+    case ScalarType.FIXED64:
+    case ScalarType.UINT64:
+      if ("longAsString" in field && field.longAsString) {
+        value = String(value);
+      } else if (typeof value == "string" || typeof value == "number") {
+        value = protoInt64.uParse(value);
+      }
+      break;
+  }
+  return value;
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/clone.js
+function clone(schema, message) {
+  return cloneReflect(reflect(schema, message)).message;
+}
+function cloneReflect(i2) {
+  const o2 = reflect(i2.desc);
+  for (const f2 of i2.fields) {
+    if (!i2.isSet(f2)) {
+      continue;
+    }
+    switch (f2.fieldKind) {
+      case "list":
+        const list = o2.get(f2);
+        for (const item of i2.get(f2)) {
+          list.add(cloneSingular(f2, item));
+        }
+        break;
+      case "map":
+        const map = o2.get(f2);
+        for (const entry of i2.get(f2).entries()) {
+          map.set(entry[0], cloneSingular(f2, entry[1]));
+        }
+        break;
+      default: {
+        o2.set(f2, cloneSingular(f2, i2.get(f2)));
+        break;
+      }
+    }
+  }
+  const unknown = i2.getUnknown();
+  if (unknown && unknown.length > 0) {
+    o2.setUnknown([...unknown]);
+  }
+  return o2;
+}
+function cloneSingular(field, value) {
+  if (field.message !== void 0 && isReflectMessage(value)) {
+    return cloneReflect(value);
+  }
+  if (field.scalar == ScalarType.BYTES && value instanceof Uint8Array) {
+    return value.slice();
+  }
+  return value;
+}
+
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wire/base64-encoding.js
 var nativeSetFromBase64 = Uint8Array.prototype.setFromBase64;
 function base64Decode(base64Str) {
@@ -8475,11 +9286,11 @@ function base64Decode(base64Str) {
   if ((len & 3) == 0 && base64Str[len - 1] == "=") {
     size -= base64Str[len - 2] == "=" ? 2 : 1;
   }
-  const bytes = new Uint8Array(size);
+  const bytes2 = new Uint8Array(size);
   let written = -1;
   if (nativeSetFromBase64) {
     try {
-      const result = nativeSetFromBase64.call(bytes, base64Str);
+      const result = nativeSetFromBase64.call(bytes2, base64Str);
       if (result.read == len) {
         written = result.written;
       }
@@ -8487,11 +9298,11 @@ function base64Decode(base64Str) {
     }
   }
   if (written < 0) {
-    written = setFromBase64(bytes, base64Str);
+    written = setFromBase64(bytes2, base64Str);
   }
-  return written == size ? bytes : bytes.subarray(0, written);
+  return written == size ? bytes2 : bytes2.subarray(0, written);
 }
-function setFromBase64(bytes, base64Str) {
+function setFromBase64(bytes2, base64Str) {
   const table = getDecodeTable();
   let bytePos = 0, groupPos = 0, b2, p2 = 0;
   for (let i2 = 0; i2 < base64Str.length; i2++) {
@@ -8518,17 +9329,17 @@ function setFromBase64(bytes, base64Str) {
         groupPos = 1;
         break;
       case 1:
-        bytes[bytePos++] = p2 << 2 | (b2 & 48) >> 4;
+        bytes2[bytePos++] = p2 << 2 | (b2 & 48) >> 4;
         p2 = b2;
         groupPos = 2;
         break;
       case 2:
-        bytes[bytePos++] = (p2 & 15) << 4 | (b2 & 60) >> 2;
+        bytes2[bytePos++] = (p2 & 15) << 4 | (b2 & 60) >> 2;
         p2 = b2;
         groupPos = 3;
         break;
       case 3:
-        bytes[bytePos++] = (p2 & 3) << 6 | b2;
+        bytes2[bytePos++] = (p2 & 3) << 6 | b2;
         groupPos = 0;
         break;
     }
@@ -8538,6 +9349,48 @@ function setFromBase64(bytes, base64Str) {
   return bytePos;
 }
 var nativeToBase64 = Uint8Array.prototype.toBase64;
+var toBase64OptionsMap = {
+  std: { alphabet: "base64", omitPadding: false },
+  std_raw: { alphabet: "base64", omitPadding: true },
+  url: { alphabet: "base64url", omitPadding: true }
+};
+function base64Encode(bytes2, encoding = "std") {
+  if (nativeToBase64) {
+    return nativeToBase64.call(bytes2, toBase64OptionsMap[encoding]);
+  }
+  const table = getEncodeTable(encoding);
+  const pad = encoding == "std";
+  let base64 = "", groupPos = 0, b2, p2 = 0;
+  for (let i2 = 0; i2 < bytes2.length; i2++) {
+    b2 = bytes2[i2];
+    switch (groupPos) {
+      case 0:
+        base64 += table[b2 >> 2];
+        p2 = (b2 & 3) << 4;
+        groupPos = 1;
+        break;
+      case 1:
+        base64 += table[p2 | b2 >> 4];
+        p2 = (b2 & 15) << 2;
+        groupPos = 2;
+        break;
+      case 2:
+        base64 += table[p2 | b2 >> 6];
+        base64 += table[b2 & 63];
+        groupPos = 0;
+        break;
+    }
+  }
+  if (groupPos) {
+    base64 += table[p2];
+    if (pad) {
+      base64 += "=";
+      if (groupPos == 1)
+        base64 += "=";
+    }
+  }
+  return base64;
+}
 var encodeTableStd;
 var encodeTableUrl;
 var decodeTable;
@@ -8596,6 +9449,9 @@ function protoCamelCase(snakeCase) {
     }
   }
   return b2.join("");
+}
+function protoSnakeCase(lowerCamelCase) {
+  return lowerCamelCase.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase());
 }
 var reservedObjectProperties = /* @__PURE__ */ new Set([
   // names reserved by JavaScript
@@ -8942,7 +9798,7 @@ var LABEL_REQUIRED = 2;
 var JS_STRING = 1;
 var IDEMPOTENCY_UNKNOWN = 0;
 var EXPLICIT = 1;
-var IMPLICIT2 = 2;
+var IMPLICIT3 = 2;
 var LEGACY_REQUIRED = 3;
 var PACKED = 1;
 var DELIMITED = 2;
@@ -9515,7 +10371,7 @@ function getFieldPresence(proto, oneof, isExtension, parent) {
     return LEGACY_REQUIRED;
   }
   if (proto.label == LABEL_REPEATED) {
-    return IMPLICIT2;
+    return IMPLICIT3;
   }
   if (!!oneof || proto.proto3Optional) {
     return EXPLICIT;
@@ -9524,7 +10380,7 @@ function getFieldPresence(proto, oneof, isExtension, parent) {
     return EXPLICIT;
   }
   const resolved = resolveFeature("fieldPresence", { proto, parent });
-  if (resolved == IMPLICIT2 && (proto.type == TYPE_MESSAGE || proto.type == TYPE_GROUP)) {
+  if (resolved == IMPLICIT3 && (proto.type == TYPE_MESSAGE || proto.type == TYPE_GROUP)) {
     return EXPLICIT;
   }
   return resolved;
@@ -9677,8 +10533,8 @@ function bootEnumDescriptorProto(init) {
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/codegenv2/message.js
-function messageDesc(file, path, ...paths) {
-  return paths.reduce((acc, cur) => acc.nestedMessages[cur], file.messages[path]);
+function messageDesc(file, path2, ...paths) {
+  return paths.reduce((acc, cur) => acc.nestedMessages[cur], file.messages[path2]);
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/descriptor_pb.js
@@ -9851,9 +10707,9 @@ var SymbolVisibility;
 function makeReadContext(options) {
   return Object.assign(Object.assign({ readUnknownFields: true, recursionLimit: 100 }, options), { depth: 0 });
 }
-function fromBinary(schema, bytes, options) {
+function fromBinary(schema, bytes2, options) {
   const message = create(schema);
-  compiledReader(schema).read(message, new BinaryReader(bytes), makeReadContext(options), bytes.byteLength);
+  compiledReader(schema).read(message, new BinaryReader(bytes2), makeReadContext(options), bytes2.byteLength);
   return message;
 }
 var compiledReaders = /* @__PURE__ */ new WeakMap();
@@ -9936,6 +10792,9 @@ function compileGroupReader(descString, fieldReaders) {
     ctx.depth--;
   };
 }
+function readField(message, reader, field, wireType, ctx) {
+  compileFieldReader(field)(message[unsafeLocal], reader, ctx, wireType);
+}
 function compileFieldReader(field) {
   switch (field.fieldKind) {
     case "scalar":
@@ -9992,13 +10851,13 @@ function compileEnumFieldReader(field) {
         message[localName] = val;
       }
     } else if (ctx.readUnknownFields) {
-      const bytes = [];
-      varint32write(val, bytes);
+      const bytes2 = [];
+      varint32write(val, bytes2);
       const unknownFields = (_a3 = message.$unknown) !== null && _a3 !== void 0 ? _a3 : [];
       unknownFields.push({
         no: fieldNo,
         wireType,
-        data: new Uint8Array(bytes)
+        data: new Uint8Array(bytes2)
       });
       message.$unknown = unknownFields;
     }
@@ -10189,19 +11048,26 @@ var TimestampSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_timestamp
 function timestampFromDate(date) {
   return timestampFromMs(date.getTime());
 }
-function timestampFromMs(timestampMs) {
-  const seconds = Math.floor(timestampMs / 1e3);
+function timestampFromMs(timestampMs2) {
+  const seconds = Math.floor(timestampMs2 / 1e3);
   return create(TimestampSchema, {
     seconds: protoInt64.parse(seconds),
-    nanos: (timestampMs - seconds * 1e3) * 1e6
+    nanos: (timestampMs2 - seconds * 1e3) * 1e6
   });
+}
+function timestampMs(timestamp) {
+  return Number(timestamp.seconds) * 1e3 + Math.round(timestamp.nanos / 1e6);
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/duration_pb.js
 var file_google_protobuf_duration = /* @__PURE__ */ fileDesc("Ch5nb29nbGUvcHJvdG9idWYvZHVyYXRpb24ucHJvdG8SD2dvb2dsZS5wcm90b2J1ZiIqCghEdXJhdGlvbhIPCgdzZWNvbmRzGAEgASgDEg0KBW5hbm9zGAIgASgFQoMBChNjb20uZ29vZ2xlLnByb3RvYnVmQg1EdXJhdGlvblByb3RvUAFaMWdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL2R1cmF0aW9ucGL4AQGiAgNHUEKqAh5Hb29nbGUuUHJvdG9idWYuV2VsbEtub3duVHlwZXNiBnByb3RvMw");
 
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/any_pb.js
+var file_google_protobuf_any = /* @__PURE__ */ fileDesc("Chlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiJgoDQW55EhAKCHR5cGVfdXJsGAEgASgJEg0KBXZhbHVlGAIgASgMQnYKE2NvbS5nb29nbGUucHJvdG9idWZCCEFueVByb3RvUAFaLGdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL2FueXBiogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM");
+var AnySchema = /* @__PURE__ */ messageDesc(file_google_protobuf_any, 0);
+
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/to-binary.js
-var IMPLICIT3 = 2;
+var IMPLICIT4 = 2;
 var LEGACY_REQUIRED2 = 3;
 var writeDefaults = {
   writeUnknownFields: true
@@ -10272,7 +11138,7 @@ function compileSingularField(field) {
       }
     };
   }
-  if (field.presence != IMPLICIT3) {
+  if (field.presence != IMPLICIT4) {
     const requiredError = field.presence == LEGACY_REQUIRED2 ? `cannot encode ${field} to binary: required field not set` : void 0;
     return (writer, opts, message) => {
       const value = message[localName];
@@ -10520,6 +11386,9 @@ function compileScalarWrite(type) {
       return (writer, value) => writer.sint32(value);
   }
 }
+function writeField(writer, opts, msg, field) {
+  compileField(field)(writer, opts, msg[unsafeLocal]);
+}
 function compileChildWriter(field) {
   const fieldNo = field.number;
   const writeMessage = compiledWriter(field.message);
@@ -10554,11 +11423,1559 @@ function writeTypeOfScalar(type) {
   }
 }
 
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/any.js
+function anyPack(schema, message, into) {
+  let ret = false;
+  if (!into) {
+    into = create(AnySchema);
+    ret = true;
+  }
+  into.value = toBinary(schema, message);
+  into.typeUrl = typeNameToUrl(message.$typeName);
+  return ret ? into : void 0;
+}
+function anyIs(any, descOrTypeName) {
+  if (any.typeUrl === "") {
+    return false;
+  }
+  const want = typeof descOrTypeName == "string" ? descOrTypeName : descOrTypeName.typeName;
+  const got = typeUrlToName(any.typeUrl);
+  return want === got;
+}
+function anyUnpack(any, registryOrMessageDesc) {
+  if (any.typeUrl === "") {
+    return void 0;
+  }
+  const desc = registryOrMessageDesc.kind == "message" ? registryOrMessageDesc : registryOrMessageDesc.getMessage(typeUrlToName(any.typeUrl));
+  if (!desc || !anyIs(any, desc)) {
+    return void 0;
+  }
+  return fromBinary(desc, any.value);
+}
+function typeNameToUrl(name) {
+  return `type.googleapis.com/${name}`;
+}
+function typeUrlToName(url) {
+  const slash = url.lastIndexOf("/");
+  const name = slash >= 0 ? url.substring(slash + 1) : url;
+  if (!name.length) {
+    throw new Error(`invalid type url: ${url}`);
+  }
+  return name;
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/struct_pb.js
+var file_google_protobuf_struct = /* @__PURE__ */ fileDesc("Chxnb29nbGUvcHJvdG9idWYvc3RydWN0LnByb3RvEg9nb29nbGUucHJvdG9idWYihAEKBlN0cnVjdBIzCgZmaWVsZHMYASADKAsyIy5nb29nbGUucHJvdG9idWYuU3RydWN0LkZpZWxkc0VudHJ5GkUKC0ZpZWxkc0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZToCOAEi6gEKBVZhbHVlEjAKCm51bGxfdmFsdWUYASABKA4yGi5nb29nbGUucHJvdG9idWYuTnVsbFZhbHVlSAASFgoMbnVtYmVyX3ZhbHVlGAIgASgBSAASFgoMc3RyaW5nX3ZhbHVlGAMgASgJSAASFAoKYm9vbF92YWx1ZRgEIAEoCEgAEi8KDHN0cnVjdF92YWx1ZRgFIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RIABIwCgpsaXN0X3ZhbHVlGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLkxpc3RWYWx1ZUgAQgYKBGtpbmQiMwoJTGlzdFZhbHVlEiYKBnZhbHVlcxgBIAMoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSobCglOdWxsVmFsdWUSDgoKTlVMTF9WQUxVRRAAQn8KE2NvbS5nb29nbGUucHJvdG9idWZCC1N0cnVjdFByb3RvUAFaL2dvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL3N0cnVjdHBi+AEBogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM");
+var StructSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_struct, 0);
+var ValueSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_struct, 1);
+var ListValueSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_struct, 2);
+var NullValue;
+(function(NullValue2) {
+  NullValue2[NullValue2["NULL_VALUE"] = 0] = "NULL_VALUE";
+})(NullValue || (NullValue = {}));
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/extensions.js
+function getExtension(message, extension2, options) {
+  assertExtendee(extension2, message);
+  const ufs = filterUnknownFields(message.$unknown, extension2);
+  const [container, field, get] = createExtensionContainer(extension2);
+  const ctx = makeReadContext(options);
+  for (const uf of ufs) {
+    readField(container, new BinaryReader(uf.data), field, uf.wireType, ctx);
+  }
+  return get();
+}
+function setExtension(message, extension2, value) {
+  var _a2;
+  assertExtendee(extension2, message);
+  const ufs = ((_a2 = message.$unknown) !== null && _a2 !== void 0 ? _a2 : []).filter((uf) => uf.no !== extension2.number);
+  const [container, field] = createExtensionContainer(extension2, value);
+  const writer = new BinaryWriter();
+  writeField(writer, { writeUnknownFields: true }, container, field);
+  const reader = new BinaryReader(writer.finish());
+  while (reader.pos < reader.len) {
+    const [no, wireType] = reader.tag();
+    const data = reader.skip(wireType, no);
+    ufs.push({ no, wireType, data });
+  }
+  message.$unknown = ufs;
+}
+function filterUnknownFields(unknownFields, extension2) {
+  if (unknownFields === void 0)
+    return [];
+  if (extension2.fieldKind === "enum" || extension2.fieldKind === "scalar") {
+    for (let i2 = unknownFields.length - 1; i2 >= 0; --i2) {
+      if (unknownFields[i2].no == extension2.number) {
+        return [unknownFields[i2]];
+      }
+    }
+    return [];
+  }
+  return unknownFields.filter((uf) => uf.no === extension2.number);
+}
+function createExtensionContainer(extension2, value) {
+  const localName = extension2.typeName;
+  const field = Object.assign(Object.assign({}, extension2), { kind: "field", parent: extension2.extendee, localName });
+  const desc = Object.assign(Object.assign({}, extension2.extendee), { fields: [field], members: [field], oneofs: [] });
+  const container = create(desc, value !== void 0 ? { [localName]: value } : void 0);
+  return [
+    reflect(desc, container),
+    field,
+    () => {
+      const value2 = container[localName];
+      if (value2 === void 0) {
+        const desc2 = extension2.message;
+        if (isWrapperDesc(desc2)) {
+          return scalarZeroValue(desc2.fields[0].scalar, desc2.fields[0].longAsString);
+        }
+        return create(desc2);
+      }
+      return value2;
+    }
+  ];
+}
+function assertExtendee(extension2, message) {
+  if (extension2.extendee.typeName != message.$typeName) {
+    throw new Error(`extension ${extension2.typeName} can only be applied to message ${extension2.extendee.typeName}`);
+  }
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/equals.js
+function equals(schema, a2, b2, options) {
+  if (a2.$typeName != schema.typeName || b2.$typeName != schema.typeName) {
+    return false;
+  }
+  if (a2 === b2) {
+    return true;
+  }
+  return reflectEquals(reflect(schema, a2), reflect(schema, b2), options);
+}
+function reflectEquals(a2, b2, opts) {
+  if (a2.desc.typeName === "google.protobuf.Any" && (opts === null || opts === void 0 ? void 0 : opts.unpackAny) == true) {
+    return anyUnpackedEquals(a2.message, b2.message, opts);
+  }
+  for (const f2 of a2.fields) {
+    if (!fieldEquals(f2, a2, b2, opts)) {
+      return false;
+    }
+  }
+  if ((opts === null || opts === void 0 ? void 0 : opts.unknown) == true && !unknownEquals(a2, b2, opts.registry)) {
+    return false;
+  }
+  if ((opts === null || opts === void 0 ? void 0 : opts.extensions) == true && !extensionsEquals(a2, b2, opts)) {
+    return false;
+  }
+  return true;
+}
+function fieldEquals(f2, a2, b2, opts) {
+  if (!a2.isSet(f2) && !b2.isSet(f2)) {
+    return true;
+  }
+  if (!a2.isSet(f2) || !b2.isSet(f2)) {
+    return false;
+  }
+  switch (f2.fieldKind) {
+    case "scalar":
+      return scalarEquals(f2.scalar, a2.get(f2), b2.get(f2));
+    case "enum":
+      return a2.get(f2) === b2.get(f2);
+    case "message":
+      return reflectEquals(a2.get(f2), b2.get(f2), opts);
+    case "map": {
+      const mapA = a2.get(f2);
+      const mapB = b2.get(f2);
+      const keys = [];
+      for (const k2 of mapA.keys()) {
+        if (!mapB.has(k2)) {
+          return false;
+        }
+        keys.push(k2);
+      }
+      for (const k2 of mapB.keys()) {
+        if (!mapA.has(k2)) {
+          return false;
+        }
+      }
+      for (const key2 of keys) {
+        const va2 = mapA.get(key2);
+        const vb = mapB.get(key2);
+        if (va2 === vb) {
+          continue;
+        }
+        switch (f2.mapKind) {
+          case "enum":
+            return false;
+          case "message":
+            if (!reflectEquals(va2, vb, opts)) {
+              return false;
+            }
+            break;
+          case "scalar":
+            if (!scalarEquals(f2.scalar, va2, vb)) {
+              return false;
+            }
+            break;
+        }
+      }
+      break;
+    }
+    case "list": {
+      const listA = a2.get(f2);
+      const listB = b2.get(f2);
+      if (listA.size != listB.size) {
+        return false;
+      }
+      for (let i2 = 0; i2 < listA.size; i2++) {
+        const va2 = listA.get(i2);
+        const vb = listB.get(i2);
+        if (va2 === vb) {
+          continue;
+        }
+        switch (f2.listKind) {
+          case "enum":
+            return false;
+          case "message":
+            if (!reflectEquals(va2, vb, opts)) {
+              return false;
+            }
+            break;
+          case "scalar":
+            if (!scalarEquals(f2.scalar, va2, vb)) {
+              return false;
+            }
+            break;
+        }
+      }
+      break;
+    }
+  }
+  return true;
+}
+function anyUnpackedEquals(a2, b2, opts) {
+  if (a2.typeUrl !== b2.typeUrl) {
+    return false;
+  }
+  const unpackedA = anyUnpack(a2, opts.registry);
+  const unpackedB = anyUnpack(b2, opts.registry);
+  if (unpackedA && unpackedB) {
+    const schema = opts.registry.getMessage(unpackedA.$typeName);
+    if (schema) {
+      return equals(schema, unpackedA, unpackedB, opts);
+    }
+  }
+  return scalarEquals(ScalarType.BYTES, a2.value, b2.value);
+}
+function unknownEquals(a2, b2, registry) {
+  function getTrulyUnknown(msg, registry2) {
+    var _a2;
+    const u2 = (_a2 = msg.getUnknown()) !== null && _a2 !== void 0 ? _a2 : [];
+    return registry2 ? u2.filter((uf) => !registry2.getExtensionFor(msg.desc, uf.no)) : u2;
+  }
+  const unknownA = getTrulyUnknown(a2, registry);
+  const unknownB = getTrulyUnknown(b2, registry);
+  if (unknownA.length != unknownB.length) {
+    return false;
+  }
+  for (let i2 = 0; i2 < unknownA.length; i2++) {
+    const a3 = unknownA[i2];
+    const b3 = unknownB[i2];
+    if (a3.no != b3.no) {
+      return false;
+    }
+    if (a3.wireType != b3.wireType) {
+      return false;
+    }
+    if (!scalarEquals(ScalarType.BYTES, a3.data, b3.data)) {
+      return false;
+    }
+  }
+  return true;
+}
+function extensionsEquals(a2, b2, opts) {
+  function getSetExtensions(msg, registry) {
+    var _a2;
+    return ((_a2 = msg.getUnknown()) !== null && _a2 !== void 0 ? _a2 : []).map((uf) => registry.getExtensionFor(msg.desc, uf.no)).filter((e) => e != void 0).filter((e, index2, arr) => arr.indexOf(e) === index2);
+  }
+  const extensionsA = getSetExtensions(a2, opts.registry);
+  const extensionsB = getSetExtensions(b2, opts.registry);
+  if (extensionsA.length != extensionsB.length || extensionsA.some((e) => !extensionsB.includes(e))) {
+    return false;
+  }
+  for (const extension2 of extensionsA) {
+    const [containerA, field] = createExtensionContainer(extension2, getExtension(a2.message, extension2));
+    const [containerB] = createExtensionContainer(extension2, getExtension(b2.message, extension2));
+    if (!fieldEquals(field, containerA, containerB, opts)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/json.js
+var timestampMsMin = /* @__PURE__ */ Date.parse("0001-01-01T00:00:00Z");
+var timestampMsMax = /* @__PURE__ */ Date.parse("9999-12-31T23:59:59Z");
+var durationSecondsMin = -315576e6;
+var durationSecondsMax = 315576e6;
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/to-json.js
+var LEGACY_REQUIRED3 = 3;
+var IMPLICIT5 = 2;
+var jsonWriteDefaults = {
+  alwaysEmitImplicit: false,
+  enumAsInteger: false,
+  useProtoFieldName: false
+};
+function makeWriteOptions2(options) {
+  return options ? Object.assign(Object.assign({}, jsonWriteDefaults), options) : jsonWriteDefaults;
+}
+function toJson(schema, message, options) {
+  return compiledWriter2(schema)(makeWriteOptions2(options), message);
+}
+var compiledWriters2 = /* @__PURE__ */ new WeakMap();
+function compiledWriter2(desc) {
+  let compiled = compiledWriters2.get(desc);
+  if (compiled === void 0) {
+    compiled = compileMessage3(desc);
+  }
+  return compiled;
+}
+function compileMessage3(desc) {
+  const typeName = desc.typeName;
+  const writeWkt = compileWkt(desc);
+  if (writeWkt !== void 0) {
+    const foreignField2 = desc.fields[0];
+    const compiledWriter4 = (opts, message) => {
+      if (message.$typeName !== typeName && foreignField2 !== void 0) {
+        throw new FieldError(foreignField2, `cannot use ${foreignField2} with message ${message.$typeName}`, "ForeignFieldError");
+      }
+      return writeWkt(opts, message);
+    };
+    compiledWriters2.set(desc, compiledWriter4);
+    return compiledWriter4;
+  }
+  const sortedFields = desc.fields.concat().sort((a2, b2) => a2.number - b2.number);
+  const foreignField = sortedFields[0];
+  const fieldWriters = [];
+  const compiledWriter3 = (opts, message) => {
+    if (message.$typeName !== typeName && foreignField !== void 0) {
+      throw new FieldError(foreignField, `cannot use ${foreignField} with message ${message.$typeName}`, "ForeignFieldError");
+    }
+    const json2 = {};
+    for (let i2 = 0; i2 < fieldWriters.length; i2++) {
+      fieldWriters[i2](opts, message, json2);
+    }
+    if (opts.registry) {
+      writeExtensions(json2, opts, opts.registry, message, desc);
+    }
+    return json2;
+  };
+  compiledWriters2.set(desc, compiledWriter3);
+  for (const field of sortedFields) {
+    const writeField2 = compileField2(field);
+    fieldWriters.push(field.jsonName === "__proto__" || field.name === "__proto__" ? writeOwnKeys(writeField2) : writeField2);
+  }
+  return compiledWriter3;
+}
+function writeOwnKeys(writeField2) {
+  return (opts, message, json2) => {
+    const tmp = /* @__PURE__ */ Object.create(null);
+    writeField2(opts, message, tmp);
+    for (const key2 of Object.keys(tmp)) {
+      setOwn(json2, key2, tmp[key2]);
+    }
+  };
+}
+function compileWkt(desc) {
+  if (!desc.typeName.startsWith("google.protobuf.")) {
+    return void 0;
+  }
+  switch (desc.typeName) {
+    case "google.protobuf.Any":
+      return (opts, message) => anyToJson(message, opts);
+    case "google.protobuf.Timestamp":
+      return (opts, message) => timestampToJson(message);
+    case "google.protobuf.Duration":
+      return (opts, message) => durationToJson(message);
+    case "google.protobuf.FieldMask":
+      return (opts, message) => fieldMaskToJson(message);
+    case "google.protobuf.Struct":
+      return (opts, message) => structToJson(message);
+    case "google.protobuf.Value":
+      return (opts, message) => valueToJson(message);
+    case "google.protobuf.ListValue":
+      return (opts, message) => listValueToJson(message);
+    default:
+      if (isWrapperDesc(desc)) {
+        const valueField = desc.fields[0];
+        const localName = valueField.localName;
+        const zero = scalarZeroValue(valueField.scalar, false);
+        const writeScalar = compileScalarValue2(valueField);
+        return (opts, message) => {
+          const value = message[localName];
+          return writeScalar(opts, value === void 0 ? zero : value);
+        };
+      }
+      return void 0;
+  }
+}
+function compileField2(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+    case "enum":
+    case "message":
+      return compileSingularField2(field);
+    case "list":
+    case "map": {
+      const writeValue = field.fieldKind == "list" ? compileListValue(field) : compileMapValue(field);
+      const protoName = field.name;
+      const jsonKey = field.jsonName;
+      const localName = field.localName;
+      return (opts, message, json2) => {
+        const value = writeValue(opts, message[localName]);
+        if (value !== void 0) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = value;
+        }
+      };
+    }
+  }
+}
+function compileSingularField2(field) {
+  const writeValue = compileSingularValue2(field);
+  const protoName = field.name;
+  const jsonKey = field.jsonName;
+  const localName = field.localName;
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (opts, message, json2) => {
+      const oneof = message[oneofLocalName];
+      if (oneof.case === localName) {
+        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, oneof.value);
+      }
+    };
+  }
+  if (field.presence != IMPLICIT5) {
+    const requiredError = field.presence == LEGACY_REQUIRED3 ? `cannot encode ${field} to JSON: required field not set` : void 0;
+    return (opts, message, json2) => {
+      const value = message[localName];
+      if (value !== void 0 && Object.prototype.hasOwnProperty.call(message, localName)) {
+        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+      } else if (requiredError !== void 0) {
+        throw new Error(requiredError);
+      }
+    };
+  }
+  if (field.fieldKind == "enum") {
+    const zero = field.enum.values[0].number;
+    return (opts, message, json2) => {
+      const value = message[localName];
+      if (value !== zero || opts.alwaysEmitImplicit) {
+        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+      }
+    };
+  }
+  switch (field.scalar) {
+    case ScalarType.BOOL:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (value !== false || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    case ScalarType.STRING:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (value !== "" || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    case ScalarType.BYTES:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (!(value instanceof Uint8Array) || value.byteLength > 0 || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    case ScalarType.DOUBLE:
+    case ScalarType.FLOAT:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (!Object.is(value, 0) || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    default:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (value != 0 || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+  }
+}
+function compileFieldValue(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+    case "enum":
+    case "message":
+      return compileSingularValue2(field);
+    case "list":
+      return compileListValue(field);
+    case "map":
+      return compileMapValue(field);
+  }
+}
+function compileSingularValue2(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+      return compileScalarValue2(field);
+    case "enum":
+      return compileEnumValue(field);
+    case "message":
+      return compileMessageValue(field);
+  }
+}
+function compileMessageValue(field) {
+  const { toMessage } = localMessageMapper(field);
+  const writeMessage = compiledWriter2(field.message);
+  return (opts, value) => writeMessage(opts, toMessage(value));
+}
+function compileListValue(field) {
+  const writeItem = compileListItemValue(field);
+  return (opts, value) => {
+    const items = value;
+    if (items.length == 0 && !opts.alwaysEmitImplicit) {
+      return void 0;
+    }
+    const jsonArray = [];
+    for (let i2 = 0; i2 < items.length; i2++) {
+      jsonArray.push(writeItem(opts, items[i2]));
+    }
+    return jsonArray;
+  };
+}
+function compileListItemValue(field) {
+  switch (field.listKind) {
+    case "scalar":
+      return compileScalarValue2(field);
+    case "enum":
+      return compileEnumValue(field);
+    case "message":
+      return compileMessageValue(field);
+  }
+}
+function compileMapValue(field) {
+  const writeMapValue = compileMapEntryValue(field);
+  return (opts, value) => {
+    const record = value;
+    const keys = Object.keys(record);
+    if (keys.length == 0 && !opts.alwaysEmitImplicit) {
+      return void 0;
+    }
+    const jsonObject = {};
+    for (let i2 = 0; i2 < keys.length; i2++) {
+      const key2 = keys[i2];
+      setOwn(jsonObject, key2, writeMapValue(opts, record[key2]));
+    }
+    return jsonObject;
+  };
+}
+function compileMapEntryValue(field) {
+  switch (field.mapKind) {
+    case "scalar":
+      return compileScalarValue2(field);
+    case "enum":
+      return compileEnumValue(field);
+    case "message":
+      return compileMessageValue(field);
+  }
+}
+function compileEnumValue(field) {
+  const desc = field.enum;
+  if (desc.typeName == "google.protobuf.NullValue") {
+    return (opts, value) => {
+      if (typeof value != "number") {
+        throw errorEnumValue(desc, value);
+      }
+      return null;
+    };
+  }
+  return (opts, value) => {
+    var _a2, _b;
+    if (typeof value != "number") {
+      throw errorEnumValue(desc, value);
+    }
+    if (opts.enumAsInteger) {
+      return value;
+    }
+    return (_b = (_a2 = desc.value[value]) === null || _a2 === void 0 ? void 0 : _a2.jsonName) !== null && _b !== void 0 ? _b : value;
+  };
+}
+function errorEnumValue(desc, value) {
+  return new Error(`cannot encode ${desc} to JSON: expected number, got ${formatVal(value)}`);
+}
+function compileScalarValue2(field) {
+  switch (field.scalar) {
+    // int32, fixed32, uint32: JSON value will be a decimal number. Either numbers or strings are accepted.
+    case ScalarType.INT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+      return (opts, value) => {
+        if (typeof value != "number") {
+          throw errorScalarValue(field, value);
+        }
+        return value;
+      };
+    // float, double: JSON value will be a number or one of the special string values "NaN", "Infinity", and "-Infinity".
+    // Either numbers or strings are accepted. Exponent notation is also accepted.
+    case ScalarType.FLOAT:
+    case ScalarType.DOUBLE:
+      return (opts, value) => {
+        if (typeof value != "number") {
+          throw errorScalarValue(field, value);
+        }
+        if (Number.isNaN(value))
+          return "NaN";
+        if (value === Number.POSITIVE_INFINITY)
+          return "Infinity";
+        if (value === Number.NEGATIVE_INFINITY)
+          return "-Infinity";
+        return value;
+      };
+    // string:
+    case ScalarType.STRING:
+      return (opts, value) => {
+        if (typeof value != "string") {
+          throw errorScalarValue(field, value);
+        }
+        return value;
+      };
+    // bool:
+    case ScalarType.BOOL:
+      return (opts, value) => {
+        if (typeof value != "boolean") {
+          throw errorScalarValue(field, value);
+        }
+        return value;
+      };
+    // JSON value will be a decimal string. Either numbers or strings are accepted.
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      return (opts, value) => {
+        if (typeof value == "bigint" || typeof value == "string" || typeof value == "number" && Number.isInteger(value)) {
+          return value.toString();
+        }
+        throw errorScalarValue(field, value);
+      };
+    // bytes: JSON value will be the data encoded as a string using standard base64 encoding with paddings.
+    // Either standard or URL-safe base64 encoding with/without paddings are accepted.
+    case ScalarType.BYTES:
+      return (opts, value) => {
+        if (value instanceof Uint8Array) {
+          return base64Encode(value);
+        }
+        throw errorScalarValue(field, value);
+      };
+  }
+}
+function errorScalarValue(field, value) {
+  var _a2;
+  return new Error(`cannot encode ${field} to JSON: ${(_a2 = checkField(field, value)) === null || _a2 === void 0 ? void 0 : _a2.message}`);
+}
+function writeExtensions(json2, opts, registry, message, desc) {
+  const unknown = message.$unknown;
+  if (unknown === void 0) {
+    return;
+  }
+  const tagSeen = /* @__PURE__ */ new Set();
+  for (let i2 = 0; i2 < unknown.length; i2++) {
+    const { no } = unknown[i2];
+    if (!tagSeen.has(no)) {
+      tagSeen.add(no);
+      const extension2 = registry.getExtensionFor(desc, no);
+      if (!extension2) {
+        continue;
+      }
+      const value = getExtension(message, extension2);
+      const [container, field] = createExtensionContainer(extension2, value);
+      const local = container[unsafeLocal];
+      const jsonValue = compileFieldValue(field)(opts, local[field.localName]);
+      if (jsonValue !== void 0) {
+        json2[extension2.jsonName] = jsonValue;
+      }
+    }
+  }
+}
+function anyToJson(val, opts) {
+  if (val.typeUrl === "") {
+    return {};
+  }
+  const { registry } = opts;
+  let message;
+  let desc;
+  if (registry) {
+    message = anyUnpack(val, registry);
+    if (message) {
+      desc = registry.getMessage(message.$typeName);
+    }
+  }
+  if (!desc || !message) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: "${val.typeUrl}" is not in the type registry`);
+  }
+  const json2 = hasCustomJsonRepresentation(desc) ? {
+    value: compiledWriter2(desc)(opts, message)
+  } : compiledWriter2(desc)(opts, message);
+  json2["@type"] = val.typeUrl;
+  return json2;
+}
+function durationToJson(val) {
+  const seconds = Number(val.seconds);
+  const nanos = val.nanos;
+  if (seconds > durationSecondsMax || seconds < durationSecondsMin) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: value out of range`);
+  }
+  if (seconds > 0 && nanos < 0 || seconds < 0 && nanos > 0) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: nanos sign must match seconds sign`);
+  }
+  let text = val.seconds.toString();
+  if (nanos !== 0) {
+    let nanosStr = Math.abs(nanos).toString();
+    nanosStr = "0".repeat(9 - nanosStr.length) + nanosStr;
+    if (nanosStr.substring(3) === "000000") {
+      nanosStr = nanosStr.substring(0, 3);
+    } else if (nanosStr.substring(6) === "000") {
+      nanosStr = nanosStr.substring(0, 6);
+    }
+    text += "." + nanosStr;
+    if (nanos < 0 && seconds == 0) {
+      text = "-" + text;
+    }
+  }
+  return text + "s";
+}
+function fieldMaskToJson(val) {
+  return val.paths.map((p2) => {
+    if (protoSnakeCase(protoCamelCase(p2)) !== p2) {
+      throw new Error(`cannot encode message ${val.$typeName} to JSON: lowerCamelCase of path name "${p2}" is irreversible`);
+    }
+    return protoCamelCase(p2);
+  }).join(",");
+}
+function structToJson(val) {
+  const json2 = {};
+  const keys = Object.keys(val.fields);
+  for (let i2 = 0; i2 < keys.length; i2++) {
+    const key2 = keys[i2];
+    setOwn(json2, key2, valueToJson(val.fields[key2]));
+  }
+  return json2;
+}
+function valueToJson(val) {
+  switch (val.kind.case) {
+    case "nullValue":
+      return null;
+    case "numberValue":
+      if (!Number.isFinite(val.kind.value)) {
+        throw new Error(`${val.$typeName} cannot be NaN or Infinity`);
+      }
+      return val.kind.value;
+    case "boolValue":
+      return val.kind.value;
+    case "stringValue":
+      return val.kind.value;
+    case "structValue":
+      return structToJson(val.kind.value);
+    case "listValue":
+      return listValueToJson(val.kind.value);
+    default:
+      throw new Error(`${val.$typeName} must have a value`);
+  }
+}
+function listValueToJson(val) {
+  return val.values.map(valueToJson);
+}
+function timestampToJson(val) {
+  const ms3 = Number(val.seconds) * 1e3;
+  if (ms3 < timestampMsMin || ms3 > timestampMsMax) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
+  }
+  if (val.nanos < 0) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: nanos must not be negative`);
+  }
+  if (val.nanos > 999999999) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: nanos must not be greater than 99999999`);
+  }
+  let z2 = "Z";
+  if (val.nanos > 0) {
+    const nanosStr = (val.nanos + 1e9).toString().substring(1);
+    if (nanosStr.substring(3) === "000000") {
+      z2 = "." + nanosStr.substring(0, 3) + "Z";
+    } else if (nanosStr.substring(6) === "000") {
+      z2 = "." + nanosStr.substring(0, 6) + "Z";
+    } else {
+      z2 = "." + nanosStr + "Z";
+    }
+  }
+  return new Date(ms3).toISOString().replace(".000Z", z2);
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/from-json.js
+var IMPLICIT6 = 2;
+function makeReadContext2(options) {
+  return Object.assign(Object.assign({ ignoreUnknownFields: false, recursionLimit: 100 }, options), { depth: 0 });
+}
+function fromJson(schema, json2, options) {
+  const message = create(schema);
+  readMessage(schema, message, json2, options);
+  return message;
+}
+function readMessage(schema, message, json2, options) {
+  try {
+    compiledReader2(schema)(message, json2, makeReadContext2(options));
+  } catch (e) {
+    if (isFieldError(e)) {
+      throw new Error(`cannot decode ${e.field()} from JSON: ${e.message}`, {
+        cause: e
+      });
+    }
+    throw e;
+  }
+}
+var compiledReaders2 = /* @__PURE__ */ new WeakMap();
+function compiledReader2(desc) {
+  let compiled = compiledReaders2.get(desc);
+  if (compiled === void 0) {
+    compiled = compileMessage4(desc);
+  }
+  return compiled;
+}
+function compileMessage4(desc) {
+  const descString = String(desc);
+  const readWkt = compileWkt2(desc);
+  if (readWkt !== void 0) {
+    const compiled2 = (message, json2, ctx) => {
+      if (++ctx.depth > ctx.recursionLimit) {
+        throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
+      }
+      readWkt(message, json2, ctx);
+      ctx.depth--;
+    };
+    compiledReaders2.set(desc, compiled2);
+    return compiled2;
+  }
+  const typeName = desc.typeName;
+  const fieldsByJsonKey = /* @__PURE__ */ new Map();
+  const compiled = (message, json2, ctx) => {
+    var _a2;
+    if (++ctx.depth > ctx.recursionLimit) {
+      throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
+    }
+    if (json2 == null || Array.isArray(json2) || typeof json2 != "object") {
+      throw new Error(`cannot decode ${descString} from JSON: ${formatVal(json2)}`);
+    }
+    const oneofSeen = /* @__PURE__ */ new Map();
+    const fieldSeen = /* @__PURE__ */ new Set();
+    const jsonKeys = Object.keys(json2);
+    for (let i2 = 0; i2 < jsonKeys.length; i2++) {
+      const jsonKey = jsonKeys[i2];
+      const jsonValue = json2[jsonKey];
+      const entry = fieldsByJsonKey.get(jsonKey);
+      if (entry !== void 0) {
+        const field = entry.field;
+        if (fieldSeen.has(field)) {
+          throw new FieldError(field, "set multiple times");
+        }
+        fieldSeen.add(field);
+        if (entry.oneofScalarNullSkip && jsonValue === null) {
+          continue;
+        }
+        if (entry.oneof) {
+          const seen = oneofSeen.get(entry.oneof);
+          if (seen !== void 0) {
+            throw new FieldError(entry.oneof, `oneof set multiple times by ${seen.name} and ${field.name}`);
+          }
+          oneofSeen.set(entry.oneof, field);
+        }
+        entry.read(message, jsonValue, ctx);
+      } else {
+        const extension2 = jsonKey.startsWith("[") && jsonKey.endsWith("]") ? (_a2 = ctx.registry) === null || _a2 === void 0 ? void 0 : _a2.getExtension(jsonKey.substring(1, jsonKey.length - 1)) : void 0;
+        if ((extension2 === null || extension2 === void 0 ? void 0 : extension2.extendee.typeName) == typeName) {
+          const [container, field, get] = createExtensionContainer(extension2);
+          compileFieldReader2(field)(container[unsafeLocal], jsonValue, ctx);
+          setExtension(message, extension2, get());
+        }
+        if (extension2 === void 0 && !ctx.ignoreUnknownFields) {
+          throw new Error(`cannot decode ${descString} from JSON: key "${jsonKey}" is unknown`);
+        }
+      }
+    }
+    ctx.depth--;
+  };
+  compiledReaders2.set(desc, compiled);
+  for (const field of desc.fields) {
+    const entry = {
+      read: compileFieldReader2(field),
+      field,
+      oneof: field.oneof,
+      oneofScalarNullSkip: field.oneof !== void 0 && field.fieldKind == "scalar"
+    };
+    fieldsByJsonKey.set(field.name, entry).set(field.jsonName, entry);
+  }
+  return compiled;
+}
+function compileWkt2(desc) {
+  if (!desc.typeName.startsWith("google.protobuf.")) {
+    return void 0;
+  }
+  switch (desc.typeName) {
+    case "google.protobuf.Any":
+      return (message, json2, ctx) => anyFromJson(message, json2, ctx);
+    case "google.protobuf.Timestamp":
+      return (message, json2) => timestampFromJson(message, json2);
+    case "google.protobuf.Duration":
+      return (message, json2) => durationFromJson(message, json2);
+    case "google.protobuf.FieldMask":
+      return (message, json2) => fieldMaskFromJson(message, json2);
+    case "google.protobuf.Struct":
+      return (message, json2, ctx) => structFromJson(message, json2, ctx);
+    case "google.protobuf.Value":
+      return (message, json2, ctx) => valueFromJson(message, json2, ctx);
+    case "google.protobuf.ListValue":
+      return (message, json2, ctx) => listValueFromJson(message, json2, ctx);
+    default:
+      if (isWrapperDesc(desc)) {
+        const valueField = desc.fields[0];
+        const localName = valueField.localName;
+        const scalar = valueField.scalar;
+        const longAsString = valueField.longAsString;
+        const readScalar = compileScalarConverter(valueField);
+        return (message, json2) => {
+          if (json2 === null) {
+            message[localName] = scalarZeroValue(scalar, longAsString);
+          } else {
+            message[localName] = readScalar(json2);
+          }
+        };
+      }
+      return void 0;
+  }
+}
+function compileFieldReader2(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+      return compileScalarFieldReader2(field);
+    case "enum":
+      return compileEnumFieldReader2(field);
+    case "message":
+      return compileMessageFieldReader2(field);
+    case "list":
+      return compileListFieldReader2(field);
+    case "map":
+      return compileMapFieldReader2(field);
+  }
+}
+function compileScalarFieldReader2(field) {
+  const readScalar = compileScalarConverter(field);
+  const localName = field.localName;
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (message, json2) => {
+      message[oneofLocalName] = {
+        case: localName,
+        value: readScalar(json2)
+      };
+    };
+  }
+  const clear = compileClear(field);
+  return (message, json2) => {
+    if (json2 === null) {
+      clear(message);
+    } else {
+      message[localName] = readScalar(json2);
+    }
+  };
+}
+function compileClear(field) {
+  const localName = field.localName;
+  if (field.presence != IMPLICIT6) {
+    return (message) => {
+      delete message[localName];
+    };
+  }
+  if (field.fieldKind == "enum") {
+    const zero = field.enum.values[0].number;
+    return (message) => {
+      message[localName] = zero;
+    };
+  }
+  const scalar = field.scalar;
+  const longAsString = field.longAsString;
+  return (message) => {
+    message[localName] = scalarZeroValue(scalar, longAsString);
+  };
+}
+function compileEnumFieldReader2(field) {
+  const readEnumValue = compileEnumConverter(field.enum);
+  const checkEnum = compileEnumCheck(field.enum);
+  const localName = field.localName;
+  const nullResets = field.enum.typeName != "google.protobuf.NullValue";
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (message, json2, ctx) => {
+      if (json2 === null && nullResets) {
+        const oneof = message[oneofLocalName];
+        if (oneof.case === localName) {
+          message[oneofLocalName] = { case: void 0 };
+        }
+        return;
+      }
+      const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+      if (value === tokenIgnoredUnknownEnum) {
+        return;
+      }
+      const check = checkEnum(value);
+      if (check !== true) {
+        throw new FieldError(field, reasonSingular(field, value, check));
+      }
+      message[oneofLocalName] = { case: localName, value };
+    };
+  }
+  const clear = compileClear(field);
+  return (message, json2, ctx) => {
+    if (json2 === null && nullResets) {
+      clear(message);
+      return;
+    }
+    const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+    if (value === tokenIgnoredUnknownEnum) {
+      return;
+    }
+    const check = checkEnum(value);
+    if (check !== true) {
+      throw new FieldError(field, reasonSingular(field, value, check));
+    }
+    message[localName] = value;
+  };
+}
+function compileMessageFieldReader2(field) {
+  const localName = field.localName;
+  const { toMessage, toLocal } = localMessageMapper(field);
+  const readChild = compiledReader2(field.message);
+  const nullResets = field.message.typeName != "google.protobuf.Value";
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (message, json2, ctx) => {
+      const oneof = message[oneofLocalName];
+      if (json2 === null && nullResets) {
+        if (oneof.case === localName) {
+          message[oneofLocalName] = { case: void 0 };
+        }
+        return;
+      }
+      const child = toMessage(oneof.case === localName ? oneof.value : void 0);
+      readChild(child, json2, ctx);
+      message[oneofLocalName] = { case: localName, value: toLocal(child) };
+    };
+  }
+  return (message, json2, ctx) => {
+    if (json2 === null && nullResets) {
+      delete message[localName];
+      return;
+    }
+    const child = toMessage(message[localName]);
+    readChild(child, json2, ctx);
+    message[localName] = toLocal(child);
+  };
+}
+function compileListFieldReader2(field) {
+  const localName = field.localName;
+  const readItem = compileListItemReader(field);
+  return (message, json2, ctx) => {
+    if (json2 === null) {
+      return;
+    }
+    if (!Array.isArray(json2)) {
+      throw new FieldError(field, "expected Array, got " + formatVal(json2));
+    }
+    const items = message[localName];
+    for (let i2 = 0; i2 < json2.length; i2++) {
+      const value = readItem(json2[i2], ctx, items.length);
+      if (value !== tokenIgnoredUnknownEnum) {
+        items.push(value);
+      }
+    }
+  };
+}
+function compileListItemReader(field) {
+  switch (field.listKind) {
+    case "scalar": {
+      const parseScalar = compileScalarParse(field);
+      const checkValue = checkScalarValue(field.scalar);
+      const toLocal = compileScalarToLocal(field);
+      return (json2, ctx, index2) => {
+        if (json2 === null) {
+          throw new FieldError(field, "list item must not be null");
+        }
+        const value = parseScalar(json2);
+        const check = checkValue(value);
+        if (check !== true) {
+          throw new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
+        }
+        return toLocal(value);
+      };
+    }
+    case "enum": {
+      const readEnumValue = compileEnumConverter(field.enum);
+      const checkEnum = compileEnumCheck(field.enum);
+      const nullResets = field.enum.typeName != "google.protobuf.NullValue";
+      return (json2, ctx, index2) => {
+        if (json2 === null && nullResets) {
+          throw new FieldError(field, "list item must not be null");
+        }
+        const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+        if (value === tokenIgnoredUnknownEnum) {
+          return value;
+        }
+        const check = checkEnum(value);
+        if (check !== true) {
+          throw new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
+        }
+        return value;
+      };
+    }
+    case "message": {
+      const { toMessage, toLocal } = localMessageMapper(field);
+      const readChild = compiledReader2(field.message);
+      const nullResets = field.message.typeName != "google.protobuf.Value";
+      return (json2, ctx) => {
+        if (json2 === null && nullResets) {
+          throw new FieldError(field, "list item must not be null");
+        }
+        const child = toMessage(void 0);
+        readChild(child, json2, ctx);
+        return toLocal(child);
+      };
+    }
+  }
+}
+function compileMapFieldReader2(field) {
+  const localName = field.localName;
+  const mapKey = field.mapKey;
+  const parseMapKey = compileMapKeyParse(mapKey);
+  const checkMapKey = checkScalarValue(mapKey);
+  let parseValue;
+  let checkValue;
+  let toLocalValue = (value) => value;
+  let nullResets = true;
+  switch (field.mapKind) {
+    case "scalar": {
+      parseValue = compileScalarParse(field);
+      checkValue = checkScalarValue(field.scalar);
+      toLocalValue = compileScalarToLocal(field);
+      break;
+    }
+    case "enum": {
+      const readEnumValue = compileEnumConverter(field.enum);
+      parseValue = (json2, ctx) => readEnumValue(json2, ctx.ignoreUnknownFields);
+      checkValue = compileEnumCheck(field.enum);
+      nullResets = field.enum.typeName != "google.protobuf.NullValue";
+      break;
+    }
+    case "message": {
+      const { toMessage, toLocal } = localMessageMapper(field);
+      const readChild = compiledReader2(field.message);
+      nullResets = field.message.typeName != "google.protobuf.Value";
+      parseValue = (json2, ctx) => {
+        const child = toMessage(void 0);
+        readChild(child, json2, ctx);
+        return toLocal(child);
+      };
+      break;
+    }
+  }
+  return (message, json2, ctx) => {
+    if (json2 === null) {
+      return;
+    }
+    if (typeof json2 != "object" || Array.isArray(json2)) {
+      throw new FieldError(field, "expected object, got " + formatVal(json2));
+    }
+    const record = message[localName];
+    const seen = /* @__PURE__ */ new Set();
+    const jsonMapKeys = Object.keys(json2);
+    for (let i2 = 0; i2 < jsonMapKeys.length; i2++) {
+      const jsonMapKey = jsonMapKeys[i2];
+      const jsonMapValue = json2[jsonMapKey];
+      const key2 = parseMapKey(jsonMapKey);
+      if (seen.has(key2)) {
+        throw new FieldError(field, `duplicate map key "${jsonMapKey}"`);
+      }
+      seen.add(key2);
+      if (jsonMapValue === null && nullResets) {
+        throw new FieldError(field, "map value must not be null");
+      }
+      const value = parseValue(jsonMapValue, ctx);
+      if (value === tokenIgnoredUnknownEnum) {
+        continue;
+      }
+      const checkKey2 = checkMapKey(key2);
+      if (checkKey2 !== true) {
+        throw new FieldError(field, `invalid map key: ${reasonSingular({ scalar: mapKey }, key2, checkKey2)}`);
+      }
+      if (checkValue !== void 0) {
+        const check = checkValue(value);
+        if (check !== true) {
+          throw new FieldError(field, `map entry ${formatVal(key2)}: ${reasonSingular(field, value, check)}`);
+        }
+      }
+      setOwn(record, key2, toLocalValue(value));
+    }
+  };
+}
+var tokenIgnoredUnknownEnum = /* @__PURE__ */ Symbol();
+function compileEnumConverter(desc) {
+  const zero = desc.values[0].number;
+  const numbers = /* @__PURE__ */ new Map();
+  for (const value of desc.values) {
+    numbers.set(value.jsonName, value.number);
+  }
+  for (const value of desc.values) {
+    numbers.set(value.name, value.number);
+  }
+  return (json2, ignoreUnknownFields) => {
+    if (json2 === null) {
+      return zero;
+    }
+    switch (typeof json2) {
+      case "number":
+        if (Number.isInteger(json2)) {
+          return json2;
+        }
+        break;
+      case "string": {
+        const number = numbers.get(json2);
+        if (number !== void 0) {
+          return number;
+        }
+        if (ignoreUnknownFields) {
+          return tokenIgnoredUnknownEnum;
+        }
+        break;
+      }
+    }
+    throw new Error(`cannot decode ${desc} from JSON: ${formatVal(json2)}`);
+  };
+}
+function compileEnumCheck(desc) {
+  if (desc.open) {
+    return checkScalarValue(ScalarType.INT32);
+  }
+  const values = desc.values;
+  return (value) => values.some((v2) => v2.number === value);
+}
+function compileScalarConverter(field) {
+  const parseScalar = compileScalarParse(field);
+  const checkValue = checkScalarValue(field.scalar);
+  const toLocal = compileScalarToLocal(field);
+  return (json2) => {
+    const value = parseScalar(json2);
+    const check = checkValue(value);
+    if (check !== true) {
+      throw new FieldError(field, reasonSingular(field, value, check));
+    }
+    return toLocal(value);
+  };
+}
+function compileScalarParse(field) {
+  switch (field.scalar) {
+    // float, double: JSON value will be a number or one of the special string values "NaN", "Infinity", and "-Infinity".
+    // Either numbers or strings are accepted. Exponent notation is also accepted.
+    case ScalarType.DOUBLE:
+    case ScalarType.FLOAT:
+      return (json2) => {
+        if (json2 === "NaN")
+          return NaN;
+        if (json2 === "Infinity")
+          return Number.POSITIVE_INFINITY;
+        if (json2 === "-Infinity")
+          return Number.NEGATIVE_INFINITY;
+        if (typeof json2 == "number") {
+          if (Number.isNaN(json2)) {
+            throw new FieldError(field, "unexpected NaN number");
+          }
+          if (!Number.isFinite(json2)) {
+            throw new FieldError(field, "unexpected infinite number");
+          }
+          return json2;
+        }
+        if (typeof json2 == "string") {
+          if (json2 === "") {
+            return json2;
+          }
+          if (json2.trim().length !== json2.length) {
+            return json2;
+          }
+          const float = Number(json2);
+          if (!Number.isFinite(float)) {
+            return json2;
+          }
+          return float;
+        }
+        return json2;
+      };
+    // int32, fixed32, uint32: JSON value will be a decimal number. Either numbers or strings are accepted.
+    case ScalarType.INT32:
+    case ScalarType.FIXED32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+    case ScalarType.UINT32:
+      return int32FromJson;
+    // bytes: JSON value will be the data encoded as a string using standard base64 encoding with paddings.
+    // Either standard or URL-safe base64 encoding with/without paddings are accepted.
+    case ScalarType.BYTES:
+      return (json2) => {
+        if (typeof json2 == "string") {
+          if (json2 === "") {
+            return new Uint8Array(0);
+          }
+          try {
+            return base64Decode(json2);
+          } catch (e) {
+            const message = e instanceof Error ? e.message : String(e);
+            throw new FieldError(field, message);
+          }
+        }
+        return json2;
+      };
+    // int64, sfixed64, sint64, fixed64, uint64: The validation step accepts
+    // string and number. string, bool: no conversion.
+    default:
+      return (json2) => json2;
+  }
+}
+function compileScalarToLocal(field) {
+  const longAsString = field.fieldKind !== "map" && field.longAsString;
+  switch (field.scalar) {
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      if (longAsString) {
+        return (value) => String(value);
+      }
+      return (value) => typeof value == "string" || typeof value == "number" ? protoInt64.parse(value) : value;
+    case ScalarType.FIXED64:
+    case ScalarType.UINT64:
+      if (longAsString) {
+        return (value) => String(value);
+      }
+      return (value) => typeof value == "string" || typeof value == "number" ? protoInt64.uParse(value) : value;
+    default:
+      return (value) => value;
+  }
+}
+function compileMapKeyParse(type) {
+  switch (type) {
+    case ScalarType.BOOL:
+      return (jsonString) => {
+        switch (jsonString) {
+          case "true":
+            return true;
+          case "false":
+            return false;
+        }
+        return jsonString;
+      };
+    case ScalarType.INT32:
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+      return int32FromJson;
+    case ScalarType.INT64:
+    case ScalarType.SINT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+      return (jsonString) => /^-?0+$/.test(jsonString) ? "0" : jsonString.replace(/^(-?)0+(?=\d)/, "$1");
+    default:
+      return (jsonString) => jsonString;
+  }
+}
+function int32FromJson(json2) {
+  if (typeof json2 == "string") {
+    if (json2 === "") {
+      return json2;
+    }
+    if (json2.trim().length !== json2.length) {
+      return json2;
+    }
+    const num = Number(json2);
+    if (Number.isNaN(num)) {
+      return json2;
+    }
+    return num;
+  }
+  return json2;
+}
+function anyFromJson(any, json2, ctx) {
+  var _a2;
+  if (json2 === null || Array.isArray(json2) || typeof json2 != "object") {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: expected object but got ${formatVal(json2)}`);
+  }
+  if (Object.keys(json2).length == 0) {
+    return;
+  }
+  const typeUrl = json2["@type"];
+  if (typeof typeUrl != "string" || typeUrl == "") {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: "@type" is empty`);
+  }
+  const typeName = typeUrl.includes("/") ? typeUrl.substring(typeUrl.lastIndexOf("/") + 1) : typeUrl;
+  if (!typeName.length) {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: "@type" is invalid`);
+  }
+  const desc = (_a2 = ctx.registry) === null || _a2 === void 0 ? void 0 : _a2.getMessage(typeName);
+  if (!desc) {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: ${typeUrl} is not in the type registry`);
+  }
+  const message = create(desc);
+  if (hasCustomJsonRepresentation(desc) && Object.prototype.hasOwnProperty.call(json2, "value")) {
+    compiledReader2(desc)(message, json2.value, ctx);
+  } else {
+    const copy = {};
+    for (const key2 of Object.keys(json2)) {
+      if (key2 !== "@type") {
+        setOwn(copy, key2, json2[key2]);
+      }
+    }
+    compiledReader2(desc)(message, copy, ctx);
+  }
+  anyPack(desc, message, any);
+}
+function timestampFromJson(timestamp, json2) {
+  if (typeof json2 !== "string") {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  const matches = json2.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
+  if (!matches) {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: invalid RFC 3339 string`);
+  }
+  const ms3 = Date.parse(
+    // biome-ignore format: want this to read well
+    matches[1] + "-" + matches[2] + "-" + matches[3] + "T" + matches[4] + ":" + matches[5] + ":" + matches[6] + (matches[8] ? matches[8] : "Z")
+  );
+  if (Number.isNaN(ms3)) {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: invalid RFC 3339 string`);
+  }
+  if (ms3 < timestampMsMin || ms3 > timestampMsMax) {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
+  }
+  timestamp.seconds = protoInt64.parse(ms3 / 1e3);
+  timestamp.nanos = 0;
+  if (matches[7]) {
+    timestamp.nanos = parseInt("1" + matches[7] + "0".repeat(9 - matches[7].length)) - 1e9;
+  }
+}
+function durationFromJson(duration, json2) {
+  if (typeof json2 !== "string") {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  const match = json2.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
+  if (match === null) {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  const longSeconds = Number(match[1]);
+  if (longSeconds > durationSecondsMax || longSeconds < durationSecondsMin) {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  duration.seconds = protoInt64.parse(longSeconds);
+  if (typeof match[2] !== "string") {
+    return;
+  }
+  const nanosStr = match[2] + "0".repeat(9 - match[2].length);
+  duration.nanos = parseInt(nanosStr);
+  if (longSeconds < 0 || Object.is(longSeconds, -0)) {
+    duration.nanos = -duration.nanos;
+  }
+}
+function fieldMaskFromJson(fieldMask, json2) {
+  if (typeof json2 !== "string") {
+    throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  if (json2 === "") {
+    return;
+  }
+  fieldMask.paths = json2.split(",").map((path2) => {
+    if (path2.includes("_")) {
+      throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: path names must be lowerCamelCase`);
+    }
+    return protoSnakeCase(path2);
+  });
+}
+function structFromJson(struct, json2, ctx) {
+  if (typeof json2 != "object" || json2 == null || Array.isArray(json2)) {
+    throw new Error(`cannot decode message ${struct.$typeName} from JSON ${formatVal(json2)}`);
+  }
+  const keys = Object.keys(json2);
+  for (let i2 = 0; i2 < keys.length; i2++) {
+    const key2 = keys[i2];
+    const parsedValue = create(ValueSchema);
+    valueFromJson(parsedValue, json2[key2], ctx);
+    setOwn(struct.fields, key2, parsedValue);
+  }
+}
+function valueFromJson(value, json2, ctx) {
+  if (++ctx.depth > ctx.recursionLimit) {
+    throw new Error(`cannot decode ${value.$typeName} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
+  }
+  switch (typeof json2) {
+    case "number":
+      value.kind = { case: "numberValue", value: json2 };
+      break;
+    case "string":
+      value.kind = { case: "stringValue", value: json2 };
+      break;
+    case "boolean":
+      value.kind = { case: "boolValue", value: json2 };
+      break;
+    case "object":
+      if (json2 === null) {
+        value.kind = { case: "nullValue", value: NullValue.NULL_VALUE };
+      } else if (Array.isArray(json2)) {
+        const listValue = create(ListValueSchema);
+        listValueFromJson(listValue, json2, ctx);
+        value.kind = { case: "listValue", value: listValue };
+      } else {
+        const struct = create(StructSchema);
+        structFromJson(struct, json2, ctx);
+        value.kind = { case: "structValue", value: struct };
+      }
+      break;
+    default:
+      throw new Error(`cannot decode message ${value.$typeName} from JSON ${formatVal(json2)}`);
+  }
+  ctx.depth--;
+  return value;
+}
+function listValueFromJson(listValue, json2, ctx) {
+  if (!Array.isArray(json2)) {
+    throw new Error(`cannot decode message ${listValue.$typeName} from JSON ${formatVal(json2)}`);
+  }
+  for (let i2 = 0; i2 < json2.length; i2++) {
+    const value = create(ValueSchema);
+    valueFromJson(value, json2[i2], ctx);
+    listValue.values.push(value);
+  }
+}
+
 // protocol/gen/pirc/v1alpha1/common_pb.ts
 var file_pirc_v1alpha1_common = /* @__PURE__ */ fileDesc("ChpwaXJjL3YxYWxwaGExL2NvbW1vbi5wcm90bxINcGlyYy52MWFscGhhMSJHCgpTZXNzaW9uUmVmEhAKCGhvc3Rfa2V5GAEgASgMEhIKCnNlc3Npb25faWQYAiABKAkSEwoLaW5zdGFuY2VfaWQYAyABKAkiVAoFRXJyb3ISJgoEY29kZRgBIAEoDjIYLnBpcmMudjFhbHBoYTEuRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSEgoKcmVxdWVzdF9pZBgDIAEoCSrTAwoJRXJyb3JDb2RlEhoKFkVSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIeChpFUlJPUl9DT0RFX1VOQVVUSEVOVElDQVRFRBABEiAKHEVSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQAhIiCh5FUlJPUl9DT0RFX1ZFUlNJT05fVU5TVVBQT1JURUQQAxIWChJFUlJPUl9DT0RFX0lOVkFMSUQQBBIYChRFUlJPUl9DT0RFX1RPT19MQVJHRRAFEiAKHEVSUk9SX0NPREVfU0VTU0lPTl9OT1RfRk9VTkQQBhIbChdFUlJPUl9DT0RFX1NFU1NJT05fR09ORRAHEhMKD0VSUk9SX0NPREVfQlVTWRAIEhYKEkVSUk9SX0NPREVfVElNRU9VVBAJEhwKGEVSUk9SX0NPREVfVE9LRU5fSU5WQUxJRBAKEhsKF0VSUk9SX0NPREVfUkFURV9MSU1JVEVEEAsSFwoTRVJST1JfQ09ERV9JTlRFUk5BTBAMEhgKFEVSUk9SX0NPREVfUElfRkFJTEVEEA0SHwobRVJST1JfQ09ERV9BUFBST1ZBTF9QRU5ESU5HEA4SFwoTRVJST1JfQ09ERV9DT05GTElDVBAPQqwBChFjb20ucGlyYy52MWFscGhhMUILQ29tbW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MWFscGhhMTtwaXJjdjFhbHBoYTGiAgNQWFiqAg1QaXJjLlYxYWxwaGExygINUGlyY1xWMWFscGhhMeICGVBpcmNcVjFhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMWFscGhhMWIGcHJvdG8z");
 
 // protocol/gen/pirc/v1alpha2/relay_pb.ts
-var file_pirc_v1alpha2_relay = /* @__PURE__ */ fileDesc("ChlwaXJjL3YxYWxwaGEyL3JlbGF5LnByb3RvEg1waXJjLnYxYWxwaGEyIqwQCgVGcmFtZRIlCgVoZWxsbxgBIAEoCzIULnBpcmMudjFhbHBoYTIuSGVsbG9IABItCgljaGFsbGVuZ2UYAiABKAsyGC5waXJjLnYxYWxwaGEyLkNoYWxsZW5nZUgAEiMKBGF1dGgYAyABKAsyEy5waXJjLnYxYWxwaGEyLkF1dGhIABIpCgd3ZWxjb21lGAQgASgLMhYucGlyYy52MWFscGhhMi5XZWxjb21lSAASOgoQc2Vzc2lvbl9hbm5vdW5jZRgKIAEoCzIeLnBpcmMudjFhbHBoYTIuU2Vzc2lvbkFubm91bmNlSAASMAoLc2Vzc2lvbl9lbmQYCyABKAsyGS5waXJjLnYxYWxwaGEyLlNlc3Npb25FbmRIABI0Cg1pbnN0YW5jZV9nb25lGA0gASgLMhsucGlyYy52MWFscGhhMi5JbnN0YW5jZUdvbmVIABI+ChJzdWJzY3JpYmVfc2Vzc2lvbnMYFCABKAsyIC5waXJjLnYxYWxwaGEyLlN1YnNjcmliZVNlc3Npb25zSAASNAoNd2F0Y2hfZGV2aWNlcxgXIAEoCzIbLnBpcmMudjFhbHBoYTIuV2F0Y2hEZXZpY2VzSAASMgoMc2Vzc2lvbl9saXN0GB4gASgLMhoucGlyYy52MWFscGhhMi5TZXNzaW9uTGlzdEgAEjgKD3Nlc3Npb25fdXBkYXRlZBgfIAEoCzIdLnBpcmMudjFhbHBoYTIuU2Vzc2lvblVwZGF0ZWRIABI0Cg1zZXNzaW9uX2VuZGVkGCAgASgLMhsucGlyYy52MWFscGhhMi5TZXNzaW9uRW5kZWRIABIpCgdkZXZpY2VzGCEgASgLMhYucGlyYy52MWFscGhhMi5EZXZpY2VzSAASMgoMcHVibGlzaF9saXN0GDwgASgLMhoucGlyYy52MWFscGhhMi5QdWJsaXNoTGlzdEgAEiMKBGxpc3QYPSABKAsyEy5waXJjLnYxYWxwaGEyLkxpc3RIABIyCgxvcGVuX2NoYW5uZWwYKSABKAsyGi5waXJjLnYxYWxwaGEyLk9wZW5DaGFubmVsSAASNgoOY2hhbm5lbF9vcGVuZWQYKiABKAsyHC5waXJjLnYxYWxwaGEyLkNoYW5uZWxPcGVuZWRIABI4Cg9jaGFubmVsX21lc3NhZ2UYKyABKAsyHS5waXJjLnYxYWxwaGEyLkNoYW5uZWxNZXNzYWdlSAASNAoNY2xvc2VfY2hhbm5lbBgsIAEoCzIbLnBpcmMudjFhbHBoYTIuQ2xvc2VDaGFubmVsSAASNAoNcHVibGlzaF9uYW1lcxg+IAEoCzIbLnBpcmMudjFhbHBoYTIuUHVibGlzaE5hbWVzSAASNAoNZmV0Y2hfbm90aWNlcxg/IAEoCzIbLnBpcmMudjFhbHBoYTIuRmV0Y2hOb3RpY2VzSAASKQoHbm90aWNlcxhAIAEoCzIWLnBpcmMudjFhbHBoYTIuTm90aWNlc0gAEiMKBGRvbmUYTyABKAsyEy5waXJjLnYxYWxwaGEyLkRvbmVIABIsCglqb2luX3dhaXQYUCABKAsyFy5waXJjLnYxYWxwaGEyLkpvaW5XYWl0SAASMAoLam9pbl9sb29rdXAYUSABKAsyGS5waXJjLnYxYWxwaGEyLkpvaW5Mb29rdXBIABIwCgtqb2luX3BhaXJlZBhSIAEoCzIZLnBpcmMudjFhbHBoYTIuSm9pblBhaXJlZEgAEjIKDGpvaW5fbWVzc2FnZRhTIAEoCzIaLnBpcmMudjFhbHBoYTIuSm9pbk1lc3NhZ2VIABIuCgpqb2luX2VuZGVkGFQgASgLMhgucGlyYy52MWFscGhhMi5Kb2luRW5kZWRIABIoCgdzaWduX3VwGFogASgLMhUucGlyYy52MWFscGhhMi5TaWduVXBIABIsCglzaWduZWRfdXAYWyABKAsyFy5waXJjLnYxYWxwaGEyLlNpZ25lZFVwSAASNgoOZGVsZXRlX2FjY291bnQYXCABKAsyHC5waXJjLnYxYWxwaGEyLkRlbGV0ZUFjY291bnRIABI0Cg1yZWdpc3Rlcl9wdXNoGF0gASgLMhsucGlyYy52MWFscGhhMi5SZWdpc3RlclB1c2hIABI4Cg91bnJlZ2lzdGVyX3B1c2gYXiABKAsyHS5waXJjLnYxYWxwaGEyLlVucmVnaXN0ZXJQdXNoSAASPgoScmVuZXdfc3Vic2NyaXB0aW9uGF8gASgLMiAucGlyYy52MWFscGhhMi5SZW5ld1N1YnNjcmlwdGlvbkgAEjIKDGNoZWNrX2ludml0ZRhgIAEoCzIaLnBpcmMudjFhbHBoYTIuQ2hlY2tJbnZpdGVIABI2Cg5pbnZpdGVfY2hlY2tlZBhhIAEoCzIcLnBpcmMudjFhbHBoYTIuSW52aXRlQ2hlY2tlZEgAEiUKBWVycm9yGDIgASgLMhQucGlyYy52MWFscGhhMS5FcnJvckgAQgYKBGJvZHlKBAgMEA1KBAgVEBZKBAgWEBdKBAgoEClKBAhGEE9SBmF0dGFjaFIGZGV0YWNoUgZyb3V0ZWRSDnB1Ymxpc2hfYnVuZGxlUg9wdWJsaXNoX3ZlcnNpb25SEnB1Ymxpc2hfd2l0aGRyYXdhbFIMZ2V0X3ZlcnNpb25zUgh2ZXJzaW9uc1IPcHVibGlzaF9wcmVfa2V5UghwcmVfa2V5c1IOcHVibGlzaF9sYWJlbHNSF3B1Ymxpc2hfbGFiZWxfa2V5X3dyYXBzUgtsYWJlbF9zdGF0ZSKrAQoFSGVsbG8SOAoQcHJvdG9jb2xfdmVyc2lvbhgBIAEoDjIeLnBpcmMudjFhbHBoYTIuUHJvdG9jb2xWZXJzaW9uEhIKCnB1YmxpY19rZXkYAiABKAwSEgoKYWNjb3VudF9pZBgDIAEoDBIUCgxsaXN0X2NvdW50ZXIYBCABKAQSEwoLaW5zdGFuY2VfaWQYBSABKAkSFQoNaG9zdF9lbmRwb2ludBgGIAEoCCIaCglDaGFsbGVuZ2USDQoFbm9uY2UYASABKAwiGQoEQXV0aBIRCglzaWduYXR1cmUYASABKAwioAIKB1dlbGNvbWUSOAoQcHJvdG9jb2xfdmVyc2lvbhgBIAEoDjIeLnBpcmMudjFhbHBoYTIuUHJvdG9jb2xWZXJzaW9uEhcKD21heF9mcmFtZV9ieXRlcxgCIAEoDRInCgRyb2xlGAMgASgOMhkucGlyYy52MWFscGhhMi5EZXZpY2VSb2xlEg4KBmxvY2tlZBgFIAEoCBI5Cg1zdWJzY3JpcHRpb25zGAYgAygLMiIucGlyYy52MWFscGhhMi5BY2NvdW50U3Vic2NyaXB0aW9uEhQKDGxpc3RfY291bnRlchgHIAEoBBIMCgRsaXN0GAggASgMEhYKDmhvc3RfZW5kcG9pbnRzGAkgASgISgQIBBAFUgxsaXN0X3ZlcnNpb24inwEKE0FjY291bnRTdWJzY3JpcHRpb24SLwoFc3RvcmUYASABKA4yIC5waXJjLnYxYWxwaGEyLlN1YnNjcmlwdGlvblN0b3JlEigKBGVuZHMYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnJlbmV3cxgDIAEoCBINCgV0cmlhbBgEIAEoCBIOCgZsYXBzZWQYBSABKAgiMwoKU2VhbGVkQ29weRIVCg1yZWNpcGllbnRfa2V5GAEgASgMEg4KBnNlYWxlZBgCIAEoDCLEAQoPU2Vzc2lvbkFubm91bmNlEioKB3Nlc3Npb24YASABKAsyGS5waXJjLnYxYWxwaGExLlNlc3Npb25SZWYSDAoEcHVzaBgEIAEoCBIwCg1hbm5vdW5jZW1lbnRzGAUgAygLMhkucGlyYy52MWFscGhhMi5TZWFsZWRDb3B5EioKB25vdGljZXMYBiADKAsyGS5waXJjLnYxYWxwaGEyLlNlYWxlZENvcHlKBAgCEANKBAgDEARSBGtleXNSB3BheWxvYWQiOAoKU2Vzc2lvbkVuZBIqCgdzZXNzaW9uGAEgASgLMhkucGlyYy52MWFscGhhMS5TZXNzaW9uUmVmIiMKDEluc3RhbmNlR29uZRITCgtpbnN0YW5jZV9pZBgBIAEoCSITChFTdWJzY3JpYmVTZXNzaW9ucyLAAQoMU2Vzc2lvbkVudHJ5EioKB3Nlc3Npb24YASABKAsyGS5waXJjLnYxYWxwaGExLlNlc3Npb25SZWYSMAoMYW5ub3VuY2VkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZzZWFsZWQYBiABKAwSGAoQaG9zdF9pbnN0YW5jZV9pZBgHIAEoCUoECAIQA0oECAMQBEoECAUQBlIEa2V5c1IHcGF5bG9hZFIHYnVuZGxlcyJKCgtTZXNzaW9uTGlzdBItCghzZXNzaW9ucxgBIAMoCzIbLnBpcmMudjFhbHBoYTIuU2Vzc2lvbkVudHJ5EgwKBG1vcmUYAiABKAgiPAoOU2Vzc2lvblVwZGF0ZWQSKgoFZW50cnkYASABKAsyGy5waXJjLnYxYWxwaGEyLlNlc3Npb25FbnRyeSI6CgxTZXNzaW9uRW5kZWQSKgoHc2Vzc2lvbhgBIAEoCzIZLnBpcmMudjFhbHBoYTEuU2Vzc2lvblJlZiIOCgxXYXRjaERldmljZXMiigEKDERldmljZVN0YXR1cxISCgpwdWJsaWNfa2V5GAEgASgMEg4KBm9ubGluZRgCIAEoCBItCglsYXN0X3NlZW4YAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHB1c2gYBCABKAgSGQoRaG9zdF9pbnN0YW5jZV9pZHMYBSADKAkiRgoHRGV2aWNlcxIsCgdkZXZpY2VzGAEgAygLMhsucGlyYy52MWFscGhhMi5EZXZpY2VTdGF0dXMSDQoFbmFtZXMYAiABKAwiTQoMUHVibGlzaE5hbWVzEhIKCnJlcXVlc3RfaWQYASABKAkSKQoGY29waWVzGAIgAygLMhkucGlyYy52MWFscGhhMi5TZWFsZWRDb3B5IiIKDEZldGNoTm90aWNlcxISCgpyZXF1ZXN0X2lkGAEgASgJIlkKB05vdGljZXMSEgoKcmVxdWVzdF9pZBgBIAEoCRIsCgdub3RpY2VzGAIgAygLMhsucGlyYy52MWFscGhhMi5TdG9yZWROb3RpY2USDAoEbW9yZRgDIAEoCCJ5CgxTdG9yZWROb3RpY2USKgoHc2Vzc2lvbhgBIAEoCzIZLnBpcmMudjFhbHBoYTEuU2Vzc2lvblJlZhIOCgZzZWFsZWQYAiABKAwSLQoJc3RvcmVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKMAQoLT3BlbkNoYW5uZWwSEgoKcmVxdWVzdF9pZBgBIAEoCRIQCghob3N0X2tleRgCIAEoDBITCgtpbnN0YW5jZV9pZBgDIAEoCRIPCgdtZXNzYWdlGAQgASgMEhIKCmNoYW5uZWxfaWQYBSABKAQSHQoVcmVxdWVzdGVkX2luc3RhbmNlX2lkGAYgASgJIjcKDUNoYW5uZWxPcGVuZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRISCgpjaGFubmVsX2lkGAIgASgEIjUKDkNoYW5uZWxNZXNzYWdlEhIKCmNoYW5uZWxfaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCJKCgxDbG9zZUNoYW5uZWwSEgoKY2hhbm5lbF9pZBgBIAEoBBImCgRjb2RlGAIgASgOMhgucGlyYy52MWFscGhhMS5FcnJvckNvZGUiGgoERG9uZRISCgpyZXF1ZXN0X2lkGAEgASgJIksKCEpvaW5XYWl0Eg4KBmxvb2t1cBgBIAEoCRIvCgthdHRlc3RhdGlvbhgCIAEoCzIaLnBpcmMudjFhbHBoYTIuQXR0ZXN0YXRpb24iMAoKSm9pbkxvb2t1cBISCgpyZXF1ZXN0X2lkGAEgASgJEg4KBmxvb2t1cBgCIAEoCSIxCgpKb2luUGFpcmVkEhIKCnJlcXVlc3RfaWQYASABKAkSDwoHam9pbl9pZBgCIAEoCSIsCgtKb2luTWVzc2FnZRIPCgdqb2luX2lkGAEgASgJEgwKBHN0ZXAYAiABKAwiHAoJSm9pbkVuZGVkEg8KB2pvaW5faWQYASABKAkifwoGU2lnblVwEhIKCnJlcXVlc3RfaWQYASABKAkSLwoLYXR0ZXN0YXRpb24YAyABKAsyGi5waXJjLnYxYWxwaGEyLkF0dGVzdGF0aW9uEhMKC2ludml0ZV9jb2RlGAQgASgJEgwKBGxpc3QYBSABKAxKBAgCEANSB3ZlcnNpb24iNgoLQ2hlY2tJbnZpdGUSEgoKcmVxdWVzdF9pZBgBIAEoCRITCgtpbnZpdGVfY29kZRgCIAEoCSKyAQoNSW52aXRlQ2hlY2tlZBISCgpyZXF1ZXN0X2lkGAEgASgJEicKBG1vZGUYAiABKA4yGS5waXJjLnYxYWxwaGEyLlNpZ25VcE1vZGUSDQoFdmFsaWQYAyABKAgSDgoGcmV2aWV3GAQgASgIEhQKDGxhdW5jaF9vZmZlchgFIAEoCBIYChBhcHBsZV9vZmZlcl9jb2RlGAYgASgJEhUKDXBsYXlfb2ZmZXJfaWQYByABKAkieQoIU2lnbmVkVXASEgoKcmVxdWVzdF9pZBgBIAEoCRISCgphY2NvdW50X2lkGAIgASgMEhQKDGxhdW5jaF9vZmZlchgDIAEoCBIYChBhcHBsZV9vZmZlcl9jb2RlGAQgASgJEhUKDXBsYXlfb2ZmZXJfaWQYBSABKAkiLwoLUHVibGlzaExpc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRsaXN0GAIgASgMIhQKBExpc3QSDAoEbGlzdBgBIAEoDCKjAQoLQXR0ZXN0YXRpb24SLgoKYXBwX2F0dGVzdBgBIAEoCzIYLnBpcmMudjFhbHBoYTIuQXBwQXR0ZXN0SAASNgoOcGxheV9pbnRlZ3JpdHkYAiABKAsyHC5waXJjLnYxYWxwaGEyLlBsYXlJbnRlZ3JpdHlIABIOCgR0ZXN0GAMgASgMSAASFAoMc3Vic2NyaXB0aW9uGAQgASgJQgYKBGtpbmQiMAoJQXBwQXR0ZXN0Eg4KBmtleV9pZBgBIAEoDBITCgthdHRlc3RhdGlvbhgCIAEoDCIeCg1QbGF5SW50ZWdyaXR5Eg0KBXRva2VuGAEgASgJIm4KEVJlbmV3U3Vic2NyaXB0aW9uEhIKCnJlcXVlc3RfaWQYASABKAkSHwoVYXBwX3N0b3JlX3RyYW5zYWN0aW9uGAIgASgJSAASGwoRZ29vZ2xlX3BsYXlfdG9rZW4YAyABKAlIAEIHCgVwcm9vZiIjCg1EZWxldGVBY2NvdW50EhIKCnJlcXVlc3RfaWQYASABKAkiMgoMUmVnaXN0ZXJQdXNoEhIKCnJlcXVlc3RfaWQYASABKAkSDgoGaGFuZGxlGAIgASgJIiQKDlVucmVnaXN0ZXJQdXNoEhIKCnJlcXVlc3RfaWQYASABKAkqUgoPUHJvdG9jb2xWZXJzaW9uEiAKHFBST1RPQ09MX1ZFUlNJT05fVU5TUEVDSUZJRUQQABIdChlQUk9UT0NPTF9WRVJTSU9OX1YxQUxQSEEyEAIqcgoKRGV2aWNlUm9sZRIbChdERVZJQ0VfUk9MRV9VTlNQRUNJRklFRBAAEhQKEERFVklDRV9ST0xFX0hPU1QQARIWChJERVZJQ0VfUk9MRV9DTElFTlQQAhIZChVERVZJQ0VfUk9MRV9SRUFEX09OTFkQAyq5AQoRU3Vic2NyaXB0aW9uU3RvcmUSIgoeU1VCU0NSSVBUSU9OX1NUT1JFX1VOU1BFQ0lGSUVEEAASIAocU1VCU0NSSVBUSU9OX1NUT1JFX0FQUF9TVE9SRRABEiIKHlNVQlNDUklQVElPTl9TVE9SRV9HT09HTEVfUExBWRACEhsKF1NVQlNDUklQVElPTl9TVE9SRV9URVNUEAMSHQoZU1VCU0NSSVBUSU9OX1NUT1JFX1JFVklFVxAEKnMKClNpZ25VcE1vZGUSHAoYU0lHTl9VUF9NT0RFX1VOU1BFQ0lGSUVEEAASFQoRU0lHTl9VUF9NT0RFX09QRU4QARIXChNTSUdOX1VQX01PREVfSU5WSVRFEAISFwoTU0lHTl9VUF9NT0RFX0NMT1NFRBADQqsBChFjb20ucGlyYy52MWFscGhhMkIKUmVsYXlQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YxYWxwaGEyO3BpcmN2MWFscGhhMqICA1BYWKoCDVBpcmMuVjFhbHBoYTLKAg1QaXJjXFYxYWxwaGEy4gIZUGlyY1xWMWFscGhhMlxHUEJNZXRhZGF0YeoCDlBpcmM6OlYxYWxwaGEyYgZwcm90bzM", [file_google_protobuf_timestamp, file_pirc_v1alpha1_common]);
+var file_pirc_v1alpha2_relay = /* @__PURE__ */ fileDesc("ChlwaXJjL3YxYWxwaGEyL3JlbGF5LnByb3RvEg1waXJjLnYxYWxwaGEyIuIQCgVGcmFtZRIlCgVoZWxsbxgBIAEoCzIULnBpcmMudjFhbHBoYTIuSGVsbG9IABItCgljaGFsbGVuZ2UYAiABKAsyGC5waXJjLnYxYWxwaGEyLkNoYWxsZW5nZUgAEiMKBGF1dGgYAyABKAsyEy5waXJjLnYxYWxwaGEyLkF1dGhIABIpCgd3ZWxjb21lGAQgASgLMhYucGlyYy52MWFscGhhMi5XZWxjb21lSAASOgoQc2Vzc2lvbl9hbm5vdW5jZRgKIAEoCzIeLnBpcmMudjFhbHBoYTIuU2Vzc2lvbkFubm91bmNlSAASMAoLc2Vzc2lvbl9lbmQYCyABKAsyGS5waXJjLnYxYWxwaGEyLlNlc3Npb25FbmRIABI0Cg1pbnN0YW5jZV9nb25lGA0gASgLMhsucGlyYy52MWFscGhhMi5JbnN0YW5jZUdvbmVIABI+ChJzdWJzY3JpYmVfc2Vzc2lvbnMYFCABKAsyIC5waXJjLnYxYWxwaGEyLlN1YnNjcmliZVNlc3Npb25zSAASNAoNd2F0Y2hfZGV2aWNlcxgXIAEoCzIbLnBpcmMudjFhbHBoYTIuV2F0Y2hEZXZpY2VzSAASMgoMc2Vzc2lvbl9saXN0GB4gASgLMhoucGlyYy52MWFscGhhMi5TZXNzaW9uTGlzdEgAEjgKD3Nlc3Npb25fdXBkYXRlZBgfIAEoCzIdLnBpcmMudjFhbHBoYTIuU2Vzc2lvblVwZGF0ZWRIABI0Cg1zZXNzaW9uX2VuZGVkGCAgASgLMhsucGlyYy52MWFscGhhMi5TZXNzaW9uRW5kZWRIABIpCgdkZXZpY2VzGCEgASgLMhYucGlyYy52MWFscGhhMi5EZXZpY2VzSAASMgoMcHVibGlzaF9saXN0GDwgASgLMhoucGlyYy52MWFscGhhMi5QdWJsaXNoTGlzdEgAEiMKBGxpc3QYPSABKAsyEy5waXJjLnYxYWxwaGEyLkxpc3RIABIyCgxvcGVuX2NoYW5uZWwYKSABKAsyGi5waXJjLnYxYWxwaGEyLk9wZW5DaGFubmVsSAASNgoOY2hhbm5lbF9vcGVuZWQYKiABKAsyHC5waXJjLnYxYWxwaGEyLkNoYW5uZWxPcGVuZWRIABI4Cg9jaGFubmVsX21lc3NhZ2UYKyABKAsyHS5waXJjLnYxYWxwaGEyLkNoYW5uZWxNZXNzYWdlSAASNAoNY2xvc2VfY2hhbm5lbBgsIAEoCzIbLnBpcmMudjFhbHBoYTIuQ2xvc2VDaGFubmVsSAASNAoNcHVibGlzaF9uYW1lcxg+IAEoCzIbLnBpcmMudjFhbHBoYTIuUHVibGlzaE5hbWVzSAASNAoNZmV0Y2hfbm90aWNlcxg/IAEoCzIbLnBpcmMudjFhbHBoYTIuRmV0Y2hOb3RpY2VzSAASKQoHbm90aWNlcxhAIAEoCzIWLnBpcmMudjFhbHBoYTIuTm90aWNlc0gAEiMKBGRvbmUYTyABKAsyEy5waXJjLnYxYWxwaGEyLkRvbmVIABIsCglqb2luX3dhaXQYUCABKAsyFy5waXJjLnYxYWxwaGEyLkpvaW5XYWl0SAASMAoLam9pbl9sb29rdXAYUSABKAsyGS5waXJjLnYxYWxwaGEyLkpvaW5Mb29rdXBIABIwCgtqb2luX3BhaXJlZBhSIAEoCzIZLnBpcmMudjFhbHBoYTIuSm9pblBhaXJlZEgAEjIKDGpvaW5fbWVzc2FnZRhTIAEoCzIaLnBpcmMudjFhbHBoYTIuSm9pbk1lc3NhZ2VIABIuCgpqb2luX2VuZGVkGFQgASgLMhgucGlyYy52MWFscGhhMi5Kb2luRW5kZWRIABIoCgdzaWduX3VwGFogASgLMhUucGlyYy52MWFscGhhMi5TaWduVXBIABIsCglzaWduZWRfdXAYWyABKAsyFy5waXJjLnYxYWxwaGEyLlNpZ25lZFVwSAASNgoOZGVsZXRlX2FjY291bnQYXCABKAsyHC5waXJjLnYxYWxwaGEyLkRlbGV0ZUFjY291bnRIABI0Cg1yZWdpc3Rlcl9wdXNoGF0gASgLMhsucGlyYy52MWFscGhhMi5SZWdpc3RlclB1c2hIABI4Cg91bnJlZ2lzdGVyX3B1c2gYXiABKAsyHS5waXJjLnYxYWxwaGEyLlVucmVnaXN0ZXJQdXNoSAASPgoScmVuZXdfc3Vic2NyaXB0aW9uGF8gASgLMiAucGlyYy52MWFscGhhMi5SZW5ld1N1YnNjcmlwdGlvbkgAEjIKDGNoZWNrX2ludml0ZRhgIAEoCzIaLnBpcmMudjFhbHBoYTIuQ2hlY2tJbnZpdGVIABI2Cg5pbnZpdGVfY2hlY2tlZBhhIAEoCzIcLnBpcmMudjFhbHBoYTIuSW52aXRlQ2hlY2tlZEgAEjQKDWxlYXZlX2FjY291bnQYYiABKAsyGy5waXJjLnYxYWxwaGEyLkxlYXZlQWNjb3VudEgAEiUKBWVycm9yGDIgASgLMhQucGlyYy52MWFscGhhMS5FcnJvckgAQgYKBGJvZHlKBAgMEA1KBAgVEBZKBAgWEBdKBAgoEClKBAhGEE9SBmF0dGFjaFIGZGV0YWNoUgZyb3V0ZWRSDnB1Ymxpc2hfYnVuZGxlUg9wdWJsaXNoX3ZlcnNpb25SEnB1Ymxpc2hfd2l0aGRyYXdhbFIMZ2V0X3ZlcnNpb25zUgh2ZXJzaW9uc1IPcHVibGlzaF9wcmVfa2V5UghwcmVfa2V5c1IOcHVibGlzaF9sYWJlbHNSF3B1Ymxpc2hfbGFiZWxfa2V5X3dyYXBzUgtsYWJlbF9zdGF0ZSKrAQoFSGVsbG8SOAoQcHJvdG9jb2xfdmVyc2lvbhgBIAEoDjIeLnBpcmMudjFhbHBoYTIuUHJvdG9jb2xWZXJzaW9uEhIKCnB1YmxpY19rZXkYAiABKAwSEgoKYWNjb3VudF9pZBgDIAEoDBIUCgxsaXN0X2NvdW50ZXIYBCABKAQSEwoLaW5zdGFuY2VfaWQYBSABKAkSFQoNaG9zdF9lbmRwb2ludBgGIAEoCCIaCglDaGFsbGVuZ2USDQoFbm9uY2UYASABKAwiGQoEQXV0aBIRCglzaWduYXR1cmUYASABKAwioAIKB1dlbGNvbWUSOAoQcHJvdG9jb2xfdmVyc2lvbhgBIAEoDjIeLnBpcmMudjFhbHBoYTIuUHJvdG9jb2xWZXJzaW9uEhcKD21heF9mcmFtZV9ieXRlcxgCIAEoDRInCgRyb2xlGAMgASgOMhkucGlyYy52MWFscGhhMi5EZXZpY2VSb2xlEg4KBmxvY2tlZBgFIAEoCBI5Cg1zdWJzY3JpcHRpb25zGAYgAygLMiIucGlyYy52MWFscGhhMi5BY2NvdW50U3Vic2NyaXB0aW9uEhQKDGxpc3RfY291bnRlchgHIAEoBBIMCgRsaXN0GAggASgMEhYKDmhvc3RfZW5kcG9pbnRzGAkgASgISgQIBBAFUgxsaXN0X3ZlcnNpb24inwEKE0FjY291bnRTdWJzY3JpcHRpb24SLwoFc3RvcmUYASABKA4yIC5waXJjLnYxYWxwaGEyLlN1YnNjcmlwdGlvblN0b3JlEigKBGVuZHMYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnJlbmV3cxgDIAEoCBINCgV0cmlhbBgEIAEoCBIOCgZsYXBzZWQYBSABKAgiMwoKU2VhbGVkQ29weRIVCg1yZWNpcGllbnRfa2V5GAEgASgMEg4KBnNlYWxlZBgCIAEoDCLEAQoPU2Vzc2lvbkFubm91bmNlEioKB3Nlc3Npb24YASABKAsyGS5waXJjLnYxYWxwaGExLlNlc3Npb25SZWYSDAoEcHVzaBgEIAEoCBIwCg1hbm5vdW5jZW1lbnRzGAUgAygLMhkucGlyYy52MWFscGhhMi5TZWFsZWRDb3B5EioKB25vdGljZXMYBiADKAsyGS5waXJjLnYxYWxwaGEyLlNlYWxlZENvcHlKBAgCEANKBAgDEARSBGtleXNSB3BheWxvYWQiOAoKU2Vzc2lvbkVuZBIqCgdzZXNzaW9uGAEgASgLMhkucGlyYy52MWFscGhhMS5TZXNzaW9uUmVmIiMKDEluc3RhbmNlR29uZRITCgtpbnN0YW5jZV9pZBgBIAEoCSITChFTdWJzY3JpYmVTZXNzaW9ucyLAAQoMU2Vzc2lvbkVudHJ5EioKB3Nlc3Npb24YASABKAsyGS5waXJjLnYxYWxwaGExLlNlc3Npb25SZWYSMAoMYW5ub3VuY2VkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZzZWFsZWQYBiABKAwSGAoQaG9zdF9pbnN0YW5jZV9pZBgHIAEoCUoECAIQA0oECAMQBEoECAUQBlIEa2V5c1IHcGF5bG9hZFIHYnVuZGxlcyJKCgtTZXNzaW9uTGlzdBItCghzZXNzaW9ucxgBIAMoCzIbLnBpcmMudjFhbHBoYTIuU2Vzc2lvbkVudHJ5EgwKBG1vcmUYAiABKAgiPAoOU2Vzc2lvblVwZGF0ZWQSKgoFZW50cnkYASABKAsyGy5waXJjLnYxYWxwaGEyLlNlc3Npb25FbnRyeSI6CgxTZXNzaW9uRW5kZWQSKgoHc2Vzc2lvbhgBIAEoCzIZLnBpcmMudjFhbHBoYTEuU2Vzc2lvblJlZiIOCgxXYXRjaERldmljZXMimAEKDERldmljZVN0YXR1cxISCgpwdWJsaWNfa2V5GAEgASgMEg4KBm9ubGluZRgCIAEoCBItCglsYXN0X3NlZW4YAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHB1c2gYBCABKAgSGQoRaG9zdF9pbnN0YW5jZV9pZHMYBSADKAkSDAoEbGVmdBgGIAEoCCJGCgdEZXZpY2VzEiwKB2RldmljZXMYASADKAsyGy5waXJjLnYxYWxwaGEyLkRldmljZVN0YXR1cxINCgVuYW1lcxgCIAEoDCJNCgxQdWJsaXNoTmFtZXMSEgoKcmVxdWVzdF9pZBgBIAEoCRIpCgZjb3BpZXMYAiADKAsyGS5waXJjLnYxYWxwaGEyLlNlYWxlZENvcHkiIgoMRmV0Y2hOb3RpY2VzEhIKCnJlcXVlc3RfaWQYASABKAkiWQoHTm90aWNlcxISCgpyZXF1ZXN0X2lkGAEgASgJEiwKB25vdGljZXMYAiADKAsyGy5waXJjLnYxYWxwaGEyLlN0b3JlZE5vdGljZRIMCgRtb3JlGAMgASgIInkKDFN0b3JlZE5vdGljZRIqCgdzZXNzaW9uGAEgASgLMhkucGlyYy52MWFscGhhMS5TZXNzaW9uUmVmEg4KBnNlYWxlZBgCIAEoDBItCglzdG9yZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIowBCgtPcGVuQ2hhbm5lbBISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGhvc3Rfa2V5GAIgASgMEhMKC2luc3RhbmNlX2lkGAMgASgJEg8KB21lc3NhZ2UYBCABKAwSEgoKY2hhbm5lbF9pZBgFIAEoBBIdChVyZXF1ZXN0ZWRfaW5zdGFuY2VfaWQYBiABKAkiNwoNQ2hhbm5lbE9wZW5lZBISCgpyZXF1ZXN0X2lkGAEgASgJEhIKCmNoYW5uZWxfaWQYAiABKAQiNQoOQ2hhbm5lbE1lc3NhZ2USEgoKY2hhbm5lbF9pZBgBIAEoBBIPCgdtZXNzYWdlGAIgASgMIkoKDENsb3NlQ2hhbm5lbBISCgpjaGFubmVsX2lkGAEgASgEEiYKBGNvZGUYAiABKA4yGC5waXJjLnYxYWxwaGExLkVycm9yQ29kZSIaCgREb25lEhIKCnJlcXVlc3RfaWQYASABKAkiSwoISm9pbldhaXQSDgoGbG9va3VwGAEgASgJEi8KC2F0dGVzdGF0aW9uGAIgASgLMhoucGlyYy52MWFscGhhMi5BdHRlc3RhdGlvbiIwCgpKb2luTG9va3VwEhIKCnJlcXVlc3RfaWQYASABKAkSDgoGbG9va3VwGAIgASgJIjEKCkpvaW5QYWlyZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdqb2luX2lkGAIgASgJIiwKC0pvaW5NZXNzYWdlEg8KB2pvaW5faWQYASABKAkSDAoEc3RlcBgCIAEoDCIcCglKb2luRW5kZWQSDwoHam9pbl9pZBgBIAEoCSJ/CgZTaWduVXASEgoKcmVxdWVzdF9pZBgBIAEoCRIvCgthdHRlc3RhdGlvbhgDIAEoCzIaLnBpcmMudjFhbHBoYTIuQXR0ZXN0YXRpb24SEwoLaW52aXRlX2NvZGUYBCABKAkSDAoEbGlzdBgFIAEoDEoECAIQA1IHdmVyc2lvbiI2CgtDaGVja0ludml0ZRISCgpyZXF1ZXN0X2lkGAEgASgJEhMKC2ludml0ZV9jb2RlGAIgASgJIrIBCg1JbnZpdGVDaGVja2VkEhIKCnJlcXVlc3RfaWQYASABKAkSJwoEbW9kZRgCIAEoDjIZLnBpcmMudjFhbHBoYTIuU2lnblVwTW9kZRINCgV2YWxpZBgDIAEoCBIOCgZyZXZpZXcYBCABKAgSFAoMbGF1bmNoX29mZmVyGAUgASgIEhgKEGFwcGxlX29mZmVyX2NvZGUYBiABKAkSFQoNcGxheV9vZmZlcl9pZBgHIAEoCSJ5CghTaWduZWRVcBISCgpyZXF1ZXN0X2lkGAEgASgJEhIKCmFjY291bnRfaWQYAiABKAwSFAoMbGF1bmNoX29mZmVyGAMgASgIEhgKEGFwcGxlX29mZmVyX2NvZGUYBCABKAkSFQoNcGxheV9vZmZlcl9pZBgFIAEoCSIvCgtQdWJsaXNoTGlzdBISCgpyZXF1ZXN0X2lkGAEgASgJEgwKBGxpc3QYAiABKAwiFAoETGlzdBIMCgRsaXN0GAEgASgMIqMBCgtBdHRlc3RhdGlvbhIuCgphcHBfYXR0ZXN0GAEgASgLMhgucGlyYy52MWFscGhhMi5BcHBBdHRlc3RIABI2Cg5wbGF5X2ludGVncml0eRgCIAEoCzIcLnBpcmMudjFhbHBoYTIuUGxheUludGVncml0eUgAEg4KBHRlc3QYAyABKAxIABIUCgxzdWJzY3JpcHRpb24YBCABKAlCBgoEa2luZCIwCglBcHBBdHRlc3QSDgoGa2V5X2lkGAEgASgMEhMKC2F0dGVzdGF0aW9uGAIgASgMIh4KDVBsYXlJbnRlZ3JpdHkSDQoFdG9rZW4YASABKAkibgoRUmVuZXdTdWJzY3JpcHRpb24SEgoKcmVxdWVzdF9pZBgBIAEoCRIfChVhcHBfc3RvcmVfdHJhbnNhY3Rpb24YAiABKAlIABIbChFnb29nbGVfcGxheV90b2tlbhgDIAEoCUgAQgcKBXByb29mIiMKDURlbGV0ZUFjY291bnQSEgoKcmVxdWVzdF9pZBgBIAEoCSIiCgxMZWF2ZUFjY291bnQSEgoKcmVxdWVzdF9pZBgBIAEoCSIyCgxSZWdpc3RlclB1c2gSEgoKcmVxdWVzdF9pZBgBIAEoCRIOCgZoYW5kbGUYAiABKAkiJAoOVW5yZWdpc3RlclB1c2gSEgoKcmVxdWVzdF9pZBgBIAEoCSpSCg9Qcm90b2NvbFZlcnNpb24SIAocUFJPVE9DT0xfVkVSU0lPTl9VTlNQRUNJRklFRBAAEh0KGVBST1RPQ09MX1ZFUlNJT05fVjFBTFBIQTIQAipyCgpEZXZpY2VSb2xlEhsKF0RFVklDRV9ST0xFX1VOU1BFQ0lGSUVEEAASFAoQREVWSUNFX1JPTEVfSE9TVBABEhYKEkRFVklDRV9ST0xFX0NMSUVOVBACEhkKFURFVklDRV9ST0xFX1JFQURfT05MWRADKrkBChFTdWJzY3JpcHRpb25TdG9yZRIiCh5TVUJTQ1JJUFRJT05fU1RPUkVfVU5TUEVDSUZJRUQQABIgChxTVUJTQ1JJUFRJT05fU1RPUkVfQVBQX1NUT1JFEAESIgoeU1VCU0NSSVBUSU9OX1NUT1JFX0dPT0dMRV9QTEFZEAISGwoXU1VCU0NSSVBUSU9OX1NUT1JFX1RFU1QQAxIdChlTVUJTQ1JJUFRJT05fU1RPUkVfUkVWSUVXEAQqcwoKU2lnblVwTW9kZRIcChhTSUdOX1VQX01PREVfVU5TUEVDSUZJRUQQABIVChFTSUdOX1VQX01PREVfT1BFThABEhcKE1NJR05fVVBfTU9ERV9JTlZJVEUQAhIXChNTSUdOX1VQX01PREVfQ0xPU0VEEANCqwEKEWNvbS5waXJjLnYxYWxwaGEyQgpSZWxheVByb3RvUAFaNXBpcmMuZGV2L3JlbGF5L2ludGVybmFsL3BiL3BpcmMvdjFhbHBoYTI7cGlyY3YxYWxwaGEyogIDUFhYqgINUGlyYy5WMWFscGhhMsoCDVBpcmNcVjFhbHBoYTLiAhlQaXJjXFYxYWxwaGEyXEdQQk1ldGFkYXRh6gIOUGlyYzo6VjFhbHBoYTJiBnByb3RvMw", [file_google_protobuf_timestamp, file_pirc_v1alpha1_common]);
 var FrameSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha2_relay, 0);
 
 // protocol/gen/pirc/v1alpha2/account_pb.ts
@@ -10570,7 +12987,7 @@ var NoticeSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha2_account, 5);
 var JoinOfferSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha2_account, 6);
 
 // protocol/gen/pirc/v1alpha2/channel_pb.ts
-var file_pirc_v1alpha2_channel = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGEyL2NoYW5uZWwucHJvdG8SDXBpcmMudjFhbHBoYTIi6gEKDENoYW5uZWxGcmFtZRIOCgRsaXN0GAEgASgMSAASLgoKbGlzdF9zdGF0ZRgCIAEoCzIYLnBpcmMudjFhbHBoYTIuTGlzdFN0YXRlSAASLgoHc2Vzc2lvbhgDIAEoCzIbLnBpcmMudjFhbHBoYTIuU2Vzc2lvbkZyYW1lSAASEgoIcmVjZWl2ZWQYBCABKARIABIlCgV3YXRjaBgFIAEoCzIULnBpcmMudjFhbHBoYTIuV2F0Y2hIABInCgd1bndhdGNoGAYgASgLMhQucGlyYy52MWFscGhhMi5XYXRjaEgAQgYKBGJvZHkiMAoFV2F0Y2gSEwoLaW5zdGFuY2VfaWQYASABKAkSEgoKc2Vzc2lvbl9pZBgCIAEoCSIqCglMaXN0U3RhdGUSDwoHY291bnRlchgBIAEoBBIMCgRsaXN0GAIgASgMIpMBCgxTZXNzaW9uRnJhbWUSEgoKc2Vzc2lvbl9pZBgBIAEoCRITCgtpbnN0YW5jZV9pZBgEIAEoCRIRCgdtZXNzYWdlGAIgASgMSAASFgoMYW5ub3VuY2VtZW50GAMgASgMSAASJwoGcmVzeW5jGAUgASgLMhUucGlyYy52MWFscGhhMi5SZXN5bmNIAEIGCgRib2R5IggKBlJlc3luY0KtAQoRY29tLnBpcmMudjFhbHBoYTJCDENoYW5uZWxQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YxYWxwaGEyO3BpcmN2MWFscGhhMqICA1BYWKoCDVBpcmMuVjFhbHBoYTLKAg1QaXJjXFYxYWxwaGEy4gIZUGlyY1xWMWFscGhhMlxHUEJNZXRhZGF0YeoCDlBpcmM6OlYxYWxwaGEyYgZwcm90bzM");
+var file_pirc_v1alpha2_channel = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGEyL2NoYW5uZWwucHJvdG8SDXBpcmMudjFhbHBoYTIikAIKDENoYW5uZWxGcmFtZRIOCgRsaXN0GAEgASgMSAASLgoKbGlzdF9zdGF0ZRgCIAEoCzIYLnBpcmMudjFhbHBoYTIuTGlzdFN0YXRlSAASLgoHc2Vzc2lvbhgDIAEoCzIbLnBpcmMudjFhbHBoYTIuU2Vzc2lvbkZyYW1lSAASEgoIcmVjZWl2ZWQYBCABKARIABIlCgV3YXRjaBgFIAEoCzIULnBpcmMudjFhbHBoYTIuV2F0Y2hIABInCgd1bndhdGNoGAYgASgLMhQucGlyYy52MWFscGhhMi5XYXRjaEgAEgwKAnYyGAcgASgMSAASFgoMY291bnRzX2FwYXJ0GAggASgISABCBgoEYm9keSIwCgVXYXRjaBITCgtpbnN0YW5jZV9pZBgBIAEoCRISCgpzZXNzaW9uX2lkGAIgASgJIlAKCUxpc3RTdGF0ZRIPCgdjb3VudGVyGAEgASgEEgwKBGxpc3QYAiABKAwSDgoGbW9kZWxzGAMgAygNEhQKDGNvdW50c19hcGFydBgEIAEoCCKTAQoMU2Vzc2lvbkZyYW1lEhIKCnNlc3Npb25faWQYASABKAkSEwoLaW5zdGFuY2VfaWQYBCABKAkSEQoHbWVzc2FnZRgCIAEoDEgAEhYKDGFubm91bmNlbWVudBgDIAEoDEgAEicKBnJlc3luYxgFIAEoCzIVLnBpcmMudjFhbHBoYTIuUmVzeW5jSABCBgoEYm9keSIICgZSZXN5bmNCrQEKEWNvbS5waXJjLnYxYWxwaGEyQgxDaGFubmVsUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MWFscGhhMjtwaXJjdjFhbHBoYTKiAgNQWFiqAg1QaXJjLlYxYWxwaGEyygINUGlyY1xWMWFscGhhMuICGVBpcmNcVjFhbHBoYTJcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMWFscGhhMmIGcHJvdG8z");
 var ChannelFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha2_channel, 0);
 var SessionFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha2_channel, 3);
 var ResyncSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha2_channel, 4);
@@ -10681,9 +13098,9 @@ function checkList(sodium, input) {
   if (self2 !== void 0 && !isDeviceKeys(self2)) throw new TypeError("checkList: self is a role and five byte arrays");
   if (typeof input.highest !== "bigint" || input.highest < 0n) throw new TypeError("checkList: highest must be a bigint, 0n or more");
   if (input.bytes.length < SIGNATURE_BYTES || input.bytes.length > LIST_MAX_BYTES) return { result: "refused", reason: "size" };
-  const bytes = new Uint8Array(input.bytes);
-  const signature = bytes.subarray(0, SIGNATURE_BYTES);
-  const body = bytes.subarray(SIGNATURE_BYTES);
+  const bytes2 = new Uint8Array(input.bytes);
+  const signature = bytes2.subarray(0, SIGNATURE_BYTES);
+  const body = bytes2.subarray(SIGNATURE_BYTES);
   const signedId = mode === "first" ? new Uint8Array(0) : input.accountId;
   let verified = false;
   try {
@@ -11044,8 +13461,8 @@ function flushFolder(dir) {
     closeSync(fd);
   }
 }
-function writeFlushed(path, data, mode) {
-  const fd = openSync(path, "wx", mode);
+function writeFlushed(path2, data, mode) {
+  const fd = openSync(path2, "wx", mode);
   try {
     writeSync(fd, typeof data === "string" ? Buffer.from(data) : data);
     fsyncSync(fd);
@@ -11104,13 +13521,13 @@ var ListFolder = class {
   get lists() {
     return join(this.dir, "lists");
   }
-  check(bytes, counter) {
+  check(bytes2, counter) {
     const r2 = this.e2e.checkList(
-      counter === 1n ? { bytes, phoneKey: this.info.phoneKey, mode: "first", accountId: this.info.accountId, highest: 0n } : { bytes, phoneKey: this.info.phoneKey, mode: "later", accountId: this.info.accountId, highest: 0n }
+      counter === 1n ? { bytes: bytes2, phoneKey: this.info.phoneKey, mode: "first", accountId: this.info.accountId, highest: 0n } : { bytes: bytes2, phoneKey: this.info.phoneKey, mode: "later", accountId: this.info.accountId, highest: 0n }
     );
     if (r2.result !== "accepted") return r2.result === "refused" || r2.result === "unsupported" ? `${r2.result} (${r2.reason})` : r2.result;
     if (r2.counter !== counter) return `holds version ${r2.counter}`;
-    return { counter, bytes, body: r2.list };
+    return { counter, bytes: bytes2, body: r2.list };
   }
   // Whether these bytes are a version this account's phone signed, as `counter`.
   signedHere(b2, counter) {
@@ -11148,40 +13565,40 @@ var ListFolder = class {
     return false;
   }
   /** A version from the relay or a client: stored and taken if newer. */
-  offer(bytes) {
+  offer(bytes2) {
     if (!this.ours()) return { result: "gone" };
-    const r2 = this.e2e.checkList({ bytes, phoneKey: this.info.phoneKey, mode: "later", accountId: this.info.accountId, highest: this.held?.counter ?? 0n });
+    const r2 = this.e2e.checkList({ bytes: bytes2, phoneKey: this.info.phoneKey, mode: "later", accountId: this.info.accountId, highest: this.held?.counter ?? 0n });
     if (r2.result === "refused" || r2.result === "unsupported") return { result: "refused", reason: `${r2.result} (${r2.reason})` };
-    const path = join(this.lists, String(r2.counter));
+    const path2 = join(this.lists, String(r2.counter));
     if (r2.result === "old") {
       let mine;
       try {
-        mine = new Uint8Array(readFileSync(path));
+        mine = new Uint8Array(readFileSync(path2));
       } catch {
       }
-      if (mine && !sameBytes(mine, bytes) && this.signedHere(mine, r2.counter)) return { result: "conflict", counter: r2.counter };
+      if (mine && !sameBytes(mine, bytes2) && this.signedHere(mine, r2.counter)) return { result: "conflict", counter: r2.counter };
       return { result: "old", counter: r2.counter };
     }
     const tmp = join(this.lists, `.tmp-${process.pid}-${randomBytes(4).toString("hex")}`);
-    writeFlushed(tmp, bytes, 384);
+    writeFlushed(tmp, bytes2, 384);
     try {
-      linkSync(tmp, path);
+      linkSync(tmp, path2);
     } catch (e) {
       if (e.code !== "EEXIST") throw e;
-      const there = new Uint8Array(readFileSync(path));
-      if (!sameBytes(there, bytes)) {
+      const there = new Uint8Array(readFileSync(path2));
+      if (!sameBytes(there, bytes2)) {
         if (this.signedHere(there, r2.counter)) return { result: "conflict", counter: r2.counter };
-        renameSync(tmp, path);
+        renameSync(tmp, path2);
         this.report(`account list ${r2.counter} was not this account's; replaced`);
         flushFolder(this.lists);
-        this.held = { counter: r2.counter, bytes, body: r2.list };
+        this.held = { counter: r2.counter, bytes: bytes2, body: r2.list };
         return { result: "newer", list: this.held };
       }
     } finally {
       unlinkSafe(tmp);
     }
     flushFolder(this.lists);
-    this.held = { counter: r2.counter, bytes, body: r2.list };
+    this.held = { counter: r2.counter, bytes: bytes2, body: r2.list };
     return { result: "newer", list: this.held };
   }
 };
@@ -11223,9 +13640,9 @@ function thisPlatform() {
     uid: u2.uid,
     home: u2.homedir,
     darwinTemp: () => execFileSync("/usr/bin/getconf", ["DARWIN_USER_TEMP_DIR"], { encoding: "utf8" }).trim(),
-    ownsDir: (path, uid) => {
+    ownsDir: (path2, uid) => {
       try {
-        const s2 = lstatSync(path);
+        const s2 = lstatSync(path2);
         return s2.isDirectory() && s2.uid === uid;
       } catch {
         return false;
@@ -11258,18 +13675,18 @@ function pircdPaths(configPath2, settings = {}, p2 = thisPlatform()) {
   const socketDir = join2(socketBase, id);
   return { id, socketDir, socket: join2(socketDir, SOCKET_NAME), stateDir: join2(stateBase, id) };
 }
-function privateDir(path, uid, checkParent = false) {
-  if (checkParent) privateDir(dirname2(path), uid);
-  else mkdirSync2(dirname2(path), { recursive: true, mode: 448 });
+function privateDir(path2, uid, checkParent = false) {
+  if (checkParent) privateDir(dirname2(path2), uid);
+  else mkdirSync2(dirname2(path2), { recursive: true, mode: 448 });
   try {
-    mkdirSync2(path, { mode: 448 });
+    mkdirSync2(path2, { mode: 448 });
   } catch (e) {
     if (e.code !== "EEXIST") throw e;
   }
-  const s2 = lstatSync(path);
-  if (!s2.isDirectory()) throw new Error(`${path} is not a folder`);
-  if (s2.uid !== uid) throw new Error(`${path} belongs to another user (uid ${s2.uid}); remove it, or set pircdSocketDir and pircdStateDir in host.json`);
-  if ((s2.mode & 63) !== 0) throw new Error(`${path} is open to other users (mode ${(s2.mode & 511).toString(8)}); chmod 700 it`);
+  const s2 = lstatSync(path2);
+  if (!s2.isDirectory()) throw new Error(`${path2} is not a folder`);
+  if (s2.uid !== uid) throw new Error(`${path2} belongs to another user (uid ${s2.uid}); remove it, or set pircdSocketDir and pircdStateDir in host.json`);
+  if ((s2.mode & 63) !== 0) throw new Error(`${path2} is open to other users (mode ${(s2.mode & 511).toString(8)}); chmod 700 it`);
 }
 function thisSystem(platform = process.platform) {
   if (platform === "linux") {
@@ -11306,11 +13723,11 @@ function alive(id, sys = thisSystem()) {
   if (id.boot !== sys.boot()) return false;
   return sys.startOf(id.pid) === id.start;
 }
-function createRecord(path, r2) {
-  const tmp = `${path}.${r2.pid}.${process.hrtime.bigint()}.tmp`;
+function createRecord(path2, r2) {
+  const tmp = `${path2}.${r2.pid}.${process.hrtime.bigint()}.tmp`;
   writeFileSync(tmp, JSON.stringify(r2) + "\n", { mode: 384 });
   try {
-    linkSync2(tmp, path);
+    linkSync2(tmp, path2);
     return true;
   } catch (e) {
     if (e.code === "EEXIST") return false;
@@ -11319,10 +13736,10 @@ function createRecord(path, r2) {
     unlinkSync2(tmp);
   }
 }
-function readRecord(path) {
+function readRecord(path2) {
   let text;
   try {
-    text = readFileSync2(path, "utf8");
+    text = readFileSync2(path2, "utf8");
   } catch (e) {
     if (e.code === "ENOENT") return void 0;
     throw e;
@@ -11335,24 +13752,24 @@ function readRecord(path) {
   return { pid: 0, start: "", boot: "" };
 }
 var same = (a2, b2) => a2.pid === b2.pid && a2.start === b2.start && a2.boot === b2.boot;
-function removeRecordOf(path, id) {
-  const r2 = readRecord(path);
+function removeRecordOf(path2, id) {
+  const r2 = readRecord(path2);
   if (!r2 || !same(r2, id)) return false;
   try {
-    unlinkSync2(path);
+    unlinkSync2(path2);
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
   }
   return true;
 }
 var GUARD_TRIES = 100;
-function clearStale(path, sys = thisSystem()) {
-  const r2 = readRecord(path);
+function clearStale(path2, sys = thisSystem()) {
+  const r2 = readRecord(path2);
   if (!r2) return true;
   if (r2.pid && alive(r2, sys)) return false;
   const me2 = processId(process.pid, sys);
   if (!me2) return false;
-  const guard = `${path}.clear`;
+  const guard = `${path2}.clear`;
   const nap = new Int32Array(new SharedArrayBuffer(4));
   for (let i2 = 0; !createRecord(guard, me2); i2++) {
     const g2 = readRecord(guard);
@@ -11361,18 +13778,18 @@ function clearStale(path, sys = thisSystem()) {
     Atomics.wait(nap, 0, 0, 1);
   }
   try {
-    return removeIfStale(path, sys);
+    return removeIfStale(path2, sys);
   } finally {
     removeRecordOf(guard, me2);
   }
 }
-function removeIfStale(path, sys) {
-  const now = readRecord(path);
+function removeIfStale(path2, sys) {
+  const now = readRecord(path2);
   if (!now) return true;
   if (now.pid && alive(now, sys)) return false;
-  const aside = `${path}.${process.pid}.${process.hrtime.bigint()}.aside`;
+  const aside = `${path2}.${process.pid}.${process.hrtime.bigint()}.aside`;
   try {
-    renameSync2(path, aside);
+    renameSync2(path2, aside);
   } catch (e) {
     if (e.code === "ENOENT") return true;
     throw e;
@@ -11380,7 +13797,7 @@ function removeIfStale(path, sys) {
   const r2 = readRecord(aside);
   if (r2 && r2.pid && alive(r2, sys)) {
     try {
-      linkSync2(aside, path);
+      linkSync2(aside, path2);
     } catch {
     }
     unlinkSync2(aside);
@@ -11389,14 +13806,14 @@ function removeIfStale(path, sys) {
   unlinkSync2(aside);
   return true;
 }
-async function takeLock(path, me2, o2 = {}) {
+async function takeLock(path2, me2, o2 = {}) {
   const sys = o2.sys ?? thisSystem();
-  const sleep2 = o2.sleep ?? ((ms) => new Promise((r2) => setTimeout(r2, ms)));
+  const sleep2 = o2.sleep ?? ((ms3) => new Promise((r2) => setTimeout(r2, ms3)));
   const deadline = Date.now() + (o2.timeoutMs ?? 2e4);
   for (; ; ) {
-    if (createRecord(path, me2)) return () => void removeRecordOf(path, me2);
-    clearStale(path, sys);
-    if (Date.now() > deadline) throw new Error(`${path} is held by another process`);
+    if (createRecord(path2, me2)) return () => void removeRecordOf(path2, me2);
+    clearStale(path2, sys);
+    if (Date.now() > deadline) throw new Error(`${path2} is held by another process`);
     await sleep2(50 + Math.random() * 100);
   }
 }
@@ -11409,10 +13826,10 @@ function configPath() {
   return process.env.PIRC_CONFIG || join3(configDir(), "host.json");
 }
 var PIRCD_IDLE_MS = 6e4;
-function pircdSettings(path = configPath(), env = process.env) {
+function pircdSettings(path2 = configPath(), env = process.env) {
   let f2 = {};
   try {
-    f2 = readFile(path);
+    f2 = readFile(path2);
   } catch {
   }
   const fromEnv = env.PIRC_PIRCD === "1" ? true : env.PIRC_PIRCD === "0" ? false : void 0;
@@ -11424,49 +13841,95 @@ function pircdSettings(path = configPath(), env = process.env) {
     launcher: f2.launcher === true,
     service: svc && typeof svc === "object" && typeof svc.path === "string" ? { pi: Array.isArray(svc.pi) && svc.pi.every((x2) => typeof x2 === "string") ? svc.pi : void 0, path: svc.path, env: svc.env && typeof svc.env === "object" ? svc.env : {}, source: typeof svc.source === "string" ? svc.source : "", autoUpdate: svc.autoUpdate === true, updatedAt: typeof svc.updatedAt === "number" ? svc.updatedAt : void 0 } : void 0,
     launch: f2.launch,
+    model: env.PIRC_MODEL === "1" ? true : env.PIRC_MODEL === "0" ? false : f2.model !== false,
     idleMs: idle,
     socketDir: typeof f2.pircdSocketDir === "string" && f2.pircdSocketDir ? f2.pircdSocketDir : void 0,
     stateDir: typeof f2.pircdStateDir === "string" && f2.pircdStateDir ? f2.pircdStateDir : void 0
   };
 }
-function readFile(path) {
+function agentArgs(agent, path2 = configPath()) {
+  let f2;
   try {
-    return JSON.parse(readFileSync3(path, "utf8"));
+    f2 = readFile(path2);
+  } catch {
+    return [];
+  }
+  const args = f2.agents?.[agent]?.args;
+  return Array.isArray(args) && args.every((a2) => typeof a2 === "string") ? args : [];
+}
+function readFile(path2) {
+  try {
+    return JSON.parse(readFileSync3(path2, "utf8"));
   } catch (e) {
     if (e.code === "ENOENT") return {};
-    throw new Error(`${path}: ${e.message}`);
+    throw new Error(`${path2}: ${e.message}`);
   }
 }
 function loadConfig() {
-  const path = configPath();
-  const f2 = readFile(path);
+  const path2 = configPath();
+  const f2 = readFile(path2);
   return {
     relay: process.env.PIRC_RELAY || f2.relay,
-    keyFile: f2.keyFile || join3(dirname3(path), "host.key"),
+    keyFile: f2.keyFile || join3(dirname3(path2), "host.key"),
     label: f2.label || hostname(),
     token: process.env.PIRC_TOKEN || void 0,
     removed: f2.removed,
-    path
+    path: path2
   };
 }
+function saveRemoved(at2) {
+  updateConfig((f2) => ({ ...f2, removed: at2.toISOString() }), configPath(), true);
+}
 var LOCK_WAIT_MS = 1e4;
-async function updateConfigAsync(change, path = configPath()) {
-  mkdirSync3(dirname3(path), { recursive: true, mode: 448 });
-  const me2 = processId(process.pid);
-  if (!me2) throw new Error("cannot read this process's own start time");
-  const release = await takeLock(`${path}.lock`, me2, { timeoutMs: LOCK_WAIT_MS });
+function updateConfig(change, path2 = configPath(), unlocked = false) {
+  let release = () => {
+  };
   try {
-    rewriteConfig(change, path);
+    release = lockConfig(path2);
+  } catch (e) {
+    if (!unlocked) throw e;
+  }
+  try {
+    rewriteConfig(change, path2);
   } finally {
     release();
   }
 }
-function rewriteConfig(change, path = configPath()) {
-  mkdirSync3(dirname3(path), { recursive: true, mode: 448 });
-  const next = change(readFile(path));
-  const tmp = `${path}.${process.pid}.tmp`;
+async function updateConfigAsync(change, path2 = configPath()) {
+  mkdirSync3(dirname3(path2), { recursive: true, mode: 448 });
+  const me2 = processId(process.pid);
+  if (!me2) throw new Error("cannot read this process's own start time");
+  const release = await takeLock(`${path2}.lock`, me2, { timeoutMs: LOCK_WAIT_MS });
+  try {
+    rewriteConfig(change, path2);
+  } finally {
+    release();
+  }
+}
+function lockConfig(path2 = configPath()) {
+  mkdirSync3(dirname3(path2), { recursive: true, mode: 448 });
+  const lock = `${path2}.lock`;
+  const me2 = processId(process.pid);
+  if (!me2) throw new Error("cannot read this process's own start time");
+  const until = Date.now() + LOCK_WAIT_MS;
+  const nap = new Int32Array(new SharedArrayBuffer(4));
+  while (!createRecord(lock, me2)) {
+    clearStale(lock);
+    if (Date.now() > until) throw new Error(`${lock} is held by another process`);
+    Atomics.wait(nap, 0, 0, 20 + Math.random() * 30);
+  }
+  return () => void removeRecordOf(lock, me2);
+}
+function rewriteConfig(change, path2 = configPath()) {
+  mkdirSync3(dirname3(path2), { recursive: true, mode: 448 });
+  const next = change(readFile(path2));
+  const tmp = `${path2}.${process.pid}.tmp`;
   writeFileSync2(tmp, JSON.stringify(next, null, 2) + "\n", { mode: 384 });
-  renameSync3(tmp, path);
+  renameSync3(tmp, path2);
+}
+function selfHostedPircd(config) {
+  const s2 = pircdSettings(configPath());
+  return !!config.relay && !config.removed && !config.relay.startsWith("pirc-e2e:") && s2.enabled && s2.model;
 }
 
 // e2e/noise-core.ts
@@ -12010,9 +14473,12 @@ var file_pirc_v1alpha1_relay = /* @__PURE__ */ fileDesc("ChlwaXJjL3YxYWxwaGExL3J
 var FrameSchema2 = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_relay, 0);
 
 // protocol/gen/pirc/v1alpha1/session_pb.ts
-var file_pirc_v1alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjFhbHBoYTEi7QYKE1Nlc3Npb25Bbm5vdW5jZW1lbnQSDAoEbmFtZRgBIAEoCRILCgNjd2QYAiABKAkSEAoIaG9zdG5hbWUYAyABKAkSIwoFbW9kZWwYBCABKAsyFC5waXJjLnYxYWxwaGExLk1vZGVsEjQKDnRoaW5raW5nX2xldmVsGAUgASgOMhwucGlyYy52MWFscGhhMS5UaGlua2luZ0xldmVsEg8KB3dvcmtpbmcYBiABKAgSLgoKc3RhcnRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGwoTcmVwbGFjZXNfc2Vzc2lvbl9pZBgIIAEoCRIsCgZvcmlnaW4YCSABKA4yHC5waXJjLnYxYWxwaGExLlNlc3Npb25PcmlnaW4SEgoKcGlfdmVyc2lvbhgKIAEoCRIZChFleHRlbnNpb25fdmVyc2lvbhgLIAEoCRISCgpjb21wYWN0aW5nGAwgASgIEiMKBXBsYWNlGA0gASgLMhQucGlyYy52MWFscGhhMS5QbGFjZRIUCgxmaXJzdF9wcm9tcHQYDiABKAkSEAoIcmVxdWVzdHMYDyADKAkSEAoIbGF1bmNoZXIYECABKAkSEQoJbGF1bmNoX2lkGBEgASgJEioKCXF1ZXN0aW9ucxgSIAMoCzIXLnBpcmMudjFhbHBoYTEuUXVlc3Rpb24SJQoGbm90aWNlGBMgASgLMhUucGlyYy52MWFscGhhMS5Ob3RpY2USEQoEY29zdBgUIAEoAUgAiAEBEhsKDmNvbnRleHRfdG9rZW5zGBUgASgESAGIAQESFgoOY29udGV4dF93aW5kb3cYFiABKAQSFQoNc3RhcnRzX2FnZW50cxgXIAEoCBIWCg5sYXVuY2hlcl9sYWJlbBgYIAEoCRIcChRsYXVuY2hlcl9kZXNjcmlwdGlvbhgZIAEoCRIYChB1cGRhdGVfYXZhaWxhYmxlGBogASgJEhsKE25vdGlmaWNhdGlvbnNfbXV0ZWQYGyABKAgSHAoUbGF1bmNoZXJfdW5hdmFpbGFibGUYHCABKAkSNAoObGF0ZXN0X21lc3NhZ2UYHSABKAsyHC5waXJjLnYxYWxwaGExLkxhdGVzdE1lc3NhZ2VCBwoFX2Nvc3RCEQoPX2NvbnRleHRfdG9rZW5zIlgKDUxhdGVzdE1lc3NhZ2USEQoJZnJvbV91c2VyGAEgASgIEgwKBHRleHQYAiABKAkSJgoCYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk8KBk5vdGljZRIOCgZudW1iZXIYASABKAQSJwoEa2luZBgCIAEoDjIZLnBpcmMudjFhbHBoYTEuTm90aWNlS2luZBIMCgR0ZXh0GAMgASgJIvoBCghRdWVzdGlvbhIKCgJpZBgBIAEoCRIpCgRraW5kGAIgASgOMhsucGlyYy52MWFscGhhMS5RdWVzdGlvbktpbmQSDQoFdGl0bGUYAyABKAkSDwoHbWVzc2FnZRgEIAEoCRIPCgdvcHRpb25zGAUgAygJEhMKC3BsYWNlaG9sZGVyGAYgASgJEhIKCmFuc3dlcmFibGUYByABKAgSLAoIYXNrZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KBWl0ZW1zGAkgAygLMiAucGlyYy52MWFscGhhMS5RdWVzdGlvbm5haXJlSXRlbSKAAQoRUXVlc3Rpb25uYWlyZUl0ZW0SDgoGaGVhZGVyGAEgASgJEhAKCHF1ZXN0aW9uGAIgASgJEjMKB29wdGlvbnMYAyADKAsyIi5waXJjLnYxYWxwaGExLlF1ZXN0aW9ubmFpcmVPcHRpb24SFAoMbXVsdGlfc2VsZWN0GAQgASgIIjkKE1F1ZXN0aW9ubmFpcmVPcHRpb24SDQoFbGFiZWwYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkirQEKBVBsYWNlEgwKBGtpbmQYASABKAkSDQoFZ3JvdXAYAiABKAkSGQoMZ3JvdXBfbnVtYmVyGAMgASgNSACIAQESDgoGd2luZG93GAQgASgJEhoKDXdpbmRvd19udW1iZXIYBSABKA1IAYgBARIMCgRwYW5lGAYgASgJEg8KB2Rpc3BsYXkYByABKAlCDwoNX2dyb3VwX251bWJlckIQCg5fd2luZG93X251bWJlciIzCgVNb2RlbBIQCghwcm92aWRlchgBIAEoCRIKCgJpZBgCIAEoCRIMCgRuYW1lGAMgASgJIqIMCg5TZXNzaW9uTWVzc2FnZRISCgpyZXF1ZXN0X2lkGDIgASgJEicKBnByb21wdBgBIAEoCzIVLnBpcmMudjFhbHBoYTEuUHJvbXB0SAASJQoFYWJvcnQYAiABKAsyFC5waXJjLnYxYWxwaGExLkFib3J0SAASOAoPaGlzdG9yeV9yZXF1ZXN0GAMgASgLMh0ucGlyYy52MWFscGhhMS5IaXN0b3J5UmVxdWVzdEgAEjAKC2xpc3RfbW9kZWxzGAQgASgLMhkucGlyYy52MWFscGhhMS5MaXN0TW9kZWxzSAASLAoJc2V0X21vZGVsGAUgASgLMhcucGlyYy52MWFscGhhMS5TZXRNb2RlbEgAEj0KEnNldF90aGlua2luZ19sZXZlbBgGIAEoCzIfLnBpcmMudjFhbHBoYTEuU2V0VGhpbmtpbmdMZXZlbEgAEikKB2NvbXBhY3QYByABKAsyFi5waXJjLnYxYWxwaGExLkNvbXBhY3RIABIwCgtuZXdfc2Vzc2lvbhgIIAEoCzIZLnBpcmMudjFhbHBoYTEuTmV3U2Vzc2lvbkgAEicKBnJlbmFtZRgJIAEoCzIVLnBpcmMudjFhbHBoYTEuUmVuYW1lSAASNAoNc3RhdHNfcmVxdWVzdBgRIAEoCzIbLnBpcmMudjFhbHBoYTEuU3RhdHNSZXF1ZXN0SAASNAoNbGlzdF9jb21tYW5kcxgSIAEoCzIbLnBpcmMudjFhbHBoYTEuTGlzdENvbW1hbmRzSAASIwoEZm9yaxgTIAEoCzITLnBpcmMudjFhbHBoYTEuRm9ya0gAEiUKBWNsb25lGBQgASgLMhQucGlyYy52MWFscGhhMS5DbG9uZUgAEj0KEmxpc3RfcGFzdF9zZXNzaW9ucxgVIAEoCzIfLnBpcmMudjFhbHBoYTEuTGlzdFBhc3RTZXNzaW9uc0gAEicKBnJlc3VtZRgWIAEoCzIVLnBpcmMudjFhbHBoYTEuUmVzdW1lSAASJwoGcmVsb2FkGBggASgLMhUucGlyYy52MWFscGhhMS5SZWxvYWRIABI0Cg1uYXZpZ2F0ZV90cmVlGBkgASgLMhsucGlyYy52MWFscGhhMS5OYXZpZ2F0ZVRyZWVIABIsCglsaXN0X3RyZWUYGiABKAsyFy5waXJjLnYxYWxwaGExLkxpc3RUcmVlSAASIwoEc3RvcBgcIAEoCzITLnBpcmMudjFhbHBoYTEuU3RvcEgAEicKBmxhdW5jaBgdIAEoCzIVLnBpcmMudjFhbHBoYTEuTGF1bmNoSAASJwoGYW5zd2VyGB4gASgLMhUucGlyYy52MWFscGhhMS5BbnN3ZXJIABI6ChBhdHRhY2htZW50X2NodW5rGB8gASgLMh4ucGlyYy52MWFscGhhMS5BdHRhY2htZW50Q2h1bmtIABIyCgxjaGVja19mb2xkZXIYICABKAsyGi5waXJjLnYxYWxwaGExLkNoZWNrRm9sZGVySAASLAoJc2V0X211dGVkGCEgASgLMhcucGlyYy52MWFscGhhMS5TZXRNdXRlZEgAEiwKBWV2ZW50GAogASgLMhsucGlyYy52MWFscGhhMS5TZXNzaW9uRXZlbnRIABIpCgdoaXN0b3J5GAsgASgLMhYucGlyYy52MWFscGhhMS5IaXN0b3J5SAASKwoIYWNjZXB0ZWQYDCABKAsyFy5waXJjLnYxYWxwaGExLkFjY2VwdGVkSAASJQoFZXJyb3IYDSABKAsyFC5waXJjLnYxYWxwaGExLkVycm9ySAASJwoGbW9kZWxzGA4gASgLMhUucGlyYy52MWFscGhhMS5Nb2RlbHNIABIlCgVzdGF0cxgPIAEoCzIULnBpcmMudjFhbHBoYTEuU3RhdHNIABIrCghjb21tYW5kcxgQIAEoCzIXLnBpcmMudjFhbHBoYTEuQ29tbWFuZHNIABI0Cg1wYXN0X3Nlc3Npb25zGBcgASgLMhsucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbnNIABIjCgR0cmVlGBsgASgLMhMucGlyYy52MWFscGhhMS5UcmVlSABCBgoEYm9keSIgCgpMaXN0TW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkicQoGTW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkSKAoGbW9kZWxzGAIgAygLMhgucGlyYy52MWFscGhhMS5Nb2RlbEluZm8SKQoHY3VycmVudBgDIAEoCzIYLnBpcmMudjFhbHBoYTEuTW9kZWxJbmZvImsKCU1vZGVsSW5mbxIjCgVtb2RlbBgBIAEoCzIULnBpcmMudjFhbHBoYTEuTW9kZWwSEQoJcmVhc29uaW5nGAIgASgIEhYKDmNvbnRleHRfd2luZG93GAMgASgEEg4KBmltYWdlcxgEIAEoCCJDCghTZXRNb2RlbBISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBW1vZGVsGAIgASgLMhQucGlyYy52MWFscGhhMS5Nb2RlbCJTChBTZXRUaGlua2luZ0xldmVsEhIKCnJlcXVlc3RfaWQYASABKAkSKwoFbGV2ZWwYAiABKA4yHC5waXJjLnYxYWxwaGExLlRoaW5raW5nTGV2ZWwiMwoHQ29tcGFjdBISCgpyZXF1ZXN0X2lkGAEgASgJEhQKDGluc3RydWN0aW9ucxgCIAEoCSIgCgpOZXdTZXNzaW9uEhIKCnJlcXVlc3RfaWQYASABKAkiLAoERm9yaxISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJIhsKBUNsb25lEhIKCnJlcXVlc3RfaWQYASABKAkiOwoQTGlzdFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEhMKC2FsbF9mb2xkZXJzGAIgASgIImMKDFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbhIRCgl0cnVuY2F0ZWQYAyABKAgi2AEKC1Bhc3RTZXNzaW9uEgwKBHBhdGgYASABKAkSEgoKc2Vzc2lvbl9pZBgCIAEoCRILCgNjd2QYAyABKAkSDAoEbmFtZRgEIAEoCRIUCgxmaXJzdF9wcm9tcHQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLbW9kaWZpZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDW1lc3NhZ2VfY291bnQYCCABKA0iKgoGUmVzdW1lEhIKCnJlcXVlc3RfaWQYASABKAkSDAoEcGF0aBgCIAEoCSIcCgZSZWxvYWQSEgoKcmVxdWVzdF9pZBgBIAEoCSIaCgRTdG9wEhIKCnJlcXVlc3RfaWQYASABKAkiLwoLQ2hlY2tGb2xkZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRwYXRoGAIgASgJIi0KCFNldE11dGVkEhIKCnJlcXVlc3RfaWQYASABKAkSDQoFbXV0ZWQYAiABKAgiNwoGTGF1bmNoEhIKCnJlcXVlc3RfaWQYASABKAkSCwoDY3dkGAIgASgJEgwKBG5hbWUYAyABKAki0QEKBkFuc3dlchISCgpyZXF1ZXN0X2lkGAEgASgJEhMKC3F1ZXN0aW9uX2lkGAIgASgJEhAKBm9wdGlvbhgDIAEoDUgAEhMKCWNvbmZpcm1lZBgEIAEoCEgAEg4KBHRleHQYBSABKAlIABITCglkaXNtaXNzZWQYBiABKAhIABI7Cg1xdWVzdGlvbm5haXJlGAggASgLMiIucGlyYy52MWFscGhhMS5RdWVzdGlvbm5haXJlQW5zd2VySAASDAoEbm90ZRgHIAEoCUIHCgV2YWx1ZSJJChNRdWVzdGlvbm5haXJlQW5zd2VyEjIKB3JlcGxpZXMYASADKAsyIS5waXJjLnYxYWxwaGExLlF1ZXN0aW9ubmFpcmVSZXBseSJBChJRdWVzdGlvbm5haXJlUmVwbHkSDwoHb3B0aW9ucxgBIAMoDRIMCgR0ZXh0GAIgASgJEgwKBG5vdGUYAyABKAkiRwoMTmF2aWdhdGVUcmVlEhIKCnJlcXVlc3RfaWQYASABKAkSEAoIZW50cnlfaWQYAiABKAkSEQoJc3VtbWFyaXplGAMgASgIIh4KCExpc3RUcmVlEhIKCnJlcXVlc3RfaWQYASABKAkiVgoEVHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJEicKCGJyYW5jaGVzGAIgAygLMhUucGlyYy52MWFscGhhMS5CcmFuY2gSEQoJdHJ1bmNhdGVkGAMgASgIIpABCgZCcmFuY2gSDwoHbGVhZl9pZBgBIAEoCRIPCgdjdXJyZW50GAIgASgIEg4KBnByb21wdBgDIAEoCRIMCgRsYXN0GAQgASgJEi8KC21vZGlmaWVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1tZXNzYWdlX2NvdW50GAYgASgNIioKBlJlbmFtZRISCgpyZXF1ZXN0X2lkGAEgASgJEgwKBG5hbWUYAiABKAkiIgoMU3RhdHNSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkiiAEKBVN0YXRzEhIKCnJlcXVlc3RfaWQYASABKAkSIwoFdG90YWwYAiABKAsyFC5waXJjLnYxYWxwaGExLlVzYWdlEhsKDmNvbnRleHRfdG9rZW5zGAMgASgESACIAQESFgoOY29udGV4dF93aW5kb3cYBCABKARCEQoPX2NvbnRleHRfdG9rZW5zIiIKDExpc3RDb21tYW5kcxISCgpyZXF1ZXN0X2lkGAEgASgJIkwKCENvbW1hbmRzEhIKCnJlcXVlc3RfaWQYASABKAkSLAoIY29tbWFuZHMYAiADKAsyGi5waXJjLnYxYWxwaGExLkNvbW1hbmRJbmZvIl4KC0NvbW1hbmRJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSLAoGc291cmNlGAMgASgOMhwucGlyYy52MWFscGhhMS5Db21tYW5kU291cmNlIqsBCgZQcm9tcHQSEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgR0ZXh0GAIgASgJEiQKBmltYWdlcxgDIAMoCzIULnBpcmMudjFhbHBoYTEuSW1hZ2USKQoIZGVsaXZlcnkYBCABKA4yFy5waXJjLnYxYWxwaGExLkRlbGl2ZXJ5Ei4KC2F0dGFjaG1lbnRzGAUgAygLMhkucGlyYy52MWFscGhhMS5BdHRhY2htZW50IkcKCkF0dGFjaG1lbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkSDAoEc2l6ZRgEIAEoBCI7Cg9BdHRhY2htZW50Q2h1bmsSCgoCaWQYASABKAkSDgoGb2Zmc2V0GAIgASgEEgwKBGRhdGEYAyABKAwiKAoFSW1hZ2USEQoJbWltZV90eXBlGAEgASgJEgwKBGRhdGEYAiABKAwiGwoFQWJvcnQSEgoKcmVxdWVzdF9pZBgBIAEoCSJLCg5IaXN0b3J5UmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEg0KBWxpbWl0GAIgASgNEhYKDmFmdGVyX2VudHJ5X2lkGAMgASgJIrMBCgdIaXN0b3J5EhIKCnJlcXVlc3RfaWQYASABKAkSLgoFaXRlbXMYAiADKAsyHy5waXJjLnYxYWxwaGExLkNvbnZlcnNhdGlvbkl0ZW0SCwoDc2VxGAMgASgEEhEKCXRydW5jYXRlZBgEIAEoCBISCgpmcm9tX2VudHJ5GAUgASgIEjAKDGV4dGVuc2lvbl91aRgGIAEoCzIaLnBpcmMudjFhbHBoYTEuRXh0ZW5zaW9uVWkiHgoIQWNjZXB0ZWQSEgoKcmVxdWVzdF9pZBgBIAEoCSLOAwoMU2Vzc2lvbkV2ZW50EgsKA3NlcRgBIAEoBBImCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoEaXRlbRgDIAEoCzIfLnBpcmMudjFhbHBoYTEuQ29udmVyc2F0aW9uSXRlbUgAEjgKD2Fzc2lzdGFudF9kZWx0YRgEIAEoCzIdLnBpcmMudjFhbHBoYTEuQXNzaXN0YW50RGVsdGFIABI0Cg10b29sX3Byb2dyZXNzGAUgASgLMhsucGlyYy52MWFscGhhMS5Ub29sUHJvZ3Jlc3NIABI4Cg93b3JraW5nX2NoYW5nZWQYBiABKAsyHS5waXJjLnYxYWxwaGExLldvcmtpbmdDaGFuZ2VkSAASOgoMYW5ub3VuY2VtZW50GAcgASgLMiIucGlyYy52MWFscGhhMS5TZXNzaW9uQW5ub3VuY2VtZW50SAASNgoOYnJhbmNoX2NoYW5nZWQYCCABKAsyHC5waXJjLnYxYWxwaGExLkJyYW5jaENoYW5nZWRIABIyCgxleHRlbnNpb25fdWkYCSABKAsyGi5waXJjLnYxYWxwaGExLkV4dGVuc2lvblVpSABCBgoEYm9keSJeCgtFeHRlbnNpb25VaRImCgd3aWRnZXRzGAEgAygLMhUucGlyYy52MWFscGhhMS5XaWRnZXQSJwoIc3RhdHVzZXMYAiADKAsyFS5waXJjLnYxYWxwaGExLlN0YXR1cyI6CgZXaWRnZXQSCwoDa2V5GAEgASgJEg0KBWxpbmVzGAIgAygJEhQKDGJlbG93X2VkaXRvchgDIAEoCCIjCgZTdGF0dXMSCwoDa2V5GAEgASgJEgwKBHRleHQYAiABKAkikwQKEENvbnZlcnNhdGlvbkl0ZW0SEAoIZW50cnlfaWQYASABKAkSDwoHdHVybl9pZBgCIAEoCRImCgJhdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoMdXNlcl9tZXNzYWdlGAQgASgLMhoucGlyYy52MWFscGhhMS5Vc2VyTWVzc2FnZUgAEjwKEWFzc2lzdGFudF9tZXNzYWdlGAUgASgLMh8ucGlyYy52MWFscGhhMS5Bc3Npc3RhbnRNZXNzYWdlSAASLAoJdG9vbF9jYWxsGAYgASgLMhcucGlyYy52MWFscGhhMS5Ub29sQ2FsbEgAEjAKC3Rvb2xfcmVzdWx0GAcgASgLMhkucGlyYy52MWFscGhhMS5Ub29sUmVzdWx0SAASLwoKY29tcGFjdGlvbhgIIAEoCzIZLnBpcmMudjFhbHBoYTEuQ29tcGFjdGlvbkgAEjYKDmJyYW5jaF9zdW1tYXJ5GAkgASgLMhwucGlyYy52MWFscGhhMS5CcmFuY2hTdW1tYXJ5SAASMwoMbm90aWZpY2F0aW9uGAogASgLMhsucGlyYy52MWFscGhhMS5Ob3RpZmljYXRpb25IABI8ChFleHRlbnNpb25fbWVzc2FnZRgLIAEoCzIfLnBpcmMudjFhbHBoYTEuRXh0ZW5zaW9uTWVzc2FnZUgAQgYKBGJvZHkiVAoQRXh0ZW5zaW9uTWVzc2FnZRIMCgR0eXBlGAEgASgJEgwKBHRleHQYAiABKAkSJAoGaW1hZ2VzGAMgAygLMhQucGlyYy52MWFscGhhMS5JbWFnZSJZCgxOb3RpZmljYXRpb24SCgoCaWQYASABKAkSLwoFbGV2ZWwYAiABKA4yIC5waXJjLnYxYWxwaGExLk5vdGlmaWNhdGlvbkxldmVsEgwKBHRleHQYAyABKAkihQEKC1VzZXJNZXNzYWdlEgwKBHRleHQYASABKAkSJAoGaW1hZ2VzGAIgAygLMhQucGlyYy52MWFscGhhMS5JbWFnZRISCgpyZXF1ZXN0X2lkGAMgASgJEi4KC2F0dGFjaG1lbnRzGAQgAygLMhkucGlyYy52MWFscGhhMS5BdHRhY2htZW50IuUBChBBc3Npc3RhbnRNZXNzYWdlEhIKCm1lc3NhZ2VfaWQYASABKAkSLAoHY29udGVudBgCIAMoCzIbLnBpcmMudjFhbHBoYTEuQ29udGVudEJsb2NrEiMKBXVzYWdlGAMgASgLMhQucGlyYy52MWFscGhhMS5Vc2FnZRIuCgtzdG9wX3JlYXNvbhgEIAEoDjIZLnBpcmMudjFhbHBoYTEuU3RvcFJlYXNvbhIjCgVtb2RlbBgFIAEoCzIULnBpcmMudjFhbHBoYTEuTW9kZWwSFQoNZXJyb3JfbWVzc2FnZRgGIAEoCSI6CgxDb250ZW50QmxvY2sSDgoEdGV4dBgBIAEoCUgAEhIKCHRoaW5raW5nGAIgASgJSABCBgoEYm9keSJ5CgVVc2FnZRIUCgxpbnB1dF90b2tlbnMYASABKAQSFQoNb3V0cHV0X3Rva2VucxgCIAEoBBIZChFjYWNoZV9yZWFkX3Rva2VucxgDIAEoBBIaChJjYWNoZV93cml0ZV90b2tlbnMYBCABKAQSDAoEY29zdBgFIAEoASJ2Cg5Bc3Npc3RhbnREZWx0YRISCgptZXNzYWdlX2lkGAEgASgJEg8KB3R1cm5faWQYAiABKAkSEwoLYmxvY2tfaW5kZXgYAyABKA0SDgoEdGV4dBgEIAEoCUgAEhIKCHRoaW5raW5nGAUgASgJSABCBgoEYm9keSJLCghUb29sQ2FsbBIUCgx0b29sX2NhbGxfaWQYASABKAkSEQoJdG9vbF9uYW1lGAIgASgJEhYKDmFyZ3VtZW50c19qc29uGAMgASgJIsYBCgpUb29sUmVzdWx0EhQKDHRvb2xfY2FsbF9pZBgBIAEoCRIQCghpc19lcnJvchgCIAEoCBIMCgR0ZXh0GAMgASgJEhgKC2R1cmF0aW9uX21zGAQgASgNSACIAQESFgoJZXhpdF9jb2RlGAUgASgFSAGIAQESDAoEZGlmZhgGIAEoCRIkCgZpbWFnZXMYByADKAsyFC5waXJjLnYxYWxwaGExLkltYWdlQg4KDF9kdXJhdGlvbl9tc0IMCgpfZXhpdF9jb2RlIkMKDFRvb2xQcm9ncmVzcxIUCgx0b29sX2NhbGxfaWQYASABKAkSDwoHdHVybl9pZBgCIAEoCRIMCgR0ZXh0GAMgASgJIiEKDldvcmtpbmdDaGFuZ2VkEg8KB3dvcmtpbmcYASABKAgiNAoKQ29tcGFjdGlvbhIPCgdzdW1tYXJ5GAEgASgJEhUKDXRva2Vuc19iZWZvcmUYAiABKAQiIAoNQnJhbmNoU3VtbWFyeRIPCgdzdW1tYXJ5GAEgASgJIiAKDUJyYW5jaENoYW5nZWQSDwoHbGVhZl9pZBgBIAEoCSp1CgpOb3RpY2VLaW5kEhsKF05PVElDRV9LSU5EX1VOU1BFQ0lGSUVEEAASGAoUTk9USUNFX0tJTkRfRklOSVNIRUQQARIWChJOT1RJQ0VfS0lORF9GQUlMRUQQAhIYChROT1RJQ0VfS0lORF9RVUVTVElPThADKtABCgxRdWVzdGlvbktpbmQSHQoZUVVFU1RJT05fS0lORF9VTlNQRUNJRklFRBAAEhgKFFFVRVNUSU9OX0tJTkRfU0VMRUNUEAESGQoVUVVFU1RJT05fS0lORF9DT05GSVJNEAISFwoTUVVFU1RJT05fS0lORF9JTlBVVBADEhgKFFFVRVNUSU9OX0tJTkRfRURJVE9SEAQSGAoUUVVFU1RJT05fS0lORF9DVVNUT00QBRIfChtRVUVTVElPTl9LSU5EX1FVRVNUSU9OTkFJUkUQBiqyAQoNU2Vzc2lvbk9yaWdpbhIeChpTRVNTSU9OX09SSUdJTl9VTlNQRUNJRklFRBAAEhoKFlNFU1NJT05fT1JJR0lOX1NUQVJUVVAQARIWChJTRVNTSU9OX09SSUdJTl9ORVcQAhIZChVTRVNTSU9OX09SSUdJTl9SRVNVTUUQAxIXChNTRVNTSU9OX09SSUdJTl9GT1JLEAQSGQoVU0VTU0lPTl9PUklHSU5fUkVMT0FEEAUq4QEKDVRoaW5raW5nTGV2ZWwSHgoaVEhJTktJTkdfTEVWRUxfVU5TUEVDSUZJRUQQABIWChJUSElOS0lOR19MRVZFTF9PRkYQARIaChZUSElOS0lOR19MRVZFTF9NSU5JTUFMEAISFgoSVEhJTktJTkdfTEVWRUxfTE9XEAMSGQoVVEhJTktJTkdfTEVWRUxfTUVESVVNEAQSFwoTVEhJTktJTkdfTEVWRUxfSElHSBAFEhgKFFRISU5LSU5HX0xFVkVMX1hISUdIEAYSFgoSVEhJTktJTkdfTEVWRUxfTUFYEAcqggEKDUNvbW1hbmRTb3VyY2USHgoaQ09NTUFORF9TT1VSQ0VfVU5TUEVDSUZJRUQQABIcChhDT01NQU5EX1NPVVJDRV9FWFRFTlNJT04QARIZChVDT01NQU5EX1NPVVJDRV9QUk9NUFQQAhIYChRDT01NQU5EX1NPVVJDRV9TS0lMTBADKlAKCERlbGl2ZXJ5EhgKFERFTElWRVJZX1VOU1BFQ0lGSUVEEAASEgoOREVMSVZFUllfU1RFRVIQARIWChJERUxJVkVSWV9GT0xMT1dfVVAQAiqSAQoRTm90aWZpY2F0aW9uTGV2ZWwSIgoeTk9USUZJQ0FUSU9OX0xFVkVMX1VOU1BFQ0lGSUVEEAASGwoXTk9USUZJQ0FUSU9OX0xFVkVMX0lORk8QARIeChpOT1RJRklDQVRJT05fTEVWRUxfV0FSTklORxACEhwKGE5PVElGSUNBVElPTl9MRVZFTF9FUlJPUhADKrsBCgpTdG9wUmVhc29uEhsKF1NUT1BfUkVBU09OX1VOU1BFQ0lGSUVEEAASFAoQU1RPUF9SRUFTT05fU1RPUBABEhYKElNUT1BfUkVBU09OX0xFTkdUSBACEhgKFFNUT1BfUkVBU09OX1RPT0xfVVNFEAMSFwoTU1RPUF9SRUFTT05fQUJPUlRFRBAEEhUKEVNUT1BfUkVBU09OX0VSUk9SEAUSGAoUU1RPUF9SRUFTT05fREVGRVJSRUQQBkKtAQoRY29tLnBpcmMudjFhbHBoYTFCDFNlc3Npb25Qcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YxYWxwaGExO3BpcmN2MWFscGhhMaICA1BYWKoCDVBpcmMuVjFhbHBoYTHKAg1QaXJjXFYxYWxwaGEx4gIZUGlyY1xWMWFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYxYWxwaGExYgZwcm90bzM", [file_google_protobuf_timestamp, file_pirc_v1alpha1_common]);
+var file_pirc_v1alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjFhbHBoYTEi7wcKE1Nlc3Npb25Bbm5vdW5jZW1lbnQSDAoEbmFtZRgBIAEoCRILCgNjd2QYAiABKAkSEAoIaG9zdG5hbWUYAyABKAkSIwoFbW9kZWwYBCABKAsyFC5waXJjLnYxYWxwaGExLk1vZGVsEjQKDnRoaW5raW5nX2xldmVsGAUgASgOMhwucGlyYy52MWFscGhhMS5UaGlua2luZ0xldmVsEg8KB3dvcmtpbmcYBiABKAgSLgoKc3RhcnRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGwoTcmVwbGFjZXNfc2Vzc2lvbl9pZBgIIAEoCRIsCgZvcmlnaW4YCSABKA4yHC5waXJjLnYxYWxwaGExLlNlc3Npb25PcmlnaW4SEgoKcGlfdmVyc2lvbhgKIAEoCRIZChFleHRlbnNpb25fdmVyc2lvbhgLIAEoCRISCgpjb21wYWN0aW5nGAwgASgIEiMKBXBsYWNlGA0gASgLMhQucGlyYy52MWFscGhhMS5QbGFjZRIUCgxmaXJzdF9wcm9tcHQYDiABKAkSEAoIcmVxdWVzdHMYDyADKAkSEAoIbGF1bmNoZXIYECABKAkSEQoJbGF1bmNoX2lkGBEgASgJEioKCXF1ZXN0aW9ucxgSIAMoCzIXLnBpcmMudjFhbHBoYTEuUXVlc3Rpb24SJQoGbm90aWNlGBMgASgLMhUucGlyYy52MWFscGhhMS5Ob3RpY2USEQoEY29zdBgUIAEoAUgAiAEBEhsKDmNvbnRleHRfdG9rZW5zGBUgASgESAGIAQESFgoOY29udGV4dF93aW5kb3cYFiABKAQSFQoNc3RhcnRzX2FnZW50cxgXIAEoCBIWCg5sYXVuY2hlcl9sYWJlbBgYIAEoCRIcChRsYXVuY2hlcl9kZXNjcmlwdGlvbhgZIAEoCRIYChB1cGRhdGVfYXZhaWxhYmxlGBogASgJEhsKE25vdGlmaWNhdGlvbnNfbXV0ZWQYGyABKAgSHAoUbGF1bmNoZXJfdW5hdmFpbGFibGUYHCABKAkSNAoObGF0ZXN0X21lc3NhZ2UYHSABKAsyHC5waXJjLnYxYWxwaGExLkxhdGVzdE1lc3NhZ2USDgoGbW9kZWxzGB4gAygNEg4KBnBpbm5lZBgfIAEoARIOCgZoaWRkZW4YICABKAgSKwoHcmVhZF9hdBghIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIwoFZG9pbmcYIiABKAsyFC5waXJjLnYxYWxwaGExLkRvaW5nQgcKBV9jb3N0QhEKD19jb250ZXh0X3Rva2VucyJYCg1MYXRlc3RNZXNzYWdlEhEKCWZyb21fdXNlchgBIAEoCBIMCgR0ZXh0GAIgASgJEiYKAmF0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCImCgVEb2luZxIMCgRraW5kGAEgASgNEg8KB3N1bW1hcnkYAiABKAkiTwoGTm90aWNlEg4KBm51bWJlchgBIAEoBBInCgRraW5kGAIgASgOMhkucGlyYy52MWFscGhhMS5Ob3RpY2VLaW5kEgwKBHRleHQYAyABKAki+gEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEikKBGtpbmQYAiABKA4yGy5waXJjLnYxYWxwaGExLlF1ZXN0aW9uS2luZBINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg8KB29wdGlvbnMYBSADKAkSEwoLcGxhY2Vob2xkZXIYBiABKAkSEgoKYW5zd2VyYWJsZRgHIAEoCBIsCghhc2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoFaXRlbXMYCSADKAsyIC5waXJjLnYxYWxwaGExLlF1ZXN0aW9ubmFpcmVJdGVtIoABChFRdWVzdGlvbm5haXJlSXRlbRIOCgZoZWFkZXIYASABKAkSEAoIcXVlc3Rpb24YAiABKAkSMwoHb3B0aW9ucxgDIAMoCzIiLnBpcmMudjFhbHBoYTEuUXVlc3Rpb25uYWlyZU9wdGlvbhIUCgxtdWx0aV9zZWxlY3QYBCABKAgiOQoTUXVlc3Rpb25uYWlyZU9wdGlvbhINCgVsYWJlbBgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCSKtAQoFUGxhY2USDAoEa2luZBgBIAEoCRINCgVncm91cBgCIAEoCRIZCgxncm91cF9udW1iZXIYAyABKA1IAIgBARIOCgZ3aW5kb3cYBCABKAkSGgoNd2luZG93X251bWJlchgFIAEoDUgBiAEBEgwKBHBhbmUYBiABKAkSDwoHZGlzcGxheRgHIAEoCUIPCg1fZ3JvdXBfbnVtYmVyQhAKDl93aW5kb3dfbnVtYmVyIjMKBU1vZGVsEhAKCHByb3ZpZGVyGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkivA0KDlNlc3Npb25NZXNzYWdlEhIKCnJlcXVlc3RfaWQYMiABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MWFscGhhMS5Qcm9tcHRIABIlCgVhYm9ydBgCIAEoCzIULnBpcmMudjFhbHBoYTEuQWJvcnRIABI4Cg9oaXN0b3J5X3JlcXVlc3QYAyABKAsyHS5waXJjLnYxYWxwaGExLkhpc3RvcnlSZXF1ZXN0SAASMAoLbGlzdF9tb2RlbHMYBCABKAsyGS5waXJjLnYxYWxwaGExLkxpc3RNb2RlbHNIABIsCglzZXRfbW9kZWwYBSABKAsyFy5waXJjLnYxYWxwaGExLlNldE1vZGVsSAASPQoSc2V0X3RoaW5raW5nX2xldmVsGAYgASgLMh8ucGlyYy52MWFscGhhMS5TZXRUaGlua2luZ0xldmVsSAASKQoHY29tcGFjdBgHIAEoCzIWLnBpcmMudjFhbHBoYTEuQ29tcGFjdEgAEjAKC25ld19zZXNzaW9uGAggASgLMhkucGlyYy52MWFscGhhMS5OZXdTZXNzaW9uSAASJwoGcmVuYW1lGAkgASgLMhUucGlyYy52MWFscGhhMS5SZW5hbWVIABI0Cg1zdGF0c19yZXF1ZXN0GBEgASgLMhsucGlyYy52MWFscGhhMS5TdGF0c1JlcXVlc3RIABI0Cg1saXN0X2NvbW1hbmRzGBIgASgLMhsucGlyYy52MWFscGhhMS5MaXN0Q29tbWFuZHNIABIjCgRmb3JrGBMgASgLMhMucGlyYy52MWFscGhhMS5Gb3JrSAASJQoFY2xvbmUYFCABKAsyFC5waXJjLnYxYWxwaGExLkNsb25lSAASPQoSbGlzdF9wYXN0X3Nlc3Npb25zGBUgASgLMh8ucGlyYy52MWFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASJwoGcmVzdW1lGBYgASgLMhUucGlyYy52MWFscGhhMS5SZXN1bWVIABInCgZyZWxvYWQYGCABKAsyFS5waXJjLnYxYWxwaGExLlJlbG9hZEgAEjQKDW5hdmlnYXRlX3RyZWUYGSABKAsyGy5waXJjLnYxYWxwaGExLk5hdmlnYXRlVHJlZUgAEiwKCWxpc3RfdHJlZRgaIAEoCzIXLnBpcmMudjFhbHBoYTEuTGlzdFRyZWVIABIjCgRzdG9wGBwgASgLMhMucGlyYy52MWFscGhhMS5TdG9wSAASJwoGbGF1bmNoGB0gASgLMhUucGlyYy52MWFscGhhMS5MYXVuY2hIABInCgZhbnN3ZXIYHiABKAsyFS5waXJjLnYxYWxwaGExLkFuc3dlckgAEjoKEGF0dGFjaG1lbnRfY2h1bmsYHyABKAsyHi5waXJjLnYxYWxwaGExLkF0dGFjaG1lbnRDaHVua0gAEjIKDGNoZWNrX2ZvbGRlchggIAEoCzIaLnBpcmMudjFhbHBoYTEuQ2hlY2tGb2xkZXJIABIsCglzZXRfbXV0ZWQYISABKAsyFy5waXJjLnYxYWxwaGExLlNldE11dGVkSAASLgoKc2V0X3Bpbm5lZBgjIAEoCzIYLnBpcmMudjFhbHBoYTEuU2V0UGlubmVkSAASLgoKc2V0X2hpZGRlbhgkIAEoCzIYLnBpcmMudjFhbHBoYTEuU2V0SGlkZGVuSAASKgoIc2V0X3JlYWQYJSABKAsyFi5waXJjLnYxYWxwaGExLlNldFJlYWRIABIMCgJ2MhgiIAEoDEgAEiwKBWV2ZW50GAogASgLMhsucGlyYy52MWFscGhhMS5TZXNzaW9uRXZlbnRIABIpCgdoaXN0b3J5GAsgASgLMhYucGlyYy52MWFscGhhMS5IaXN0b3J5SAASKwoIYWNjZXB0ZWQYDCABKAsyFy5waXJjLnYxYWxwaGExLkFjY2VwdGVkSAASJQoFZXJyb3IYDSABKAsyFC5waXJjLnYxYWxwaGExLkVycm9ySAASJwoGbW9kZWxzGA4gASgLMhUucGlyYy52MWFscGhhMS5Nb2RlbHNIABIlCgVzdGF0cxgPIAEoCzIULnBpcmMudjFhbHBoYTEuU3RhdHNIABIrCghjb21tYW5kcxgQIAEoCzIXLnBpcmMudjFhbHBoYTEuQ29tbWFuZHNIABI0Cg1wYXN0X3Nlc3Npb25zGBcgASgLMhsucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbnNIABIjCgR0cmVlGBsgASgLMhMucGlyYy52MWFscGhhMS5UcmVlSABCBgoEYm9keSIgCgpMaXN0TW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkicQoGTW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkSKAoGbW9kZWxzGAIgAygLMhgucGlyYy52MWFscGhhMS5Nb2RlbEluZm8SKQoHY3VycmVudBgDIAEoCzIYLnBpcmMudjFhbHBoYTEuTW9kZWxJbmZvImsKCU1vZGVsSW5mbxIjCgVtb2RlbBgBIAEoCzIULnBpcmMudjFhbHBoYTEuTW9kZWwSEQoJcmVhc29uaW5nGAIgASgIEhYKDmNvbnRleHRfd2luZG93GAMgASgEEg4KBmltYWdlcxgEIAEoCCJDCghTZXRNb2RlbBISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBW1vZGVsGAIgASgLMhQucGlyYy52MWFscGhhMS5Nb2RlbCJTChBTZXRUaGlua2luZ0xldmVsEhIKCnJlcXVlc3RfaWQYASABKAkSKwoFbGV2ZWwYAiABKA4yHC5waXJjLnYxYWxwaGExLlRoaW5raW5nTGV2ZWwiMwoHQ29tcGFjdBISCgpyZXF1ZXN0X2lkGAEgASgJEhQKDGluc3RydWN0aW9ucxgCIAEoCSIgCgpOZXdTZXNzaW9uEhIKCnJlcXVlc3RfaWQYASABKAkiLAoERm9yaxISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJIhsKBUNsb25lEhIKCnJlcXVlc3RfaWQYASABKAkiOwoQTGlzdFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEhMKC2FsbF9mb2xkZXJzGAIgASgIImMKDFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbhIRCgl0cnVuY2F0ZWQYAyABKAgi2AEKC1Bhc3RTZXNzaW9uEgwKBHBhdGgYASABKAkSEgoKc2Vzc2lvbl9pZBgCIAEoCRILCgNjd2QYAyABKAkSDAoEbmFtZRgEIAEoCRIUCgxmaXJzdF9wcm9tcHQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLbW9kaWZpZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDW1lc3NhZ2VfY291bnQYCCABKA0iKgoGUmVzdW1lEhIKCnJlcXVlc3RfaWQYASABKAkSDAoEcGF0aBgCIAEoCSIcCgZSZWxvYWQSEgoKcmVxdWVzdF9pZBgBIAEoCSIaCgRTdG9wEhIKCnJlcXVlc3RfaWQYASABKAkiLwoLQ2hlY2tGb2xkZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRwYXRoGAIgASgJIi0KCFNldE11dGVkEhIKCnJlcXVlc3RfaWQYASABKAkSDQoFbXV0ZWQYAiABKAgiLwoJU2V0UGlubmVkEhIKCnJlcXVlc3RfaWQYASABKAkSDgoGcGlubmVkGAIgASgBIi8KCVNldEhpZGRlbhISCgpyZXF1ZXN0X2lkGAEgASgJEg4KBmhpZGRlbhgCIAEoCCJFCgdTZXRSZWFkEhIKCnJlcXVlc3RfaWQYASABKAkSJgoCYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjcKBkxhdW5jaBISCgpyZXF1ZXN0X2lkGAEgASgJEgsKA2N3ZBgCIAEoCRIMCgRuYW1lGAMgASgJItEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRITCgtxdWVzdGlvbl9pZBgCIAEoCRIQCgZvcHRpb24YAyABKA1IABITCgljb25maXJtZWQYBCABKAhIABIOCgR0ZXh0GAUgASgJSAASEwoJZGlzbWlzc2VkGAYgASgISAASOwoNcXVlc3Rpb25uYWlyZRgIIAEoCzIiLnBpcmMudjFhbHBoYTEuUXVlc3Rpb25uYWlyZUFuc3dlckgAEgwKBG5vdGUYByABKAlCBwoFdmFsdWUiSQoTUXVlc3Rpb25uYWlyZUFuc3dlchIyCgdyZXBsaWVzGAEgAygLMiEucGlyYy52MWFscGhhMS5RdWVzdGlvbm5haXJlUmVwbHkiQQoSUXVlc3Rpb25uYWlyZVJlcGx5Eg8KB29wdGlvbnMYASADKA0SDAoEdGV4dBgCIAEoCRIMCgRub3RlGAMgASgJIkcKDE5hdmlnYXRlVHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJEhEKCXN1bW1hcml6ZRgDIAEoCCIeCghMaXN0VHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJIlYKBFRyZWUSEgoKcmVxdWVzdF9pZBgBIAEoCRInCghicmFuY2hlcxgCIAMoCzIVLnBpcmMudjFhbHBoYTEuQnJhbmNoEhEKCXRydW5jYXRlZBgDIAEoCCKQAQoGQnJhbmNoEg8KB2xlYWZfaWQYASABKAkSDwoHY3VycmVudBgCIAEoCBIOCgZwcm9tcHQYAyABKAkSDAoEbGFzdBgEIAEoCRIvCgttb2RpZmllZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNbWVzc2FnZV9jb3VudBgGIAEoDSIqCgZSZW5hbWUSEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRuYW1lGAIgASgJIiIKDFN0YXRzUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJIogBCgVTdGF0cxISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBXRvdGFsGAIgASgLMhQucGlyYy52MWFscGhhMS5Vc2FnZRIbCg5jb250ZXh0X3Rva2VucxgDIAEoBEgAiAEBEhYKDmNvbnRleHRfd2luZG93GAQgASgEQhEKD19jb250ZXh0X3Rva2VucyIvCgxMaXN0Q29tbWFuZHMSEgoKcmVxdWVzdF9pZBgBIAEoCRILCgNhbGwYAiABKAgiTAoIQ29tbWFuZHMSEgoKcmVxdWVzdF9pZBgBIAEoCRIsCghjb21tYW5kcxgCIAMoCzIaLnBpcmMudjFhbHBoYTEuQ29tbWFuZEluZm8iyAEKC0NvbW1hbmRJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSLAoGc291cmNlGAMgASgOMhwucGlyYy52MWFscGhhMS5Db21tYW5kU291cmNlEhUKDWFyZ3VtZW50X2hpbnQYBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDgoGYWN0aW9uGAYgASgJEg0KBXRha2VzGAcgAygNEgwKBGtpbmQYCCABKA0SDwoHc2V0dGluZxgJIAEoCSKrAQoGUHJvbXB0EhIKCnJlcXVlc3RfaWQYASABKAkSDAoEdGV4dBgCIAEoCRIkCgZpbWFnZXMYAyADKAsyFC5waXJjLnYxYWxwaGExLkltYWdlEikKCGRlbGl2ZXJ5GAQgASgOMhcucGlyYy52MWFscGhhMS5EZWxpdmVyeRIuCgthdHRhY2htZW50cxgFIAMoCzIZLnBpcmMudjFhbHBoYTEuQXR0YWNobWVudCJHCgpBdHRhY2htZW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJbWltZV90eXBlGAMgASgJEgwKBHNpemUYBCABKAQiOwoPQXR0YWNobWVudENodW5rEgoKAmlkGAEgASgJEg4KBm9mZnNldBgCIAEoBBIMCgRkYXRhGAMgASgMIigKBUltYWdlEhEKCW1pbWVfdHlwZRgBIAEoCRIMCgRkYXRhGAIgASgMIhsKBUFib3J0EhIKCnJlcXVlc3RfaWQYASABKAkiSwoOSGlzdG9yeVJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoDRIWCg5hZnRlcl9lbnRyeV9pZBgDIAEoCSKzAQoHSGlzdG9yeRISCgpyZXF1ZXN0X2lkGAEgASgJEi4KBWl0ZW1zGAIgAygLMh8ucGlyYy52MWFscGhhMS5Db252ZXJzYXRpb25JdGVtEgsKA3NlcRgDIAEoBBIRCgl0cnVuY2F0ZWQYBCABKAgSEgoKZnJvbV9lbnRyeRgFIAEoCBIwCgxleHRlbnNpb25fdWkYBiABKAsyGi5waXJjLnYxYWxwaGExLkV4dGVuc2lvblVpIh4KCEFjY2VwdGVkEhIKCnJlcXVlc3RfaWQYASABKAkizgMKDFNlc3Npb25FdmVudBILCgNzZXEYASABKAQSJgoCYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KBGl0ZW0YAyABKAsyHy5waXJjLnYxYWxwaGExLkNvbnZlcnNhdGlvbkl0ZW1IABI4Cg9hc3Npc3RhbnRfZGVsdGEYBCABKAsyHS5waXJjLnYxYWxwaGExLkFzc2lzdGFudERlbHRhSAASNAoNdG9vbF9wcm9ncmVzcxgFIAEoCzIbLnBpcmMudjFhbHBoYTEuVG9vbFByb2dyZXNzSAASOAoPd29ya2luZ19jaGFuZ2VkGAYgASgLMh0ucGlyYy52MWFscGhhMS5Xb3JraW5nQ2hhbmdlZEgAEjoKDGFubm91bmNlbWVudBgHIAEoCzIiLnBpcmMudjFhbHBoYTEuU2Vzc2lvbkFubm91bmNlbWVudEgAEjYKDmJyYW5jaF9jaGFuZ2VkGAggASgLMhwucGlyYy52MWFscGhhMS5CcmFuY2hDaGFuZ2VkSAASMgoMZXh0ZW5zaW9uX3VpGAkgASgLMhoucGlyYy52MWFscGhhMS5FeHRlbnNpb25VaUgAQgYKBGJvZHkiXgoLRXh0ZW5zaW9uVWkSJgoHd2lkZ2V0cxgBIAMoCzIVLnBpcmMudjFhbHBoYTEuV2lkZ2V0EicKCHN0YXR1c2VzGAIgAygLMhUucGlyYy52MWFscGhhMS5TdGF0dXMiOgoGV2lkZ2V0EgsKA2tleRgBIAEoCRINCgVsaW5lcxgCIAMoCRIUCgxiZWxvd19lZGl0b3IYAyABKAgiIwoGU3RhdHVzEgsKA2tleRgBIAEoCRIMCgR0ZXh0GAIgASgJIpMEChBDb252ZXJzYXRpb25JdGVtEhAKCGVudHJ5X2lkGAEgASgJEg8KB3R1cm5faWQYAiABKAkSJgoCYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjIKDHVzZXJfbWVzc2FnZRgEIAEoCzIaLnBpcmMudjFhbHBoYTEuVXNlck1lc3NhZ2VIABI8ChFhc3Npc3RhbnRfbWVzc2FnZRgFIAEoCzIfLnBpcmMudjFhbHBoYTEuQXNzaXN0YW50TWVzc2FnZUgAEiwKCXRvb2xfY2FsbBgGIAEoCzIXLnBpcmMudjFhbHBoYTEuVG9vbENhbGxIABIwCgt0b29sX3Jlc3VsdBgHIAEoCzIZLnBpcmMudjFhbHBoYTEuVG9vbFJlc3VsdEgAEi8KCmNvbXBhY3Rpb24YCCABKAsyGS5waXJjLnYxYWxwaGExLkNvbXBhY3Rpb25IABI2Cg5icmFuY2hfc3VtbWFyeRgJIAEoCzIcLnBpcmMudjFhbHBoYTEuQnJhbmNoU3VtbWFyeUgAEjMKDG5vdGlmaWNhdGlvbhgKIAEoCzIbLnBpcmMudjFhbHBoYTEuTm90aWZpY2F0aW9uSAASPAoRZXh0ZW5zaW9uX21lc3NhZ2UYCyABKAsyHy5waXJjLnYxYWxwaGExLkV4dGVuc2lvbk1lc3NhZ2VIAEIGCgRib2R5IlQKEEV4dGVuc2lvbk1lc3NhZ2USDAoEdHlwZRgBIAEoCRIMCgR0ZXh0GAIgASgJEiQKBmltYWdlcxgDIAMoCzIULnBpcmMudjFhbHBoYTEuSW1hZ2UiWQoMTm90aWZpY2F0aW9uEgoKAmlkGAEgASgJEi8KBWxldmVsGAIgASgOMiAucGlyYy52MWFscGhhMS5Ob3RpZmljYXRpb25MZXZlbBIMCgR0ZXh0GAMgASgJIoUBCgtVc2VyTWVzc2FnZRIMCgR0ZXh0GAEgASgJEiQKBmltYWdlcxgCIAMoCzIULnBpcmMudjFhbHBoYTEuSW1hZ2USEgoKcmVxdWVzdF9pZBgDIAEoCRIuCgthdHRhY2htZW50cxgEIAMoCzIZLnBpcmMudjFhbHBoYTEuQXR0YWNobWVudCLlAQoQQXNzaXN0YW50TWVzc2FnZRISCgptZXNzYWdlX2lkGAEgASgJEiwKB2NvbnRlbnQYAiADKAsyGy5waXJjLnYxYWxwaGExLkNvbnRlbnRCbG9jaxIjCgV1c2FnZRgDIAEoCzIULnBpcmMudjFhbHBoYTEuVXNhZ2USLgoLc3RvcF9yZWFzb24YBCABKA4yGS5waXJjLnYxYWxwaGExLlN0b3BSZWFzb24SIwoFbW9kZWwYBSABKAsyFC5waXJjLnYxYWxwaGExLk1vZGVsEhUKDWVycm9yX21lc3NhZ2UYBiABKAkiOgoMQ29udGVudEJsb2NrEg4KBHRleHQYASABKAlIABISCgh0aGlua2luZxgCIAEoCUgAQgYKBGJvZHkieQoFVXNhZ2USFAoMaW5wdXRfdG9rZW5zGAEgASgEEhUKDW91dHB1dF90b2tlbnMYAiABKAQSGQoRY2FjaGVfcmVhZF90b2tlbnMYAyABKAQSGgoSY2FjaGVfd3JpdGVfdG9rZW5zGAQgASgEEgwKBGNvc3QYBSABKAEidgoOQXNzaXN0YW50RGVsdGESEgoKbWVzc2FnZV9pZBgBIAEoCRIPCgd0dXJuX2lkGAIgASgJEhMKC2Jsb2NrX2luZGV4GAMgASgNEg4KBHRleHQYBCABKAlIABISCgh0aGlua2luZxgFIAEoCUgAQgYKBGJvZHkiSwoIVG9vbENhbGwSFAoMdG9vbF9jYWxsX2lkGAEgASgJEhEKCXRvb2xfbmFtZRgCIAEoCRIWCg5hcmd1bWVudHNfanNvbhgDIAEoCSLGAQoKVG9vbFJlc3VsdBIUCgx0b29sX2NhbGxfaWQYASABKAkSEAoIaXNfZXJyb3IYAiABKAgSDAoEdGV4dBgDIAEoCRIYCgtkdXJhdGlvbl9tcxgEIAEoDUgAiAEBEhYKCWV4aXRfY29kZRgFIAEoBUgBiAEBEgwKBGRpZmYYBiABKAkSJAoGaW1hZ2VzGAcgAygLMhQucGlyYy52MWFscGhhMS5JbWFnZUIOCgxfZHVyYXRpb25fbXNCDAoKX2V4aXRfY29kZSJDCgxUb29sUHJvZ3Jlc3MSFAoMdG9vbF9jYWxsX2lkGAEgASgJEg8KB3R1cm5faWQYAiABKAkSDAoEdGV4dBgDIAEoCSIhCg5Xb3JraW5nQ2hhbmdlZBIPCgd3b3JraW5nGAEgASgIIjQKCkNvbXBhY3Rpb24SDwoHc3VtbWFyeRgBIAEoCRIVCg10b2tlbnNfYmVmb3JlGAIgASgEIiAKDUJyYW5jaFN1bW1hcnkSDwoHc3VtbWFyeRgBIAEoCSIgCg1CcmFuY2hDaGFuZ2VkEg8KB2xlYWZfaWQYASABKAkqdQoKTm90aWNlS2luZBIbChdOT1RJQ0VfS0lORF9VTlNQRUNJRklFRBAAEhgKFE5PVElDRV9LSU5EX0ZJTklTSEVEEAESFgoSTk9USUNFX0tJTkRfRkFJTEVEEAISGAoUTk9USUNFX0tJTkRfUVVFU1RJT04QAyrQAQoMUXVlc3Rpb25LaW5kEh0KGVFVRVNUSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIYChRRVUVTVElPTl9LSU5EX1NFTEVDVBABEhkKFVFVRVNUSU9OX0tJTkRfQ09ORklSTRACEhcKE1FVRVNUSU9OX0tJTkRfSU5QVVQQAxIYChRRVUVTVElPTl9LSU5EX0VESVRPUhAEEhgKFFFVRVNUSU9OX0tJTkRfQ1VTVE9NEAUSHwobUVVFU1RJT05fS0lORF9RVUVTVElPTk5BSVJFEAYqsgEKDVNlc3Npb25PcmlnaW4SHgoaU0VTU0lPTl9PUklHSU5fVU5TUEVDSUZJRUQQABIaChZTRVNTSU9OX09SSUdJTl9TVEFSVFVQEAESFgoSU0VTU0lPTl9PUklHSU5fTkVXEAISGQoVU0VTU0lPTl9PUklHSU5fUkVTVU1FEAMSFwoTU0VTU0lPTl9PUklHSU5fRk9SSxAEEhkKFVNFU1NJT05fT1JJR0lOX1JFTE9BRBAFKuEBCg1UaGlua2luZ0xldmVsEh4KGlRISU5LSU5HX0xFVkVMX1VOU1BFQ0lGSUVEEAASFgoSVEhJTktJTkdfTEVWRUxfT0ZGEAESGgoWVEhJTktJTkdfTEVWRUxfTUlOSU1BTBACEhYKElRISU5LSU5HX0xFVkVMX0xPVxADEhkKFVRISU5LSU5HX0xFVkVMX01FRElVTRAEEhcKE1RISU5LSU5HX0xFVkVMX0hJR0gQBRIYChRUSElOS0lOR19MRVZFTF9YSElHSBAGEhYKElRISU5LSU5HX0xFVkVMX01BWBAHKoIBCg1Db21tYW5kU291cmNlEh4KGkNPTU1BTkRfU09VUkNFX1VOU1BFQ0lGSUVEEAASHAoYQ09NTUFORF9TT1VSQ0VfRVhURU5TSU9OEAESGQoVQ09NTUFORF9TT1VSQ0VfUFJPTVBUEAISGAoUQ09NTUFORF9TT1VSQ0VfU0tJTEwQAypQCghEZWxpdmVyeRIYChRERUxJVkVSWV9VTlNQRUNJRklFRBAAEhIKDkRFTElWRVJZX1NURUVSEAESFgoSREVMSVZFUllfRk9MTE9XX1VQEAIqkgEKEU5vdGlmaWNhdGlvbkxldmVsEiIKHk5PVElGSUNBVElPTl9MRVZFTF9VTlNQRUNJRklFRBAAEhsKF05PVElGSUNBVElPTl9MRVZFTF9JTkZPEAESHgoaTk9USUZJQ0FUSU9OX0xFVkVMX1dBUk5JTkcQAhIcChhOT1RJRklDQVRJT05fTEVWRUxfRVJST1IQAyq7AQoKU3RvcFJlYXNvbhIbChdTVE9QX1JFQVNPTl9VTlNQRUNJRklFRBAAEhQKEFNUT1BfUkVBU09OX1NUT1AQARIWChJTVE9QX1JFQVNPTl9MRU5HVEgQAhIYChRTVE9QX1JFQVNPTl9UT09MX1VTRRADEhcKE1NUT1BfUkVBU09OX0FCT1JURUQQBBIVChFTVE9QX1JFQVNPTl9FUlJPUhAFEhgKFFNUT1BfUkVBU09OX0RFRkVSUkVEEAZCrQEKEWNvbS5waXJjLnYxYWxwaGExQgxTZXNzaW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MWFscGhhMTtwaXJjdjFhbHBoYTGiAgNQWFiqAg1QaXJjLlYxYWxwaGExygINUGlyY1xWMWFscGhhMeICGVBpcmNcVjFhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMWFscGhhMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_pirc_v1alpha1_common]);
 var SessionAnnouncementSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 0);
-var SessionMessageSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 8);
+var QuestionSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 4);
+var QuestionnaireItemSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 5);
+var SessionMessageSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 9);
+var ConversationItemSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 56);
 
 // protocol/helpers.ts
 function errorReply(requestId, code, message) {
@@ -12100,13 +14566,13 @@ var HostedConnection = class {
   send(frame2) {
     const s2 = this.state;
     if (s2.kind !== "ready" || !this.socket) return false;
-    const bytes = toBinary(FrameSchema, frame2);
-    if (bytes.length > s2.welcome.maxFrameBytes) return false;
+    const bytes2 = toBinary(FrameSchema, frame2);
+    if (bytes2.length > s2.welcome.maxFrameBytes) return false;
     if (this.socket.bufferedAmount > 16 * s2.welcome.maxFrameBytes) {
       this.retry("relay is not reading");
       return false;
     }
-    this.socket.send(bytes);
+    this.socket.send(bytes2);
     return true;
   }
   call(where, fn, ...args) {
@@ -12277,15 +14743,199 @@ var wsSocket = (url, on) => {
 };
 
 // extension/src/hosted.ts
-import { randomBytes as randomBytes2 } from "node:crypto";
-import { writeFileSync as writeFileSync3 } from "node:fs";
-import { join as join4 } from "node:path";
+import { randomBytes as randomBytes3 } from "node:crypto";
+import { writeFileSync as writeFileSync4 } from "node:fs";
+import { join as join6 } from "node:path";
+
+// protocol/gen/pirc/v2alpha1/session_pb.ts
+var file_pirc_v2alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjJhbHBoYTEi6AQKDFNlc3Npb25TdGF0ZRIoCgRpbmZvGAEgASgLMhoucGlyYy52MmFscGhhMS5TZXNzaW9uSW5mbxIlCgdlbnRyaWVzGA8gAygLMhQucGlyYy52MmFscGhhMS5FbnRyeRIMCgRsZWFmGBAgASgJEkIKDGNoaWxkX2xlYXZlcxgRIAMoCzIsLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlLkNoaWxkTGVhdmVzRW50cnkSIQoEbGl2ZRgSIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZRIoCghyZXF1ZXN0cxgDIAMoCzIWLnBpcmMudjJhbHBoYTEuUmVxdWVzdBIpCghzZXR0aW5ncxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuU2V0dGluZ3MSIwoFcXVldWUYBSABKAsyFC5waXJjLnYyYWxwaGExLlF1ZXVlEicKB2FjdGlvbnMYBiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnMSJQoGcGFuZWxzGAcgASgLMhUucGlyYy52MmFscGhhMS5QYW5lbHMSJgoIY2hpbGRyZW4YCCADKAsyFC5waXJjLnYyYWxwaGExLkNoaWxkEikKCGNvbW1hbmRzGAkgASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kcxIjCgV1c2FnZRgKIAEoCzIULnBpcmMudjJhbHBoYTEuVXNhZ2UaMgoQQ2hpbGRMZWF2ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQICxAMSgQIDBANSgQIDRAOSgQIDhAPIscBCgRMaXZlEiUKB3JlcGxpZXMYASADKAsyFC5waXJjLnYyYWxwaGExLkVudHJ5Ei0KBXRvb2xzGAIgAygLMh4ucGlyYy52MmFscGhhMS5MaXZlLlRvb2xzRW50cnkSIgoFcGxhbnMYAyADKAsyEy5waXJjLnYyYWxwaGExLlBsYW4aRQoKVG9vbHNFbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5waXJjLnYyYWxwaGExLkxpdmVUb29sOgI4ASJ2CghMaXZlVG9vbBIOCgZzdGF0dXMYASABKA0SDgoGb3V0cHV0GAIgASgJEhIKCm91dHB1dF9jdXQYBiABKAgSEAoIY2hpbGRfaWQYAyABKAkSEwoLY2FuY2VsbGFibGUYBCABKAgSDwoHdHVybl9pZBgFIAEoCSLmBQoMU2Vzc2lvbkV2ZW50EioKBGluZm8YASABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvSAASKwoIYXBwZW5kZWQYESABKAsyFy5waXJjLnYyYWxwaGExLkFwcGVuZGVkSAASJQoFbW92ZWQYEiABKAsyFC5waXJjLnYyYWxwaGExLk1vdmVkSAASIwoEbGl2ZRgTIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZUgAEi4KCnJlcGx5X3RleHQYFCABKAsyGC5waXJjLnYyYWxwaGExLlJlcGx5VGV4dEgAEikKB3JlcXVlc3QYBiABKAsyFi5waXJjLnYyYWxwaGExLlJlcXVlc3RIABI2Cg5yZXF1ZXN0X2Nsb3NlZBgHIAEoCzIcLnBpcmMudjJhbHBoYTEuUmVxdWVzdENsb3NlZEgAEisKCHNldHRpbmdzGAggASgLMhcucGlyYy52MmFscGhhMS5TZXR0aW5nc0gAEiUKBXF1ZXVlGAkgASgLMhQucGlyYy52MmFscGhhMS5RdWV1ZUgAEikKB2FjdGlvbnMYCiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnNIABInCgZwYW5lbHMYCyABKAsyFS5waXJjLnYyYWxwaGExLlBhbmVsc0gAEiUKBWNoaWxkGAwgASgLMhQucGlyYy52MmFscGhhMS5DaGlsZEgAEjQKDWNoaWxkX3JlbW92ZWQYDSABKAsyGy5waXJjLnYyYWxwaGExLkNoaWxkUmVtb3ZlZEgAEisKCGNvbW1hbmRzGA4gASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kc0gAEiUKBXVzYWdlGA8gASgLMhQucGlyYy52MmFscGhhMS5Vc2FnZUgAEiUKBWVuZGVkGBAgASgLMhQucGlyYy52MmFscGhhMS5FbmRlZEgAQgYKBGJvZHlKBAgCEANKBAgDEARKBAgEEAVKBAgFEAYidAoIQXBwZW5kZWQSJQoHZW50cmllcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRIhCgRsaXZlGAQgASgLMhMucGlyYy52MmFscGhhMS5MaXZlIj4KBU1vdmVkEgwKBGxlYWYYASABKAkSEAoIY2hpbGRfaWQYAiABKAkSFQoNY29tcG9zZXJfdGV4dBgDIAEoCSJJCgRQYWdlEgwKBHVwdG8YASABKAkSJQoHZW50cmllcxgCIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbW9yZRgDIAEoCCJICglSZXBseVRleHQSEAoIcmVwbHlfaWQYASABKAkSDQoFYmxvY2sYAiABKA0SDAoEa2luZBgDIAEoDRIMCgR0ZXh0GAQgASgJIlkKDVJlcXVlc3RDbG9zZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdvdXRjb21lGAIgASgNEhMKC2Fuc3dlcmVkX2J5GAMgASgJEg4KBnJlYXNvbhgEIAEoCSIgCgxDaGlsZFJlbW92ZWQSEAoIY2hpbGRfaWQYASABKAkiPQoFRW5kZWQSDgoGcmVhc29uGAEgASgNEhMKC3JlcGxhY2VkX2J5GAIgASgJEg8KB21lc3NhZ2UYAyABKAkilwUKC1Nlc3Npb25JbmZvEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmVwbGFjZXMYAiABKAkSIwoFYWdlbnQYAyABKAsyFC5waXJjLnYyYWxwaGExLkFnZW50EgwKBG5hbWUYBCABKAkSDQoFdGl0bGUYBSABKAkSFAoMZmlyc3RfcHJvbXB0GAYgASgJEg4KBmZvbGRlchgHIAEoCRIPCgdydW5zX2F0GAggASgNEhIKCnN0YXJ0ZWRfYXQYCSABKAMSIwoFc3RhdGUYCiABKAsyFC5waXJjLnYyYWxwaGExLlN0YXRlEiUKBmxhdGVzdBgLIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF0ZXN0EhUKDW9wZW5fcmVxdWVzdHMYFCABKA0SEQoEY29zdBgVIAEoAUgAiAEBEhAKCGN1cnJlbmN5GBYgASgJEhcKD2NvbnRleHRfcGVyY2VudBgXIAEoDRITCgttb2RlbF9sYWJlbBgMIAEoCRIUCgxlZmZvcnRfbGFiZWwYDSABKAkSJQoGbm90aWNlGA4gASgLMhUucGlyYy52MmFscGhhMS5Ob3RpY2USEgoKZGVsaXZlcmllcxgPIAMoDRIXCg9oaXN0b3J5X3BhcnRpYWwYECABKAgSEQoJbGF1bmNoX2lkGBEgASgJEiMKBXBsYWNlGBIgASgLMhQucGlyYy52MmFscGhhMS5QbGFjZRINCgVtdXRlZBgTIAEoCBIPCgdwYXN0X2lkGBggASgJEg4KBnBpbm5lZBgZIAEoARIOCgZoaWRkZW4YGiABKAgSDwoHcmVhZF9hdBgbIAEoAxIjCgVkb2luZxgcIAEoCzIULnBpcmMudjJhbHBoYTEuRG9pbmdCBwoFX2Nvc3QiJgoFRG9pbmcSDAoEa2luZBgBIAEoDRIPCgdzdW1tYXJ5GAIgASgJIjAKBkxhdGVzdBIMCgRmcm9tGAEgASgNEgwKBHRleHQYAiABKAkSCgoCYXQYAyABKAMirQEKBVBsYWNlEgwKBGtpbmQYASABKAkSDQoFZ3JvdXAYAiABKAkSGQoMZ3JvdXBfbnVtYmVyGAMgASgNSACIAQESDgoGd2luZG93GAQgASgJEhoKDXdpbmRvd19udW1iZXIYBSABKA1IAYgBARIMCgRwYW5lGAYgASgJEg8KB2Rpc3BsYXkYByABKAlCDwoNX2dyb3VwX251bWJlckIQCg5fd2luZG93X251bWJlciJLCgVBZ2VudBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3ZlcnNpb24YAyABKAkSFwoPYWRhcHRlcl92ZXJzaW9uGAQgASgJInQKBVN0YXRlEg4KBnN0YXR1cxgBIAEoDRITCgt3YWl0aW5nX2ZvchgCIAEoDRIUCgx3YWl0aW5nX3RleHQYAyABKAkSEwoLc3RvcF9yZWFzb24YBCABKA0SDQoFZXJyb3IYBSABKAkSDAoEdHVybhgGIAEoCCI0CgZOb3RpY2USDgoGbnVtYmVyGAEgASgEEgwKBGtpbmQYAiABKA0SDAoEdGV4dBgDIAEoCSKBBAoFRW50cnkSCgoCaWQYASABKAkSDgoGcGFyZW50GAIgASgJEhAKCGNoaWxkX2lkGAMgASgJEgoKAmF0GAQgASgDEg8KB3R1cm5faWQYBSABKAkSDQoFdGl0bGUYBiABKAkSDAoEdGV4dBgHIAEoCRINCgVhc2lkZRgIIAEoCBILCgNjdXQYCSABKAgSKgoEdXNlchgKIAEoCzIaLnBpcmMudjJhbHBoYTEuVXNlck1lc3NhZ2VIABIsCgVhZ2VudBgLIAEoCzIbLnBpcmMudjJhbHBoYTEuQWdlbnRNZXNzYWdlSAASJwoEY2FsbBgMIAEoCzIXLnBpcmMudjJhbHBoYTEuVG9vbENhbGxIABIrCgZyZXN1bHQYDSABKAsyGS5waXJjLnYyYWxwaGExLlRvb2xSZXN1bHRIABItCgljb21wYWN0ZWQYDiABKAsyGC5waXJjLnYyYWxwaGExLkNvbXBhY3RlZEgAEjYKDmJyYW5jaF9zdW1tYXJ5GA8gASgLMhwucGlyYy52MmFscGhhMS5CcmFuY2hTdW1tYXJ5SAASLAoHY29tbWFuZBgQIAEoCzIZLnBpcmMudjJhbHBoYTEuQ29tbWFuZFJ1bkgAEicKBmN1c3RvbRgRIAEoCzIVLnBpcmMudjJhbHBoYTEuQ3VzdG9tSABCBgoEa2luZCKUAQoLVXNlck1lc3NhZ2USDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIMCgRmcm9tGAMgASgNEg4KBmNsaWVudBgEIAEoCRIQCghkZWxpdmVyeRgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiZwoKQXR0YWNobWVudBIMCgRuYW1lGAEgASgJEhIKCm1lZGlhX3R5cGUYAiABKAkSDAoEc2l6ZRgDIAEoBBILCgNyZWYYBCABKAkSDgoGaW5saW5lGAUgASgMEgwKBHBhdGgYBiABKAki7gEKDEFnZW50TWVzc2FnZRIxCgZibG9ja3MYASADKAsyIS5waXJjLnYyYWxwaGExLkFnZW50TWVzc2FnZS5CbG9jaxINCgVtb2RlbBgCIAEoCRITCgtzdG9wX3JlYXNvbhgDIAEoDRINCgVlcnJvchgEIAEoCRIoCgV1c2FnZRgFIAEoCzIZLnBpcmMudjJhbHBoYTEuVG9rZW5Vc2FnZRIpCgZpbWFnZXMYBiADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQaIwoFQmxvY2sSDAoEa2luZBgBIAEoDRIMCgR0ZXh0GAIgASgJInAKClRva2VuVXNhZ2USDQoFaW5wdXQYASABKAQSDgoGb3V0cHV0GAIgASgEEhIKCmNhY2hlX3JlYWQYAyABKAQSEwoLY2FjaGVfd3JpdGUYBCABKAQSEQoEY29zdBgFIAEoAUgAiAEBQgcKBV9jb3N0IrMBCghUb29sQ2FsbBIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKA0SDwoHc3VtbWFyeRgEIAEoCRINCgVpbnB1dBgFIAEoCRIRCglpbnB1dF9jdXQYBiABKAgSDQoFcGF0aHMYCiADKAkSEwoLZGVzY3JpcHRpb24YECABKAlKBAgDEARKBAgHEAhKBAgIEAlKBAgJEApKBAgLEAxKBAgMEA1KBAgNEA5KBAgOEA9KBAgPEBAi9QEKClRvb2xSZXN1bHQSDwoHY2FsbF9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKA0SDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgSKgoHY2hhbmdlcxgFIAMoCzIZLnBpcmMudjJhbHBoYTEuRmlsZUNoYW5nZRITCgtkdXJhdGlvbl9tcxgGIAEoAxIWCglleGl0X2NvZGUYByABKAVIAIgBARIpCgZpbWFnZXMYCCADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQSEAoIY2hpbGRfaWQYCSABKAlCDAoKX2V4aXRfY29kZSJ9CgpGaWxlQ2hhbmdlEgwKBHBhdGgYASABKAkSDAoEa2luZBgCIAEoDRIRCgltb3ZlX3BhdGgYAyABKAkSDQoFYWRkZWQYBCABKA0SDwoHcmVtb3ZlZBgFIAEoDRINCgVwYXRjaBgGIAEoCRIRCglwYXRjaF9jdXQYByABKAgihgEKBFBsYW4SDwoHcGxhbl9pZBgBIAEoCRInCgVzdGVwcxgCIAMoCzIYLnBpcmMudjJhbHBoYTEuUGxhbi5TdGVwEhAKCGRvY3VtZW50GAMgASgJEgwKBHBhdGgYBCABKAkaJAoEU3RlcBIMCgR0ZXh0GAEgASgJEg4KBnN0YXR1cxgCIAEoDSJuCglDb21wYWN0ZWQSDwoHc3VtbWFyeRgBIAEoCRIVCg10b2tlbnNfYmVmb3JlGAIgASgEEhQKDHRva2Vuc19hZnRlchgDIAEoBBIPCgd0cmlnZ2VyGAQgASgNEhIKCmZpcnN0X2tlcHQYBSABKAkiMQoNQnJhbmNoU3VtbWFyeRIPCgdzdW1tYXJ5GAEgASgJEg8KB2Zyb21faWQYAiABKAkiTAoKQ29tbWFuZFJ1bhIMCgRuYW1lGAEgASgJEgwKBGFyZ3MYAiABKAkSDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgiVAoGQ3VzdG9tEg0KBWxhYmVsGAEgASgJEhAKCG1hcmtkb3duGAIgASgJEikKBmltYWdlcxgDIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudCKDAwoHUmVxdWVzdBIKCgJpZBgBIAEoCRIQCghlbnRyeV9pZBgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRINCgV0aXRsZRgEIAEoCRIMCgR0ZXh0GAUgASgJEhIKCmV4cGlyZXNfYXQYBiABKAMSEAoIYmxvY2tpbmcYByABKAgSEwoLYXRfY29tcHV0ZXIYCCABKAgSEAoIcmV2aXNpb24YCSABKA0SLwoKcGVybWlzc2lvbhgKIAEoCzIZLnBpcmMudjJhbHBoYTEuUGVybWlzc2lvbkgAEiMKBGZvcm0YCyABKAsyEy5waXJjLnYyYWxwaGExLkZvcm1IABInCgZwaWNrZXIYDCABKAsyFS5waXJjLnYyYWxwaGExLlBpY2tlckgAEiUKA3VybBgNIAEoCzIWLnBpcmMudjJhbHBoYTEuT3BlblVybEgAEjAKC3BsYW5fcmV2aWV3GA4gASgLMhkucGlyYy52MmFscGhhMS5QbGFuUmV2aWV3SABCBgoEa2luZCKUAQoGT3B0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGtpbmQYBCABKA0SDAoEcnVsZRgFIAEoCRIOCgZlZmZlY3QYBiABKAkSEwoLYXRfY29tcHV0ZXIYCCABKAgSEwoLdGFrZXNfcmVwbHkYCSABKAhKBAgHEAgioQEKClBlcm1pc3Npb24SDwoHc3ViamVjdBgBIAEoDRIOCgZ0YXJnZXQYAiABKAkSDgoGZm9sZGVyGAMgASgJEioKB2NoYW5nZXMYBCADKAsyGS5waXJjLnYyYWxwaGExLkZpbGVDaGFuZ2USJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg4KBnJlYXNvbhgGIAEoCSLVAQoERm9ybRIvCglxdWVzdGlvbnMYASADKAsyHC5waXJjLnYyYWxwaGExLkZvcm0uUXVlc3Rpb24amwEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEg4KBmhlYWRlchgCIAEoCRIMCgR0ZXh0GAMgASgJEgwKBGtpbmQYBCABKA0SJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAYgASgIEg4KBnNlY3JldBgHIAEoCBIQCghyZXF1aXJlZBgIIAEoCCI/CgZQaWNrZXISJgoHZW50cmllcxgBIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAIgASgIIhYKB09wZW5VcmwSCwoDdXJsGAEgASgJImUKClBsYW5SZXZpZXcSDAoEcGxhbhgBIAEoCRIMCgRwYXRoGAIgASgJEiYKB29wdGlvbnMYAyADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhITCgt0YWtlc19yZXBseRgEIAEoCCI0CghTZXR0aW5ncxIoCghzZXR0aW5ncxgBIAMoCzIWLnBpcmMudjJhbHBoYTEuU2V0dGluZyK0AQoHU2V0dGluZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGNhdGVnb3J5GAMgASgNEg0KBXNjb3BlGAQgASgNEgwKBGtpbmQYBSABKA0SKwoGdmFsdWVzGAYgAygLMhsucGlyYy52MmFscGhhMS5TZXR0aW5nVmFsdWUSDwoHY3VycmVudBgHIAEoCRINCgVrbm93bhgIIAEoCBITCgthdF9jb21wdXRlchgJIAEoCCKcAQoMU2V0dGluZ1ZhbHVlEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBWdyb3VwGAQgASgJEhEKCXJlYXNvbmluZxgFIAEoCBIWCg5jb250ZXh0X3dpbmRvdxgGIAEoBBIOCgZpbWFnZXMYByABKAgSEgoKZm9yX21vZGVscxgIIAMoCSJFCgVRdWV1ZRIqCgdlbnRyaWVzGAEgAygLMhkucGlyYy52MmFscGhhMS5RdWV1ZUVudHJ5EhAKCGNvbXBsZXRlGAIgASgIIloKClF1ZXVlRW50cnkSCgoCaWQYASABKAkSDAoEdGV4dBgCIAEoCRIQCghkZWxpdmVyeRgDIAEoDRIQCghlZGl0YWJsZRgEIAEoCBIOCgZjbGllbnQYBSABKAkiMQoHQWN0aW9ucxImCgdhY3Rpb25zGAEgAygLMhUucGlyYy52MmFscGhhMS5BY3Rpb24idgoGQWN0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhEKCWF2YWlsYWJsZRgDIAEoCBIaChJ1bmF2YWlsYWJsZV9yZWFzb24YBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDQoFdGFrZXMYBiADKA0ihgEKBlBhbmVscxImCgd3aWRnZXRzGAEgAygLMhUucGlyYy52MmFscGhhMS5XaWRnZXQSJwoIc3RhdHVzZXMYAiADKAsyFS5waXJjLnYyYWxwaGExLlN0YXR1cxIrCgdub3RpY2VzGAMgAygLMhoucGlyYy52MmFscGhhMS5QYW5lbE5vdGljZSJICgtQYW5lbE5vdGljZRIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoDRINCgV0aXRsZRgDIAEoCRIMCgR0ZXh0GAQgASgJIjcKBldpZGdldBILCgNrZXkYASABKAkSDQoFbGluZXMYAiADKAkSEQoJcGxhY2VtZW50GAMgASgNIiMKBlN0YXR1cxILCgNrZXkYASABKAkSDAoEdGV4dBgCIAEoCSKcAgoFQ2hpbGQSCgoCaWQYASABKAkSEQoJcGFyZW50X2lkGAIgASgJEgwKBGtpbmQYAyABKA0SDQoFdGl0bGUYBCABKAkSDgoGZGV0YWlsGAUgASgJEiMKBXN0YXRlGAYgASgLMhQucGlyYy52MmFscGhhMS5TdGF0ZRINCgVtb2RlbBgHIAEoCRIQCghjYW5fc3RvcBgIIAEoCBITCgtjYW5fbWVzc2FnZRgJIAEoCBITCgtoYXNfZW50cmllcxgKIAEoCBISCgpvdXRwdXRfcmVmGAsgASgJEhMKC291dHB1dF9zaXplGA0gASgEEhEKBGNvc3QYDCABKAFIAIgBARISCgpzdGFydGVkX2F0GA4gASgDQgcKBV9jb3N0IjQKCENvbW1hbmRzEigKCGNvbW1hbmRzGAEgAygLMhYucGlyYy52MmFscGhhMS5Db21tYW5kIocBCgdDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSDAoEa2luZBgDIAEoDRIVCg1hcmd1bWVudF9oaW50GAQgASgJEhMKC2F0X2NvbXB1dGVyGAUgASgIEg4KBmFjdGlvbhgGIAEoCRIPCgdzZXR0aW5nGAcgASgJIuoCCgVVc2FnZRIWCg5jb250ZXh0X3Rva2VucxgBIAEoBBIWCg5jb250ZXh0X3dpbmRvdxgCIAEoBBIRCgRjb3N0GAMgASgBSACIAQESEAoIY3VycmVuY3kYBCABKAkSFQoNd2hvbGVfc2Vzc2lvbhgFIAEoCBIkCgZsaW1pdHMYBiADKAsyFC5waXJjLnYyYWxwaGExLkxpbWl0EhkKDGlucHV0X3Rva2VucxgHIAEoBEgBiAEBEhoKDW91dHB1dF90b2tlbnMYCCABKARIAogBARIeChFjYWNoZV9yZWFkX3Rva2VucxgJIAEoBEgDiAEBEh8KEmNhY2hlX3dyaXRlX3Rva2VucxgKIAEoBEgEiAEBQgcKBV9jb3N0Qg8KDV9pbnB1dF90b2tlbnNCEAoOX291dHB1dF90b2tlbnNCFAoSX2NhY2hlX3JlYWRfdG9rZW5zQhUKE19jYWNoZV93cml0ZV90b2tlbnMiUAoFTGltaXQSDgoGd2luZG93GAEgASgJEhQKDHVzZWRfcGVyY2VudBgCIAEoDRIRCglyZXNldHNfYXQYAyABKAMSDgoGc3RhdHVzGAQgASgNIvADCg5TZXNzaW9uQ29tbWFuZBIXCg9pZGVtcG90ZW5jeV9rZXkYFCABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MmFscGhhMS5Qcm9tcHRIABInCgZhbnN3ZXIYAiABKAsyFS5waXJjLnYyYWxwaGExLkFuc3dlckgAEjAKC3NldF9zZXR0aW5nGAMgASgLMhkucGlyYy52MmFscGhhMS5TZXRTZXR0aW5nSAASKgoGYWN0aW9uGAQgASgLMhgucGlyYy52MmFscGhhMS5SdW5BY3Rpb25IABIuCgplZGl0X3F1ZXVlGAUgASgLMhgucGlyYy52MmFscGhhMS5FZGl0UXVldWVIABIsCgVjaGlsZBgGIAEoCzIbLnBpcmMudjJhbHBoYTEuQ2hpbGRDb21tYW5kSAASKwoGZGV0YWlsGAcgASgLMhkucGlyYy52MmFscGhhMS5JdGVtRGV0YWlsSAASNAoNbGlzdF9icmFuY2hlcxgIIAEoCzIbLnBpcmMudjJhbHBoYTEuTGlzdEJyYW5jaGVzSAASJwoGdXBsb2FkGAkgASgLMhUucGlyYy52MmFscGhhMS5VcGxvYWRIABIjCgRyZWFkGAogASgLMhMucGlyYy52MmFscGhhMS5SZWFkSABCBgoEYm9keSISCgRSZWFkEgoKAmF0GAEgASgDInEKBlVwbG9hZBILCgNyZWYYASABKAkSDgoGb2Zmc2V0GAIgASgEEgwKBGRhdGEYAyABKAwSDAoEbGFzdBgEIAEoCBIMCgRzaXplGAUgASgEEgwKBG5hbWUYBiABKAkSEgoKbWVkaWFfdHlwZRgHIAEoCSJvCgZQcm9tcHQSDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIQCghkZWxpdmVyeRgDIAEoDRIPCgdjb21tYW5kGAUgASgJSgQIBBAFIqEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIRCglvcHRpb25faWQYAiABKAkSEAoIcmV2aXNpb24YCCABKA0SDQoFcmVwbHkYBCABKAkSKgoGZmllbGRzGAUgAygLMhoucGlyYy52MmFscGhhMS5GaWVsZEFuc3dlchIPCgdkaXNtaXNzGAYgASgIEgwKBG5vdGUYByABKAlKBAgDEAQiUgoLRmllbGRBbnN3ZXISEwoLcXVlc3Rpb25faWQYASABKAkSEgoKb3B0aW9uX2lkcxgCIAMoCRIMCgR0ZXh0GAMgASgJEgwKBG5vdGUYBCABKAkiJwoKU2V0U2V0dGluZxIKCgJpZBgBIAEoCRINCgV2YWx1ZRgCIAEoCSJnCglSdW5BY3Rpb24SCgoCaWQYASABKAkSEAoIZW50cnlfaWQYAiABKAkSDAoEdGV4dBgDIAEoCRILCgNyZWYYBCABKAkSEQoJc3VtbWFyaXplGAUgASgIEg4KBnBpbm5lZBgGIAEoASJfCglFZGl0UXVldWUSEAoIZW50cnlfaWQYASABKAkSDgoGY2hhbmdlGAIgASgNEgwKBHRleHQYAyABKAkSEAoIcG9zaXRpb24YBCABKA0SEAoIZGVsaXZlcnkYBSABKA0iPgoMQ2hpbGRDb21tYW5kEhAKCGNoaWxkX2lkGAEgASgJEg4KBmNoYW5nZRgCIAEoDRIMCgR0ZXh0GAMgASgJIkYKCkl0ZW1EZXRhaWwSCwoDcmVmGAEgASgJEgwKBHBhcnQYAiABKA0SDgoGb2Zmc2V0GAMgASgEEg0KBWluZGV4GAQgASgNIg4KDExpc3RCcmFuY2hlcyLIAQoMU2Vzc2lvblJlcGx5EisKCGFjY2VwdGVkGAEgASgLMhcucGlyYy52MmFscGhhMS5BY2NlcHRlZEgAEi0KCXJlamVjdGlvbhgCIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSAASJwoGZGV0YWlsGAMgASgLMhUucGlyYy52MmFscGhhMS5EZXRhaWxIABIrCghicmFuY2hlcxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuQnJhbmNoZXNIAEIGCgRib2R5IhwKCEFjY2VwdGVkEhAKCGVudHJ5X2lkGAEgASgJIioKCVJlamVjdGlvbhIMCgRjb2RlGAEgASgNEg8KB21lc3NhZ2UYAiABKAkiOAoGRGV0YWlsEgwKBGRhdGEYASABKAwSEgoKbWVkaWFfdHlwZRgCIAEoCRIMCgRtb3JlGAMgASgIIsEBCghCcmFuY2hlcxIwCghicmFuY2hlcxgBIAMoCzIeLnBpcmMudjJhbHBoYTEuQnJhbmNoZXMuQnJhbmNoEhEKCXRydW5jYXRlZBgCIAEoCBpwCgZCcmFuY2gSDwoHbGVhZl9pZBgBIAEoCRIPCgdjdXJyZW50GAIgASgIEg4KBnByb21wdBgDIAEoCRIOCgZsYXRlc3QYBCABKAkSEwoLbW9kaWZpZWRfYXQYBSABKAMSDwoHZW50cmllcxgGIAEoDUKtAQoRY29tLnBpcmMudjJhbHBoYTFCDFNlc3Npb25Qcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM");
+var SessionStateSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 0);
+var LiveSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 1);
+var SessionEventSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 3);
+var SessionInfoSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 11);
+var DoingSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 12);
+var EntrySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 18);
+var SessionCommandSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 54);
+var SessionReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 66);
+var RejectionSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 68);
+
+// protocol/gen/pirc/v2alpha1/computer_pb.ts
+var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIuwBCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgidgoJQWdlbnRJbmZvEiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIOCgZsYXVuY2gYAiABKAgSCwoDd2h5GAMgASgJEhUKDXBhc3Rfc2Vzc2lvbnMYBCABKAgSEAoIaGVhZGxlc3MYBSABKAgiJAoITGF1bmNoZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJCCgRQYXJ0EgwKBG5hbWUYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIOCgZzdGF0dXMYAyABKA0SCwoDd2h5GAQgASgJIvMCCg9Db21wdXRlclJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAUgASgJEicKBmxhdW5jaBgBIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF1bmNoSAASMgoMY2hlY2tfZm9sZGVyGAIgASgLMhoucGlyYy52MmFscGhhMS5DaGVja0ZvbGRlckgAEjgKDXBhc3Rfc2Vzc2lvbnMYAyABKAsyHy5waXJjLnYyYWxwaGExLkxpc3RQYXN0U2Vzc2lvbnNIABIrCgZyZXN1bWUYBCABKAsyGS5waXJjLnYyYWxwaGExLlJlc3VtZVBhc3RIABIpCgdyZXN0YXJ0GAYgASgLMhYucGlyYy52MmFscGhhMS5SZXN0YXJ0SAASIwoEbW92ZRgHIAEoCzITLnBpcmMudjJhbHBoYTEuTW92ZUgAEisKBmdyb3VwcxgIIAEoCzIZLnBpcmMudjJhbHBoYTEuTGlzdEdyb3Vwc0gAQgYKBGJvZHkiVwoGTGF1bmNoEg0KBWFnZW50GAEgASgJEg4KBmZvbGRlchgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIdCgtDaGVja0ZvbGRlchIOCgZmb2xkZXIYASABKAkiTgoQTGlzdFBhc3RTZXNzaW9ucxINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSCwoDbWF4GAMgASgNEg4KBmN1cnNvchgEIAEoCSJZCgxQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSLAoIc2Vzc2lvbnMYAiADKAsyGi5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uEgwKBG5leHQYAyABKAkinQEKC1Bhc3RTZXNzaW9uEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEg4KBmZvbGRlchgDIAEoCRIUCgxmaXJzdF9wcm9tcHQYBCABKAkSEgoKY3JlYXRlZF9hdBgFIAEoAxITCgttb2RpZmllZF9hdBgGIAEoAxIQCghtZXNzYWdlcxgHIAEoDRISCgpzZXNzaW9uX2lkGAggASgJIlkKClJlc3VtZVBhc3QSDQoFYWdlbnQYASABKAkSDAoEcGFzdBgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIsCgdSZXN0YXJ0EhAKCGluc3RhbmNlGAEgASgJEg8KB3Nlc3Npb24YAiABKAkiOAoETW92ZRIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJEg0KBWdyb3VwGAMgASgJIgwKCkxpc3RHcm91cHMiLgoGR3JvdXBzEiQKBmdyb3VwcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuR3JvdXAiTwoFR3JvdXASCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKBm51bWJlchgEIAEoDUgAiAEBQgkKB19udW1iZXIiowEKDUNvbXB1dGVyUmVwbHkSKwoIbGF1bmNoZWQYASABKAsyFy5waXJjLnYyYWxwaGExLkxhdW5jaGVkSAASNAoNcGFzdF9zZXNzaW9ucxgCIAEoCzIbLnBpcmMudjJhbHBoYTEuUGFzdFNlc3Npb25zSAASJwoGZ3JvdXBzGAMgASgLMhUucGlyYy52MmFscGhhMS5Hcm91cHNIAEIGCgRib2R5Ih0KCExhdW5jaGVkEhEKCWxhdW5jaF9pZBgBIAEoCUKuAQoRY29tLnBpcmMudjJhbHBoYTFCDUNvbXB1dGVyUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MmFscGhhMTtwaXJjdjJhbHBoYTGiAgNQWFiqAg1QaXJjLlYyYWxwaGExygINUGlyY1xWMmFscGhhMeICGVBpcmNcVjJhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMmFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_session]);
+var ComputerSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 0);
+var ComputerRequestSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 4);
+var PastSessionsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 8);
+var ComputerReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 16);
+
+// protocol/gen/pirc/v2alpha1/channel_pb.ts
+var file_pirc_v2alpha1_channel = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL2NoYW5uZWwucHJvdG8SDXBpcmMudjJhbHBoYTEiZwoLQ2xpZW50RnJhbWUSKwoFaGVsbG8YASABKAsyGi5waXJjLnYyYWxwaGExLkNsaWVudEhlbGxvSAASIwoEc2VuZBgCIAEoCzITLnBpcmMudjJhbHBoYTEuU2VuZEgAQgYKBGJvZHkioQMKCUhvc3RGcmFtZRItCgd3ZWxjb21lGAEgASgLMhoucGlyYy52MmFscGhhMS5Ib3N0V2VsY29tZUgAEisKCGNvbXB1dGVyGAIgASgLMhcucGlyYy52MmFscGhhMS5Db21wdXRlckgAEi4KB3Nlc3Npb24YAyABKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25FbnRyeUgAEioKBGdvbmUYBCABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25Hb25lSAASJwoGbGlzdGVkGAUgASgLMhUucGlyYy52MmFscGhhMS5MaXN0ZWRIABIlCgVyZXBseRgGIAEoCzIULnBpcmMudjJhbHBoYTEuUmVwbHlIABIrCghzbmFwc2hvdBgHIAEoCzIXLnBpcmMudjJhbHBoYTEuU25hcHNob3RIABIpCgdjaGFuZ2VzGAggASgLMhYucGlyYy52MmFscGhhMS5DaGFuZ2VzSAASLAoJY2hpbGRfbG9nGAogASgLMhcucGlyYy52MmFscGhhMS5DaGlsZExvZ0gAQgYKBGJvZHkiLAoLQ2xpZW50SGVsbG8SDgoGbW9kZWxzGAEgAygNEg0KBW1pbm9yGAIgASgNImEKC0hvc3RXZWxjb21lEg0KBW1vZGVsGAEgASgNEg0KBWVwb2NoGAIgASgJEhUKDXBpcmNkX3ZlcnNpb24YAyABKAkSDQoFbWlub3IYBSABKA0SDgoGY2xpZW50GAQgASgJIi8KClNlc3Npb25SZWYSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCSJgCgxTZXNzaW9uRW50cnkSJgoDcmVmGAEgASgLMhkucGlyYy52MmFscGhhMS5TZXNzaW9uUmVmEigKBGluZm8YAiABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvInUKC1Nlc3Npb25Hb25lEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhIOCgZyZWFzb24YAiABKA0SLgoLcmVwbGFjZWRfYnkYAyABKAsyGS5waXJjLnYyYWxwaGExLlNlc3Npb25SZWYiCAoGTGlzdGVkIuICCgRTZW5kEhIKCmNsaWVudF9zZXEYASABKAQSJgoDcmVmGAIgASgLMhkucGlyYy52MmFscGhhMS5TZXNzaW9uUmVmEi0KCXN1YnNjcmliZRgDIAEoCzIYLnBpcmMudjJhbHBoYTEuU3Vic2NyaWJlSAASMQoLdW5zdWJzY3JpYmUYBCABKAsyGi5waXJjLnYyYWxwaGExLlVuc3Vic2NyaWJlSAASJQoFb2xkZXIYBSABKAsyFC5waXJjLnYyYWxwaGExLk9sZGVySAASJwoGZXhwYW5kGAYgASgLMhUucGlyYy52MmFscGhhMS5FeHBhbmRIABIwCgdjb21tYW5kGAcgASgLMh0ucGlyYy52MmFscGhhMS5TZXNzaW9uQ29tbWFuZEgAEjIKCGNvbXB1dGVyGAggASgLMh4ucGlyYy52MmFscGhhMS5Db21wdXRlclJlcXVlc3RIAEIGCgRib2R5IiYKCFBvc2l0aW9uEg0KBWVwb2NoGAEgASgJEgsKA3NlcRgCIAEoBCIyCglTdWJzY3JpYmUSJQoEZnJvbRgBIAEoCzIXLnBpcmMudjJhbHBoYTEuUG9zaXRpb24iDQoLVW5zdWJzY3JpYmUiPAoFT2xkZXISDQoFbGltaXQYAiABKA0SDAoEdXB0bxgGIAEoCUoECAEQAkoECAMQBEoECAQQBUoECAUQBiImCgZFeHBhbmQSEAoIY2hpbGRfaWQYASABKAkSCgoCb24YAiABKAgigAIKBVJlcGx5EhIKCmNsaWVudF9zZXEYASABKAQSIwoEZG9uZRgCIAEoCzITLnBpcmMudjJhbHBoYTEuRG9uZUgAEi4KB2NvbW1hbmQYAyABKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25SZXBseUgAEiQKBW9sZGVyGAQgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSAASMAoIY29tcHV0ZXIYBSABKAsyHC5waXJjLnYyYWxwaGExLkNvbXB1dGVyUmVwbHlIABIsCghyZWplY3RlZBgGIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSABCCAoGcmVzdWx0IgYKBERvbmUipAEKCFNuYXBzaG90EiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhINCgVlcG9jaBgCIAEoCRILCgNzZXEYAyABKAQSDgoGcmVhc29uGAQgASgNEioKBXN0YXRlGAUgASgLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uU3RhdGUSDAoEbW9yZRgHIAEoCEoECAYQB0oECAgQCSJrCgdDaGFuZ2VzEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhILCgNzZXEYAiABKAQSKwoGZXZlbnRzGAMgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQihgEKCENoaWxkTG9nEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhIQCghjaGlsZF9pZBgCIAEoCRILCgNzZXEYAyABKAQSJQoHZW50cmllcxgEIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgFIAEoCUKtAQoRY29tLnBpcmMudjJhbHBoYTFCDENoYW5uZWxQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
+var ClientFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_channel, 0);
+var HostFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_channel, 1);
+
+// protocol/session.ts
+var BLOCK_MAX = 64 * 1024;
+var BLOCKS_MAX = 8;
+var utf83 = new TextEncoder();
+var bytes = (s2) => utf83.encode(s2).length;
+var index = /* @__PURE__ */ new WeakMap();
+function ids(s2) {
+  let m2 = index.get(s2.entries);
+  if (!m2 || m2.size !== s2.entries.length) {
+    m2 = new Map(s2.entries.map((e) => [e.id, e]));
+    index.set(s2.entries, m2);
+  }
+  return m2;
+}
+function findEntry(s2, id) {
+  return ids(s2).get(id);
+}
+function holds(s2, childId, h2) {
+  return !childId || h2.allChildren || childId in s2.childLeaves;
+}
+function put(s2, e, h2) {
+  const m2 = ids(s2);
+  if (m2.has(e.id) || !holds(s2, e.childId, h2)) return;
+  const c2 = clone(EntrySchema, e);
+  s2.entries.push(c2);
+  m2.set(c2.id, c2);
+}
+function setLeaf(s2, childId, leaf) {
+  if (childId) s2.childLeaves[childId] = leaf;
+  else s2.leaf = leaf;
+}
+function removeChild(s2, id) {
+  s2.children = s2.children.filter((c2) => c2.id !== id);
+  delete s2.childLeaves[id];
+  s2.entries = s2.entries.filter((e) => e.childId !== id);
+  for (const c2 of s2.children.filter((c3) => c3.parentId === id)) removeChild(s2, c2.id);
+}
+function replyText(s2, replyId, blockAt, kind, text) {
+  const r2 = s2.live?.replies.find((r3) => r3.id === replyId);
+  if (!r2 || r2.kind.case !== "agent" || r2.cut) return;
+  const blocks = r2.kind.value.blocks;
+  if (blockAt > blocks.length) return;
+  if (blockAt === blocks.length) {
+    if (blocks.length >= BLOCKS_MAX) {
+      r2.cut = true;
+      return;
+    }
+    blocks.push({ $typeName: "pirc.v2alpha1.AgentMessage.Block", kind: kind || 1, text: "" });
+  }
+  const b2 = blocks[blockAt];
+  if (bytes(b2.text) + bytes(text) > BLOCK_MAX) {
+    r2.cut = true;
+    return;
+  }
+  b2.text += text;
+}
+function applyEvent(s2, e, h2 = { allChildren: true }) {
+  const b2 = e.body;
+  switch (b2.case) {
+    case "info":
+      s2.info = b2.value;
+      return;
+    case "settings":
+      s2.settings = b2.value;
+      return;
+    case "queue":
+      s2.queue = b2.value;
+      return;
+    case "actions":
+      s2.actions = b2.value;
+      return;
+    case "panels":
+      s2.panels = b2.value;
+      return;
+    case "commands":
+      s2.commands = b2.value;
+      return;
+    case "usage":
+      s2.usage = b2.value;
+      return;
+    case "appended": {
+      const a2 = b2.value;
+      if (a2.live) s2.live = clone(LiveSchema, a2.live);
+      if (!holds(s2, a2.childId, h2)) return;
+      for (const x2 of a2.entries) put(s2, x2, h2);
+      const leaf = a2.leaf || a2.entries.at(-1)?.id;
+      if (leaf) setLeaf(s2, a2.childId, leaf);
+      return;
+    }
+    case "moved":
+      if (holds(s2, b2.value.childId, h2)) setLeaf(s2, b2.value.childId, b2.value.leaf);
+      return;
+    case "live":
+      s2.live = clone(LiveSchema, b2.value);
+      return;
+    case "replyText":
+      replyText(s2, b2.value.replyId, b2.value.block, b2.value.kind, b2.value.text);
+      return;
+    case "request": {
+      const at2 = s2.requests.findIndex((r2) => r2.id === b2.value.id);
+      if (at2 >= 0) s2.requests[at2] = b2.value;
+      else s2.requests.push(b2.value);
+      return;
+    }
+    case "requestClosed":
+      s2.requests = s2.requests.filter((r2) => r2.id !== b2.value.requestId);
+      return;
+    case "child": {
+      const c2 = b2.value;
+      if (h2.allChildren && c2.hasEntries && !(c2.id in s2.childLeaves)) s2.childLeaves[c2.id] = "";
+      const at2 = s2.children.findIndex((x2) => x2.id === c2.id);
+      if (at2 >= 0) s2.children[at2] = c2;
+      else s2.children.push(c2);
+      return;
+    }
+    case "childRemoved":
+      removeChild(s2, b2.value.childId);
+      return;
+    case "ended":
+    case void 0:
+      return;
+  }
+}
+function path(s2, leaf) {
+  const m2 = ids(s2);
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  let id = leaf;
+  while (id && !seen.has(id)) {
+    const e = m2.get(id);
+    if (!e) return { entries: out.reverse(), missing: id };
+    seen.add(id);
+    out.push(e);
+    id = e.parent;
+  }
+  return { entries: out.reverse(), missing: "" };
+}
+function pageFrom(s2, upto, limit) {
+  const p2 = path(s2, upto);
+  if (!p2.entries.length || limit < 1 || p2.missing && p2.entries.length < limit) return void 0;
+  const entries = p2.entries.slice(-limit);
+  return { $typeName: "pirc.v2alpha1.Page", upto, entries, more: !!entries[0].parent };
+}
 
 // relay-client/channel.ts
 var PIECE_DATA_MAX = 65518;
 var FRAME_MAX = (1 << 20) + 4096;
 var LAST = 1;
 var MORE = 0;
+var COUNT = 2;
+function countPiece(n2) {
+  const f2 = toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "received", value: n2 } }));
+  const p2 = new Uint8Array(1 + f2.length);
+  p2[0] = COUNT;
+  p2.set(f2, 1);
+  return p2;
+}
+function countOf(piece) {
+  try {
+    const f2 = fromBinary(ChannelFrameSchema, piece.subarray(1));
+    return f2.body.case === "received" ? f2.body.value : void 0;
+  } catch {
+    return void 0;
+  }
+}
 var WINDOW_MESSAGES = 16;
 var WINDOW_BYTES = 256 * 1024;
 var ACK_MESSAGES = 8;
@@ -12343,9 +14993,9 @@ var RESYNC_MAX_WAIT_MS = 6e4;
 var keyOf = (instanceId, sessionId) => `${instanceId}
 ${sessionId}`;
 var Channel = class {
-  constructor(id, host, onClosed, scope) {
+  constructor(id, host2, onClosed, scope) {
     this.id = id;
-    this.host = host;
+    this.host = host2;
     this.onClosed = onClosed;
     this.scope = scope;
   }
@@ -12356,6 +15006,8 @@ var Channel = class {
   state = "handshake";
   /** The client, once its list checked out. */
   client;
+  /** The session protocol the client speaks: 2 from its hello, 1 from a frame of today's; undefined before either. */
+  speaks;
   // Watches, once the client sent a Watch or an Unwatch (a host endpoint's).
   watching = false;
   watches = /* @__PURE__ */ new Set();
@@ -12375,6 +15027,7 @@ var Channel = class {
   // pircd.
   pieces = [];
   otherBytes = 0;
+  madeBytes = 0;
   // Requests waiting for room for their answers.
   held = [];
   // Every message sent and not yet counted by the client, with its size,
@@ -12388,8 +15041,18 @@ var Channel = class {
   taken = 0n;
   sinceMessages = 0;
   sinceBytes = 0;
+  // Counts flagged COUNT both ways (channel.proto): offered in the list
+  // state, and the client said so.
+  apart = false;
+  // Whether the client sent a frame after the list state.
+  said = false;
   get endpoint() {
     return this.host.hostEndpoint === true;
+  }
+  // Whether each session's frames are capped on their own (a watching
+  // client's, or a v2 client's), rather than the channel's all together.
+  get perSession() {
+    return this.watching || this.speaks === 2;
   }
   /** Whether the session's announcements go to this channel. */
   shows(instanceId) {
@@ -12440,6 +15103,11 @@ var Channel = class {
       const r2 = t2.receive(m2);
       if (!r2.ok) return this.close(2 /* PERMISSION_DENIED */);
       this.taken++;
+      if (r2.plaintext[0] === COUNT) {
+        const n2 = this.apart ? countOf(r2.plaintext) : void 0;
+        if (n2 === void 0) return this.close(4 /* INVALID */);
+        return this.ack(n2);
+      }
       const whole = this.joiner.empty && r2.plaintext[0] === LAST;
       const frame2 = this.joiner.push(r2.plaintext);
       if (frame2 === "invalid") return this.close(4 /* INVALID */);
@@ -12455,14 +15123,14 @@ var Channel = class {
   count() {
     this.sinceMessages = 0;
     this.sinceBytes = 0;
-    const [p2] = pieces(toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "received", value: this.taken } })));
+    const [p2] = this.apart ? [countPiece(this.taken)] : pieces(toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "received", value: this.taken } })));
     this.transmit(p2, false);
   }
   // Acts on a whole frame; false for a count of the client's.
-  frame(bytes) {
+  frame(bytes2) {
     let f2;
     try {
-      f2 = fromBinary(ChannelFrameSchema, bytes);
+      f2 = fromBinary(ChannelFrameSchema, bytes2);
     } catch {
       this.close(4 /* INVALID */);
       return true;
@@ -12481,24 +15149,47 @@ var Channel = class {
       this.client = client;
       this.state = "ready";
       clearTimeout(this.timer);
-      this.send(create(ChannelFrameSchema, { body: { case: "listState", value: { counter: newest.counter, list: newest.counter > clientCounter ? newest.bytes : new Uint8Array(0) } } }));
+      this.send(create(ChannelFrameSchema, { body: { case: "listState", value: { counter: newest.counter, list: newest.counter > clientCounter ? newest.bytes : new Uint8Array(0), models: this.endpoint ? this.host.models ?? [] : [], countsApart: true } } }));
       this.host.ready(this);
       return true;
     }
     if (this.state !== "ready") return true;
+    const first = !this.said;
+    this.said = true;
     switch (b2.case) {
       case "received":
         this.ack(b2.value);
         return false;
+      case "countsApart":
+        if (!first || !b2.value) break;
+        this.apart = true;
+        return true;
       case "session":
-        if (!b2.value.sessionId) break;
+        if (!b2.value.sessionId || this.speaks === 2) break;
+        this.speaks = 1;
         this.request(b2.value);
         return true;
       case "watch":
       case "unwatch":
-        if (!this.endpoint) break;
+        if (!this.endpoint || this.speaks === 2) break;
+        this.speaks = 1;
         this.watch(b2.case === "watch", b2.value.instanceId, b2.value.sessionId);
         return true;
+      case "v2": {
+        if (!this.endpoint || !this.host.v2 || !this.host.models?.includes(2) || this.speaks === 1) break;
+        let f3;
+        try {
+          f3 = fromBinary(ClientFrameSchema, b2.value);
+        } catch {
+          break;
+        }
+        const hello = f3.body.case === "hello";
+        if (hello === (this.speaks === 2)) break;
+        if (hello) this.dropToday();
+        this.speaks = 2;
+        this.host.v2(this, f3);
+        return true;
+      }
     }
     this.close(4 /* INVALID */);
     return true;
@@ -12537,7 +15228,7 @@ var Channel = class {
   }
   // Whether an answer of the largest size still fits the channel's queue.
   room() {
-    return (this.watching ? this.otherBytes : this.queued) <= QUEUE_BYTES - FRAME_MAX;
+    return (this.perSession ? this.otherBytes : this.queued) <= QUEUE_BYTES - FRAME_MAX;
   }
   release() {
     while (this.state === "ready" && this.held.length && this.room()) {
@@ -12557,22 +15248,34 @@ var Channel = class {
     this.pump();
     this.release();
   }
+  // At the hello: every frame queued is of today's protocol (a session's
+  // announcement, message or resync, queued before it), which a channel
+  // that speaks v2 must not carry, so all go. The frame being sent ends
+  // first, before any of v2's.
+  dropToday() {
+    for (const q2 of this.queues.values()) clearTimeout(q2.resyncTimer);
+    this.queues.clear();
+    this.turns = [];
+    this.queued = 0;
+    this.otherBytes = 0;
+    this.madeBytes = 0;
+  }
   queue(key2) {
     let q2 = this.queues.get(key2);
     if (!q2) this.queues.set(key2, q2 = { items: [], broadcastBytes: 0, resyncing: false, lastResync: -Infinity, wait: 0 });
     return q2;
   }
   // Puts a frame in its session's queue; false if the channel ended for it.
-  enqueue(key2, bytes, broadcast) {
+  enqueue(key2, bytes2, broadcast) {
     if (this.state !== "ready") return false;
-    if (!this.endpoint) return this.enqueuePieces(bytes);
+    if (!this.endpoint) return this.enqueuePieces(bytes2);
     const q2 = this.queue(key2);
     if (!q2.items.length) this.turns.push(key2);
-    q2.items.push({ bytes, broadcast });
-    this.queued += bytes.length;
-    if (broadcast) q2.broadcastBytes += bytes.length;
-    else this.otherBytes += bytes.length;
-    if (!this.watching) {
+    q2.items.push({ bytes: bytes2, broadcast });
+    this.queued += bytes2.length;
+    if (broadcast) q2.broadcastBytes += bytes2.length;
+    else this.otherBytes += bytes2.length;
+    if (!this.perSession) {
       if (this.queued > QUEUE_BYTES) {
         this.close(11 /* RATE_LIMITED */);
         return false;
@@ -12587,8 +15290,8 @@ var Channel = class {
     return this.state === "ready";
   }
   // A pi's channel: every frame in the order sent, closed past the cap.
-  enqueuePieces(bytes) {
-    for (const p2 of pieces(bytes)) {
+  enqueuePieces(bytes2) {
+    for (const p2 of pieces(bytes2)) {
       this.pieces.push(p2);
       this.queued += p2.length;
     }
@@ -12620,8 +15323,9 @@ var Channel = class {
     const send = () => {
       q2.resyncTimer = void 0;
       if (this.state !== "ready" || !q2.resyncing) return;
-      q2.resyncing = false;
       q2.lastResync = Date.now();
+      if (this.speaks === 2) return this.stale(key2, 4);
+      q2.resyncing = false;
       this.enqueue(key2, this.encode(instanceId, sessionId, { case: "resync", value: create(ResyncSchema) }), false);
     };
     clearTimeout(q2.resyncTimer);
@@ -12633,20 +15337,69 @@ var Channel = class {
     const s2 = create(SessionFrameSchema, { sessionId, instanceId: this.endpoint ? instanceId : "", body });
     return toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "session", value: s2 } }));
   }
+  /**
+   * A v2 session's frames are dropped until the snapshot that replaces
+   * them is made, when its turn comes (ChannelHost.v2Stale): reason 4, a
+   * slow client; 6, events of a later minor than the client's.
+   */
+  stale(key2, reason) {
+    const [instanceId, sessionId] = key2.split("\n");
+    this.pend(key2, this.queue(key2), () => this.host.v2Stale?.(this, instanceId, sessionId, reason) ?? []);
+  }
+  /**
+   * A v2 session whole (a snapshot, its parts), made when its turn comes
+   * and the queue has room: until then its changes, and anything else it
+   * covers, are dropped. Already due, the one due covers it.
+   */
+  sendWhole(key2, make) {
+    const q2 = this.queue(key2);
+    if (q2.resyncing) return this.state === "ready";
+    this.pend(key2, q2, make);
+    return this.state === "ready";
+  }
+  pend(key2, q2, make) {
+    this.dropBroadcasts(key2, q2);
+    q2.resyncing = true;
+    const made = () => {
+      q2.resyncing = false;
+      return make().map((f2) => this.v2Bytes(f2));
+    };
+    if (!q2.items.length) this.turns.push(key2);
+    q2.items.push({ bytes: new Uint8Array(0), broadcast: false, make: made });
+    this.pump();
+  }
+  /** Whether a v2 session's changes are held back for a snapshot to come. */
+  isStale(key2) {
+    return this.queues.get(key2)?.resyncing === true;
+  }
+  v2Bytes(f2) {
+    return toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "v2", value: toBinary(HostFrameSchema, f2) } }));
+  }
+  /**
+   * A v2 frame, in the turn of its session (key; "" for the channel's
+   * own): a change, or a frame the snapshot to come covers (`covered`),
+   * is dropped while the session is stale; a change counts toward the
+   * cap past which the client is too slow.
+   */
+  sendV2(key2, f2, change = false, covered = false) {
+    if ((change || covered) && this.queues.get(key2)?.resyncing) return true;
+    return this.enqueue(key2, this.v2Bytes(f2), change);
+  }
   /** A session's whole announcement, to every channel that shows its pi. */
   announce(instanceId, sessionId, announcement) {
-    if (!this.shows(instanceId)) return true;
+    if (!this.shows(instanceId) || this.speaks === 2) return true;
     return this.enqueue(keyOf(instanceId, sessionId), this.encode(instanceId, sessionId, { case: "announcement", value: announcement }), false);
   }
   /** A session's broadcast, to a channel that wants it. */
   broadcast(instanceId, sessionId, message) {
-    if (!this.wants(instanceId, sessionId)) return true;
+    if (!this.wants(instanceId, sessionId) || this.speaks === 2) return true;
     const key2 = keyOf(instanceId, sessionId);
     if (this.queues.get(key2)?.resyncing) return true;
     return this.enqueue(key2, this.encode(instanceId, sessionId, { case: "message", value: message }), true);
   }
   /** An answer to this client's own request, watching or not. */
   answer(instanceId, sessionId, message) {
+    if (this.speaks === 2) return true;
     return this.enqueue(keyOf(instanceId, sessionId), this.encode(instanceId, sessionId, { case: "message", value: message }), false);
   }
   /** Sends a frame to the client, when ready; false if the channel is over. */
@@ -12655,22 +15408,46 @@ var Channel = class {
   }
   /** A session's frame, as an answer is sent: in its session's turn, never dropped. */
   sendSession(s2) {
+    if (this.speaks === 2) return true;
     return this.enqueue(keyOf(s2.instanceId, s2.sessionId), toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "session", value: s2 } })), false);
   }
   // The next frame, from the sessions in turn.
   next() {
     let key2;
     let q2;
-    do {
+    let passed = 0;
+    for (; ; ) {
       key2 = this.turns.shift();
       if (key2 === void 0) return void 0;
       q2 = this.queues.get(key2);
-    } while (!q2?.items.length);
-    const item = q2.items.shift();
+      if (!q2?.items.length) continue;
+      if (!q2.items[0].make || this.room() || passed >= this.turns.length + 1) break;
+      this.turns.push(key2);
+      passed++;
+    }
+    let item = q2.items.shift();
+    if (item.make) {
+      const made = item.make();
+      if (!made.length) {
+        if (q2.items.length) this.turns.push(key2);
+        return this.next();
+      }
+      const rest = made.slice(1).map((bytes2, i2) => ({ bytes: bytes2, broadcast: false, glued: i2 < made.length - 2, made: true }));
+      q2.items.unshift(...rest);
+      for (const r2 of rest) {
+        this.queued += r2.bytes.length;
+        this.madeBytes += r2.bytes.length;
+      }
+      item = { bytes: made[0], broadcast: false, glued: made.length > 1, made: true };
+      this.queued += item.bytes.length;
+      this.madeBytes += item.bytes.length;
+    }
     if (item.broadcast) q2.broadcastBytes -= item.bytes.length;
+    else if (item.made) this.madeBytes -= item.bytes.length;
     else this.otherBytes -= item.bytes.length;
     this.queued -= item.bytes.length;
-    if (q2.items.length) this.turns.push(key2);
+    if (item.glued && q2.items.length) this.turns.unshift(key2);
+    else if (q2.items.length) this.turns.push(key2);
     else if (!q2.resyncing && Date.now() - q2.lastResync > RESYNC_WINDOW_MS) this.queues.delete(key2);
     return item.bytes;
   }
@@ -12729,8 +15506,8 @@ var Channel = class {
 };
 var sameKey = (a2, b2) => a2.length === b2.length && a2.every((x2, i2) => x2 === b2[i2]);
 var Channels = class {
-  constructor(host) {
-    this.host = host;
+  constructor(host2) {
+    this.host = host2;
   }
   host;
   all = /* @__PURE__ */ new Map();
@@ -12790,12 +15567,1189 @@ var Channels = class {
   }
 };
 
+// extension/src/pircd/model.ts
+import { randomBytes as randomBytes2 } from "node:crypto";
+import { closeSync as closeSync3, mkdirSync as mkdirSync5, mkdtempSync, openSync as openSync3, readdirSync as readdirSync3, readFileSync as readFileSync4, rmSync as rmSync3, statfsSync, statSync as statSync2, writeSync as writeSync3 } from "node:fs";
+import { join as join5 } from "node:path";
+
+// protocol/gen/pirc/local/v1alpha1/local_pb.ts
+var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL3YxYWxwaGExL2xvY2FsLnByb3RvEhNwaXJjLmxvY2FsLnYxYWxwaGExIpwHCgdQaUZyYW1lEi0KBWhlbGxvGAEgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5QaUhlbGxvSAASKQoEcGluZxgCIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYAyABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABI0CgZzdGF0dXMYBCABKAsyIi5waXJjLmxvY2FsLnYxYWxwaGExLlN0YXR1c1JlcXVlc3RIABIxCghhbm5vdW5jZRgFIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuQW5ub3VuY2VIABI4CgxzZXNzaW9uX2dvbmUYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlNlc3Npb25Hb25lSAASMwoJYnJvYWRjYXN0GAcgASgLMh4ucGlyYy5sb2NhbC52MWFscGhhMS5Ccm9hZGNhc3RIABIrCgVyZXBseRgIIAEoCzIaLnBpcmMubG9jYWwudjFhbHBoYTEuUmVwbHlIABI+Cg9hY2NvdW50X2NoYW5nZWQYCSABKAsyIy5waXJjLmxvY2FsLnYxYWxwaGExLkFjY291bnRDaGFuZ2VkSAASMwoGcmVwb3J0GAogASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnRIABIxCghtYW5pZmVzdBgLIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuTWFuaWZlc3RIABIxCghzbmFwc2hvdBgMIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuU25hcHNob3RIABItCgZldmVudHMYDSABKAsyGy5waXJjLmxvY2FsLnYxYWxwaGExLkV2ZW50c0gAEjoKDWNvbW1hbmRfcmVwbHkYDiABKAsyIS5waXJjLmxvY2FsLnYxYWxwaGExLkNvbW1hbmRSZXBseUgAEjgKDGhpc3RvcnlfcGFnZRgPIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVBhZ2VIABJFChNwYXN0X3Nlc3Npb25zX3JlcGx5GBAgASgLMiYucGlyYy5sb2NhbC52MWFscGhhMS5QYXN0U2Vzc2lvbnNSZXBseUgAEjgKDGtlcHRfcmVwbGllcxgRIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuS2VwdFJlcGxpZXNIAEIGCgRraW5kIj4KC0tlcHRSZXBsaWVzEi8KB3JlcGxpZXMYASADKAsyHi5waXJjLmxvY2FsLnYxYWxwaGExLktlcHRSZXBseSJYCglLZXB0UmVwbHkSEgoKc2Vzc2lvbl9pZBgBIAEoCRISCgpjbGllbnRfa2V5GAIgASgMEhIKCnJlcXVlc3RfaWQYAyABKAkSDwoHbWVzc2FnZRgEIAEoDCLABQoKUGlyY2RGcmFtZRI0Cgd3ZWxjb21lGAEgASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFdlbGNvbWVIABIvCgdyZWZ1c2VkGAIgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5SZWZ1c2VkSAASKQoEcGluZxgDIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYBCABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABIpCgRzdG9wGAUgASgLMhkucGlyYy5sb2NhbC52MWFscGhhMS5TdG9wSAASMgoGc3RhdHVzGAYgASgLMiAucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFN0YXR1c0gAEjAKBXJlbGF5GAcgASgLMh8ucGlyYy5sb2NhbC52MWFscGhhMS5SZWxheVN0YXRlSAASLwoHcmVxdWVzdBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmVxdWVzdEgAEi0KBnB1c2hlZBgJIAEoCzIbLnBpcmMubG9jYWwudjFhbHBoYTEuUHVzaGVkSAASLwoHY29tbWFuZBgKIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuQ29tbWFuZEgAEkAKEHNuYXBzaG90X3JlcXVlc3QYCyABKAsyJC5waXJjLmxvY2FsLnYxYWxwaGExLlNuYXBzaG90UmVxdWVzdEgAEj4KD2hpc3RvcnlfcmVxdWVzdBgMIAEoCzIjLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVJlcXVlc3RIABJJChVwYXN0X3Nlc3Npb25zX3JlcXVlc3QYDSABKAsyKC5waXJjLmxvY2FsLnYxYWxwaGExLlBhc3RTZXNzaW9uc1JlcXVlc3RIAEIGCgRraW5kInAKB1BpSGVsbG8SEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SEwoLaW5zdGFuY2VfaWQYAyABKAkSGQoRZXh0ZW5zaW9uX3ZlcnNpb24YBCABKAkSCwoDcGlkGAUgASgNIpABCgxQaXJjZFdlbGNvbWUSDwoHdmVyc2lvbhgBIAEoDRISCgphY2NvdW50X2lkGAIgASgMEhMKC3NpZ25pbmdfa2V5GAMgASgMEhUKDXBpcmNkX3ZlcnNpb24YBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSCwoDcGlkGAYgASgNEg0KBW1pbm9yGAcgASgNIkMKB1JlZnVzZWQSEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SDgoGcmVhc29uGAMgASgJIhIKBFBpbmcSCgoCaWQYASABKAQiEgoEUG9uZxIKCgJpZBgBIAEoBCJHCgRTdG9wEi8KBnJlYXNvbhgBIAEoDjIfLnBpcmMubG9jYWwudjFhbHBoYTEuU3RvcFJlYXNvbhIOCgZkZXRhaWwYAiABKAkiDwoNU3RhdHVzUmVxdWVzdCJeCgtQaXJjZFN0YXR1cxIPCgd2ZXJzaW9uGAEgASgJEhIKCnN0YXJ0ZWRfbXMYAiABKAQSCwoDcGlzGAMgASgNEhAKCGNoYW5uZWxzGAQgASgNEgsKA3BpZBgFIAEoDSJECghBbm5vdW5jZRISCgpzZXNzaW9uX2lkGAEgASgJEhQKDGFubm91bmNlbWVudBgCIAEoDBIOCgZwdXNoZWQYAyABKAQiIQoLU2Vzc2lvbkdvbmUSEgoKc2Vzc2lvbl9pZBgBIAEoCSIwCglCcm9hZGNhc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgMIk4KB1JlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRISCgpjbGllbnRfa2V5GAMgASgMEg8KB21lc3NhZ2UYBCABKAwiJAoFUmVwbHkSCgoCaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCIQCg5BY2NvdW50Q2hhbmdlZCJ/CgpSZWxheVN0YXRlEiwKBG1vZGUYASABKA4yHi5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5TW9kZRINCgVzdGF0ZRgCIAEoCRIOCgZyZWFzb24YAyABKAkSDgoGb3JpZ2luGAQgASgJEhQKDGxpc3RfY291bnRlchgFIAEoBCIsCgZQdXNoZWQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIOCgZudW1iZXIYAiABKAQi5AIKDExhdW5jaFJlcG9ydBIrCgR0bXV4GAEgASgLMh0ucGlyYy5sb2NhbC52MWFscGhhMS5UbXV4UGFuZRItCgVoZXJkchgCIAEoCzIeLnBpcmMubG9jYWwudjFhbHBoYTEuSGVyZHJQYW5lEikKA3JleBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmV4UGFuZRIPCgdjb21tYW5kGAMgAygJEgwKBHBhdGgYBCABKAkSDQoFc2hlbGwYBSABKAkSNwoDZW52GAYgAygLMioucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnQuRW52RW50cnkSEwoLdG11eF90bXBkaXIYByABKAkSEgoKcmV4X3NlcnZlchgJIAEoCRIRCglhZ2VudF9waWQYCiABKA0aKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJJCghUbXV4UGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIPCgdzZXNzaW9uGAMgASgJEg4KBndpbmRvdxgEIAEoCSJdCgdSZXhQYW5lEg4KBnNlcnZlchgBIAEoCRINCgVibG9jaxgCIAEoCRISCgpzZXNzaW9uX2lkGAMgASgJEg8KB3Nlc3Npb24YBCABKAkSDgoGd2luZG93GAUgASgJIjwKCUhlcmRyUGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIRCgl3b3Jrc3BhY2UYAyABKAkinwIKCE1hbmlmZXN0EiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIWCg5sYXVuY2hfY29tbWFuZBgCIAMoCRJACgpsYXVuY2hfZW52GAMgAygLMiwucGlyYy5sb2NhbC52MWFscGhhMS5NYW5pZmVzdC5MYXVuY2hFbnZFbnRyeRIRCgluYW1lX2FyZ3MYBCADKAkSEwoLcmVzdW1lX2FyZ3MYBSADKAkSGQoRY2F0YWxvZ3VlX2NvbW1hbmQYBiADKAkSDQoFbWlub3IYCCABKA0SEAoIaGVhZGxlc3MYByABKAgaMAoOTGF1bmNoRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoIU25hcHNob3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIqCgVzdGF0ZRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlEg4KBnB1c2hlZBgDIAEoBBISCgpyZXF1ZXN0X2lkGAUgASgEEgwKBG1vcmUYBiABKAhKBAgEEAUiSQoGRXZlbnRzEhIKCnNlc3Npb25faWQYASABKAkSKwoGZXZlbnRzGAIgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQifQoHQ29tbWFuZBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJEhIKCmNsaWVudF9rZXkYAyABKAwSDgoGY2xpZW50GAQgASgJEi4KB2NvbW1hbmQYBSABKAsyHS5waXJjLnYyYWxwaGExLlNlc3Npb25Db21tYW5kIkYKDENvbW1hbmRSZXBseRIKCgJpZBgBIAEoBBIqCgVyZXBseRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlcGx5IjEKD1NuYXBzaG90UmVxdWVzdBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJImUKDkhpc3RvcnlSZXF1ZXN0EgoKAmlkGAEgASgEEhIKCnNlc3Npb25faWQYAiABKAkSDAoEdXB0bxgIIAEoCRINCgVsaW1pdBgEIAEoDUoECAMQBEoECAUQBkoECAYQB0oECAcQCCJOCgtIaXN0b3J5UGFnZRIKCgJpZBgBIAEoBBIhCgRwYWdlGAYgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSgQIAhADSgQIAxAESgQIBRAGIlAKE1Bhc3RTZXNzaW9uc1JlcXVlc3QSCgoCaWQYASABKAQSLQoEbGlzdBgCIAEoCzIfLnBpcmMudjJhbHBoYTEuTGlzdFBhc3RTZXNzaW9ucyKIAQoRUGFzdFNlc3Npb25zUmVwbHkSCgoCaWQYASABKAQSLwoIc2Vzc2lvbnMYAiABKAsyGy5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uc0gAEiwKCHJlamVjdGVkGAMgASgLMhgucGlyYy52MmFscGhhMS5SZWplY3Rpb25IAEIICgZyZXN1bHQqcgoKU3RvcFJlYXNvbhIbChdTVE9QX1JFQVNPTl9VTlNQRUNJRklFRBAAEhkKFVNUT1BfUkVBU09OX1JFQ09OTkVDVBABEhQKEFNUT1BfUkVBU09OX1NUT1AQAhIWChJTVE9QX1JFQVNPTl9ESVJFQ1QQAypWCglSZWxheU1vZGUSGgoWUkVMQVlfTU9ERV9VTlNQRUNJRklFRBAAEhYKElJFTEFZX01PREVfQ0FSUklFRBABEhUKEVJFTEFZX01PREVfRElSRUNUEAJC0QEKF2NvbS5waXJjLmxvY2FsLnYxYWxwaGExQgpMb2NhbFByb3RvUAFaPHBpcmMuZGV2L3JlbGF5L2ludGVybmFsL3BiL3BpcmMvbG9jYWwvdjFhbHBoYTE7bG9jYWx2MWFscGhhMaICA1BMWKoCE1BpcmMuTG9jYWwuVjFhbHBoYTHKAhNQaXJjXExvY2FsXFYxYWxwaGEx4gIfUGlyY1xMb2NhbFxWMWFscGhhMVxHUEJNZXRhZGF0YeoCFVBpcmM6OkxvY2FsOjpWMWFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
+var PiFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 0);
+var PircdFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 3);
+var RelayStateSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 18);
+var ManifestSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 24);
+
+// extension/src/pircd/wire.ts
+var LOCAL_MIN_VERSION = 1;
+var LOCAL_MAX_VERSION = 5;
+var LOCAL_LEGACY_MAX_VERSION = 3;
+var MODEL_MINOR = 5;
+var FRAME_LIMIT = 32 * 1024 * 1024;
+function encodePircd(kind) {
+  return frame(toBinary(PircdFrameSchema, create(PircdFrameSchema, { kind })));
+}
+function frame(body) {
+  const out = Buffer.allocUnsafe(4 + body.length);
+  out.writeUInt32BE(body.length, 0);
+  out.set(body, 4);
+  return out;
+}
+function readFrames(socket, decode, on, bad) {
+  let buf = Buffer.alloc(0);
+  socket.on("data", (chunk) => {
+    buf = buf.length ? Buffer.concat([buf, chunk]) : chunk;
+    while (buf.length >= 4) {
+      const n2 = buf.readUInt32BE(0);
+      if (n2 > FRAME_LIMIT) {
+        bad(`a frame of ${n2} bytes`);
+        socket.destroy();
+        return;
+      }
+      if (buf.length < 4 + n2) break;
+      const body = buf.subarray(4, 4 + n2);
+      buf = buf.subarray(4 + n2);
+      let f2;
+      try {
+        f2 = decode(body);
+      } catch (e) {
+        bad(`a frame that does not decode: ${e.message}`);
+        socket.destroy();
+        return;
+      }
+      on(f2);
+      if (socket.destroyed) return;
+    }
+  });
+}
+var decodePi = (b2) => fromBinary(PiFrameSchema, b2);
+function chooseVersion(min, max, ourMin = LOCAL_MIN_VERSION, ourMax = LOCAL_MAX_VERSION) {
+  const v2 = Math.min(max, ourMax);
+  return v2 >= Math.max(min, ourMin) ? v2 : void 0;
+}
+
+// extension/src/attachments.ts
+import { closeSync as closeSync2, constants, copyFileSync, existsSync, linkSync as linkSync3, lstatSync as lstatSync2, mkdirSync as mkdirSync4, openSync as openSync2, readdirSync as readdirSync2, renameSync as renameSync4, rmSync as rmSync2, statSync, writeFileSync as writeFileSync3, writeSync as writeSync2 } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join as join4 } from "node:path";
+var ATTACHMENTS_MAX = 10 * 1024 * 1024;
+var UPLOAD_IDLE_MS = 2 * 60 * 1e3;
+var SWEEP_AGE_MS = 24 * 60 * 60 * 1e3;
+function tempRoot() {
+  return process.platform === "linux" && !process.env.TMPDIR && existsSync("/var/tmp") ? "/var/tmp" : tmpdir();
+}
+function attachmentsBase(root = tempRoot()) {
+  const uid = process.getuid?.() ?? 0;
+  const base = join4(root, `pirc-attachments-${uid}`);
+  mkdirSync4(base, { recursive: true, mode: 448 });
+  const st2 = lstatSync2(base);
+  if (!st2.isDirectory() || st2.isSymbolicLink()) throw new Error(`${base} is not a directory`);
+  if (process.getuid && st2.uid !== uid) throw new Error(`${base} belongs to another user`);
+  if ((st2.mode & 63) !== 0) throw new Error(`${base} is open to other users`);
+  return base;
+}
+
+// extension/src/pircd/model.ts
+var MODEL = 2;
+var MAX_SUBSCRIPTIONS = 8;
+var HELD_ENTRIES = 1e3;
+var HELD_BYTES = 8 << 20;
+var CHILD_HELD_ENTRIES = 500;
+var CHILD_HELD_BYTES = 2 << 20;
+var sizes = /* @__PURE__ */ new WeakMap();
+var sizeOf = (e) => {
+  let n2 = sizes.get(e);
+  if (n2 === void 0) sizes.set(e, n2 = toBinary(EntrySchema, e).length);
+  return n2;
+};
+function latest(s2, leaf, bytes2, count2) {
+  const all = path(s2, leaf).entries;
+  let from = all.length;
+  let size = 0;
+  while (from > 0 && all.length - from < count2) {
+    const n2 = sizeOf(all[from - 1]);
+    if (from < all.length && size + n2 > bytes2) break;
+    size += n2;
+    from--;
+  }
+  return all.slice(from);
+}
+function trimLog(s2, bytes2, count2, childBytes, childCount) {
+  const keep = new Set(latest(s2, s2.leaf, bytes2, count2));
+  for (const leaf of Object.values(s2.childLeaves)) for (const e of latest(s2, leaf, childBytes, childCount)) keep.add(e);
+  if (keep.size !== s2.entries.length) s2.entries = s2.entries.filter((e) => keep.has(e));
+}
+var WINDOW_EVENTS = 1024;
+var WINDOW_BYTES2 = 4 << 20;
+var WINDOW_EVENTS_MAX = 64 * 1024;
+var WINDOW_BYTES_MAX = 16 << 20;
+var DEDUPE_MS = 10 * 6e4;
+var UPLOAD_MAX = 512 << 20;
+var INLINE_MAX = 20 << 20;
+var UPLOAD_IDLE_MS2 = 15 * 6e4;
+var DISK_SPARE = 256 << 20;
+var LOCAL_FILES = 5;
+var UPLOADS_HELD = 64;
+var DOING_MS = 2e3;
+var DOING_CHARS = 200;
+var ADAPTER_GRACE_MS = 2e3;
+var FRAME_ROOM = (1 << 20) - 64 * 1024;
+var UPLOAD_PART_MAX = FRAME_ROOM - 64 * 1024;
+var FRAME_SPARE = 64 * 1024;
+var CLOSED_KEPT = 256;
+var HISTORY_WAIT_MS = 1e4;
+var CATALOGUE_MS = 3e4;
+var ENDED_KEPT = 1024;
+var INVALID = 1;
+var BUSY = 2;
+var GONE = 4;
+var CONFLICT = 6;
+var TOO_MANY = 7;
+var NOT_OFFERED = 8;
+var NEW = 1;
+var EPOCH = 2;
+var WINDOW = 3;
+var SLOW = 4;
+var ADAPTER = 5;
+var UNPLACED = /* @__PURE__ */ new Set([EPOCH, SLOW, ADAPTER]);
+var NEWER = 6;
+var NEWER_MS = 5e3;
+var EVENT_MINOR = {};
+var ENTRY_MINOR = {};
+function minorOf(e) {
+  const b2 = e.body;
+  let minor = EVENT_MINOR[b2.case ?? ""] ?? 0;
+  if (b2.case === "appended") for (const x2 of b2.value.entries) minor = Math.max(minor, ENTRY_MINOR[x2.kind.case ?? ""] ?? 0);
+  return minor;
+}
+var diskFree = (dir) => {
+  const s2 = statfsSync(dir);
+  return s2.bavail * s2.bsize;
+};
+var mib = (n2) => `${Math.floor(n2 / (1 << 20))} MiB`;
+var keyOf2 = (instance, session) => `${instance}
+${session}`;
+var hex2 = (b2) => Buffer.from(b2).toString("hex");
+function clientName(signingKey) {
+  return hex2(signingKey.subarray(0, 8));
+}
+function host(body) {
+  return create(HostFrameSchema, { body });
+}
+function rejection(code, message) {
+  return create(RejectionSchema, { code, message });
+}
+var REPLACED_ANSWER_MS = 5e3;
+var ModelHost = class _ModelHost {
+  constructor(o2) {
+    this.o = o2;
+    this.epoch = o2.epoch ?? randomBytes2(8).toString("hex");
+    this.now = o2.now ?? Date.now;
+  }
+  o;
+  epoch;
+  sessions = /* @__PURE__ */ new Map();
+  // Sessions ended, with the seq they ended at: one that comes back
+  // numbers on from there, so a client's old position is never taken as
+  // one of its new life.
+  ended = /* @__PURE__ */ new Map();
+  clients = /* @__PURE__ */ new Map();
+  adapters = /* @__PURE__ */ new Map();
+  // Every link of an instance open now; `adapters` has its latest.
+  links = /* @__PURE__ */ new Map();
+  // Snapshots in parts, until their last, by the link sending them and
+  // the session: its state so far and the pushed number it gave.
+  partial = /* @__PURE__ */ new Map();
+  gone = /* @__PURE__ */ new Map();
+  // A link that came back: the sessions of its instance it does not send
+  // again within the grace ended while it was down.
+  confirming = /* @__PURE__ */ new Map();
+  pending = /* @__PURE__ */ new Map();
+  history = /* @__PURE__ */ new Map();
+  replies = /* @__PURE__ */ new Map();
+  waiting = /* @__PURE__ */ new Map();
+  uploads = /* @__PURE__ */ new Map();
+  // Drops idle uploads while any is held; and whether this process swept
+  // what an earlier one left.
+  uploadTimer;
+  uploadsSwept = false;
+  manifests = /* @__PURE__ */ new Map();
+  past = /* @__PURE__ */ new Map();
+  // Past-session lists waiting for an agent's catalogue to connect.
+  cataloguing = /* @__PURE__ */ new Map();
+  // Ids for the adapters, from pircd's start in milliseconds times 65,536:
+  // a late reply to the pircd before never matches one of this one.
+  nextId = BigInt(Date.now()) << 16n;
+  now;
+  // --- Adapters -----------------------------------------------------------
+  /** An adapter greeted at version 4: its instance's sessions stay. */
+  adapterConnected(a2) {
+    this.adapters.set(a2.instance, a2);
+    this.links.set(a2.instance, (this.links.get(a2.instance) ?? /* @__PURE__ */ new Set()).add(a2));
+    clearTimeout(this.gone.get(a2.instance));
+    this.gone.delete(a2.instance);
+    if (![...this.sessions.values()].some((h2) => h2.instance === a2.instance)) return;
+    const t2 = setTimeout(() => {
+      this.confirming.delete(a2);
+      if (this.adapters.get(a2.instance) !== a2) return;
+      const open = this.links.get(a2.instance);
+      for (const h2 of [...this.sessions.values()]) if (h2.instance === a2.instance && h2.adapter !== a2 && !open?.has(h2.adapter) && !this.coming(h2)) this.end(h2, 0, "");
+    }, ADAPTER_GRACE_MS);
+    t2.unref?.();
+    this.confirming.set(a2, t2);
+  }
+  /** An adapter's connection closed: its sessions go unless its instance connects again soon. */
+  adapterClosed(a2) {
+    clearTimeout(this.confirming.get(a2));
+    this.confirming.delete(a2);
+    if (this.manifests.delete(a2)) this.o.agentsChanged?.();
+    this.partial.delete(a2);
+    for (const [id, q2] of this.past) {
+      if (q2.adapter !== a2) continue;
+      this.past.delete(id);
+      q2.done(rejection(GONE, "the agent's adapter went before answering"));
+    }
+    for (const [id, p2] of this.pending) {
+      if (p2.adapter !== a2) continue;
+      this.pending.delete(id);
+      this.settle(p2, create(SessionReplySchema, { body: { case: "rejection", value: rejection(BUSY, "the session's agent is reconnecting: send it again in a moment") } }), false);
+    }
+    for (const [id, q2] of this.history) {
+      if (q2.adapter !== a2) continue;
+      this.history.delete(id);
+      if (q2.done) q2.done(void 0);
+      else if (q2.c) this.reject(q2.c, q2.clientSeq, q2.key, BUSY, "the session's agent is reconnecting: ask again in a moment");
+    }
+    const open = this.links.get(a2.instance);
+    open?.delete(a2);
+    if (!open?.size) this.links.delete(a2.instance);
+    const other = open?.size ? [...open].at(-1) : void 0;
+    if (other) {
+      if (this.adapters.get(a2.instance) === a2) this.adapters.set(a2.instance, other);
+      const t3 = setTimeout(() => {
+        for (const h2 of [...this.sessions.values()]) if (h2.adapter === a2 && !this.coming(h2)) this.end(h2, 0, "");
+      }, ADAPTER_GRACE_MS);
+      t3.unref?.();
+      return;
+    }
+    if (this.adapters.get(a2.instance) !== a2) return;
+    this.adapters.delete(a2.instance);
+    const t2 = setTimeout(() => {
+      this.gone.delete(a2.instance);
+      if (this.adapters.has(a2.instance)) return;
+      for (const h2 of [...this.sessions.values()]) if (h2.instance === a2.instance) this.end(h2, 0, "");
+    }, ADAPTER_GRACE_MS);
+    t2.unref?.();
+    this.gone.set(a2.instance, t2);
+  }
+  /** A local frame of version 4 from an adapter. */
+  adapterFrame(a2, f2) {
+    const k2 = f2.kind;
+    switch (k2.case) {
+      case "manifest": {
+        this.manifests.set(a2, k2.value);
+        this.o.agentsChanged?.();
+        const id = k2.value.agent?.id ?? "";
+        const waiting = this.cataloguing.get(id);
+        if (waiting) {
+          this.cataloguing.delete(id);
+          for (const w2 of waiting) {
+            clearTimeout(w2.timer);
+            this.askPast(a2, w2.list, w2.done);
+          }
+        }
+        return;
+      }
+      case "pastSessionsReply": {
+        const q2 = this.past.get(k2.value.id);
+        if (!q2 || q2.adapter !== a2) return;
+        this.past.delete(k2.value.id);
+        const r2 = k2.value.result;
+        if (r2.case === "rejected") return q2.done(r2.value);
+        const out = r2.case === "sessions" ? clone(PastSessionsSchema, r2.value) : create(PastSessionsSchema);
+        out.agent = q2.agent;
+        return q2.done(out);
+      }
+      case "snapshot": {
+        const key2 = keyOf2(a2.instance, k2.value.sessionId);
+        const part = k2.value.state;
+        if (!part) return this.o.log(`adapter ${a2.instance}: a snapshot of ${k2.value.sessionId} with no state`);
+        const mine = this.partial.get(a2) ?? /* @__PURE__ */ new Map();
+        let held = mine.get(key2);
+        if (held) held.state.entries.push(...part.entries);
+        else held = { state: part, pushed: 0n };
+        if (k2.value.pushed) held.pushed = k2.value.pushed;
+        if (k2.value.more) {
+          mine.set(key2, held);
+          return void this.partial.set(a2, mine);
+        }
+        mine.delete(key2);
+        if (!mine.size) this.partial.delete(a2);
+        return this.snapshot(a2, k2.value.sessionId, held.state, held.pushed);
+      }
+      case "events": {
+        const h2 = this.sessions.get(keyOf2(a2.instance, k2.value.sessionId));
+        if (!h2 || h2.adapter !== a2) return this.o.log(`adapter ${a2.instance}: events of ${k2.value.sessionId} before its snapshot`);
+        return this.events(h2, k2.value.events);
+      }
+      case "commandReply": {
+        const p2 = this.pending.get(k2.value.id);
+        if (!p2 || p2.adapter !== a2) return;
+        this.pending.delete(k2.value.id);
+        const reply = k2.value.reply ?? create(SessionReplySchema, { body: { case: "accepted", value: {} } });
+        return this.settle(p2, reply, true);
+      }
+      case "historyPage": {
+        const q2 = this.history.get(k2.value.id);
+        if (!q2 || q2.adapter !== a2) return;
+        this.history.delete(k2.value.id);
+        const page = k2.value.page ?? { $typeName: "pirc.v2alpha1.Page", upto: "", entries: [], more: false };
+        if (q2.done) return q2.done(page.entries.length ? page : void 0);
+        if (!q2.c) return;
+        if (!page.entries.length) return this.reject(q2.c, q2.clientSeq, q2.key, GONE, "the agent no longer has that entry");
+        return this.reply(q2.c, q2.clientSeq, q2.key, { case: "older", value: this.fit(page) });
+      }
+    }
+  }
+  snapshot(a2, sessionId, state, pushed = 0n) {
+    const key2 = keyOf2(a2.instance, sessionId);
+    const doing = doingOf(state);
+    this.stamp(sessionId, state.info, doing);
+    let h2 = this.sessions.get(key2);
+    if (!h2) {
+      const from = (this.ended.get(key2) ?? -1n) + 1n;
+      h2 = { key: key2, instance: a2.instance, session: sessionId, adapter: a2, state, seq: from, base: from, reset: from, window: [], windowBytes: 0, heldBytes: 0, closed: /* @__PURE__ */ new Set(), answering: /* @__PURE__ */ new Map(), doing, doingAt: this.now() };
+      this.sessions.set(key2, h2);
+      this.ended.delete(key2);
+      this.trim(h2, true);
+      for (const c2 of this.live()) this.entry(c2, h2);
+      this.o.onSession?.({ kind: "new", instance: h2.instance, session: h2.session, state: h2.state, pushed });
+      return;
+    }
+    if (h2.adapter !== a2) {
+      for (const [id, p2] of this.pending) {
+        if (p2.held !== h2 || p2.adapter !== h2.adapter) continue;
+        this.pending.delete(id);
+        this.settle(p2, create(SessionReplySchema, { body: { case: "rejection", value: rejection(BUSY, "the session's agent reconnected: send it again") } }), false);
+      }
+      for (const [id, q2] of this.history) {
+        if (q2.key !== h2.key || q2.adapter !== h2.adapter) continue;
+        this.history.delete(id);
+        if (q2.done) q2.done(void 0);
+        else if (q2.c) this.reject(q2.c, q2.clientSeq, q2.key, BUSY, "the session's agent reconnected: ask again");
+      }
+    }
+    h2.adapter = a2;
+    h2.doing = doing;
+    h2.doingAt = this.now();
+    clearTimeout(h2.doingTimer);
+    h2.doingTimer = void 0;
+    const infoChanged = !equals(SessionInfoSchema, h2.state.info ?? create(SessionInfoSchema), state.info ?? create(SessionInfoSchema));
+    h2.state = state;
+    h2.seq++;
+    h2.base = h2.seq;
+    h2.reset = h2.seq;
+    h2.window = [];
+    h2.windowBytes = 0;
+    this.trim(h2, true);
+    for (const [id, cmd] of [...h2.answering]) if (!this.pending.has(cmd) || !state.requests.some((r2) => r2.id === id)) h2.answering.delete(id);
+    for (const c2 of this.live()) {
+      if (infoChanged) this.entry(c2, h2);
+      if (c2.subs.has(key2)) this.whole(c2, h2, ADAPTER);
+    }
+    this.o.onSession?.({ kind: "resync", instance: h2.instance, session: h2.session, state: h2.state, pushed });
+  }
+  // pircd's copy kept to the latest of each path (HELD_ENTRIES,
+  // HELD_BYTES); the rest is the adapter's, an Older away. Done when what
+  // is held is over what the session's path alone may keep, or always.
+  trim(h2, always = false) {
+    const s2 = h2.state;
+    if (always) h2.heldBytes = s2.entries.reduce((n2, e) => n2 + sizeOf(e), 0);
+    const children = Object.keys(s2.childLeaves).length;
+    if (!always && s2.entries.length <= HELD_ENTRIES + children * CHILD_HELD_ENTRIES && h2.heldBytes <= HELD_BYTES + children * CHILD_HELD_BYTES) return;
+    trimLog(s2, HELD_BYTES, HELD_ENTRIES, CHILD_HELD_BYTES, CHILD_HELD_ENTRIES);
+    h2.heldBytes = s2.entries.reduce((n2, e) => n2 + sizeOf(e), 0);
+  }
+  events(h2, events) {
+    const numbered = [];
+    let info = false;
+    let ended;
+    let repeated;
+    for (const e of events) {
+      const b2 = e.body;
+      if (b2.case === "info") this.stamp(h2.session, b2.value, this.doingNow(h2, b2.value));
+      h2.seq++;
+      if (b2.case === "appended") {
+        for (const x2 of b2.value.entries) {
+          if (findEntry(h2.state, x2.id)) (repeated ??= /* @__PURE__ */ new Set()).add(x2);
+          else h2.heldBytes += sizeOf(x2);
+        }
+      }
+      applyEvent(h2.state, e, { allChildren: true });
+      if (b2.case === "request") h2.answering.delete(b2.value.id);
+      if (b2.case === "requestClosed") {
+        h2.answering.delete(b2.value.requestId);
+        h2.closed.add(b2.value.requestId);
+        if (h2.closed.size > CLOSED_KEPT) h2.closed.delete(h2.closed.values().next().value);
+      }
+      if (b2.case === "info") info = true;
+      if (b2.case === "ended") ended = b2;
+      const w2 = { seq: h2.seq, event: e, size: toBinary(SessionEventSchema, e).length };
+      numbered.push(w2);
+      h2.window.push(w2);
+      h2.windowBytes += w2.size;
+    }
+    while (h2.window.length > WINDOW_EVENTS_MAX || h2.window.length > 1 && h2.windowBytes > WINDOW_BYTES_MAX || h2.window.length > WINDOW_EVENTS && h2.windowBytes - h2.window[0].size >= WINDOW_BYTES2) {
+      const w2 = h2.window.shift();
+      h2.windowBytes -= w2.size;
+      h2.base = w2.seq;
+    }
+    this.trim(h2);
+    const big = numbered.some((w2) => w2.size > this.room());
+    if (big) {
+      h2.window = [];
+      h2.windowBytes = 0;
+      h2.base = h2.seq;
+      h2.reset = h2.seq;
+    }
+    for (const c2 of this.live()) {
+      const sub = c2.subs.get(h2.key);
+      if (sub && big) this.whole(c2, h2, ADAPTER);
+      else if (sub) this.changes(c2, h2, sub, numbered);
+      if (info && !ended) this.entry(c2, h2);
+    }
+    this.o.onSession?.({ kind: "events", instance: h2.instance, session: h2.session, state: h2.state, events, repeated });
+    if (ended?.case === "ended") this.end(h2, ended.value.reason, ended.value.replacedBy);
+    else this.doingCheck(h2);
+  }
+  // What the session is doing, told in its info when it changes, at most
+  // every DOING_MS: a change sooner waits, and the latest goes then.
+  doingCheck(h2) {
+    if (h2.doingTimer) return;
+    const doing = doingOf(h2.state);
+    if (sameDoing(doing, h2.doing)) return;
+    const wait = this.doingWait(h2, doing, h2.state.info);
+    if (wait <= 0) return this.doingSend(h2);
+    h2.doingTimer = setTimeout(() => {
+      h2.doingTimer = void 0;
+      if (this.sessions.get(h2.key) === h2) this.doingSend(h2);
+    }, wait);
+    h2.doingTimer.unref?.();
+  }
+  // How long a change to `doing` waits: none once DOING_MS has passed, nor
+  // for a session no longer working to say it does nothing.
+  doingWait(h2, doing, info) {
+    if (!doing && info?.state?.status !== 2) return 0;
+    return (h2.doingAt ?? 0) + DOING_MS - this.now();
+  }
+  // What an info from the adapter says the session is doing: the change
+  // waiting, when it may go now, else what was told before.
+  doingNow(h2, info) {
+    const doing = doingOf(h2.state);
+    if (sameDoing(doing, h2.doing) || this.doingWait(h2, doing, info) > 0) return h2.doing;
+    h2.doing = doing;
+    h2.doingAt = this.now();
+    return doing;
+  }
+  doingSend(h2) {
+    const doing = doingOf(h2.state);
+    if (!h2.state.info || sameDoing(doing, h2.doing)) return;
+    h2.doing = doing;
+    h2.doingAt = this.now();
+    const info = clone(SessionInfoSchema, h2.state.info);
+    info.doing = doing;
+    this.events(h2, [create(SessionEventSchema, { body: { case: "info", value: info } })]);
+  }
+  // A session ends: every client is told, and sends to it are refused.
+  end(h2, reason, replacedBy) {
+    this.sessions.delete(h2.key);
+    clearTimeout(h2.doingTimer);
+    this.o.onSession?.({ kind: "ended", instance: h2.instance, session: h2.session, state: h2.state, reason, replacedBy });
+    this.ended.set(h2.key, h2.seq);
+    if (this.ended.size > ENDED_KEPT) this.ended.delete(this.ended.keys().next().value);
+    for (const c2 of this.live()) {
+      c2.subs.delete(h2.key);
+      c2.left.delete(h2.key);
+      c2.reasons.delete(h2.key);
+      c2.ch.sendV2(h2.key, host({ case: "gone", value: { ref: { instance: h2.instance, session: h2.session }, reason, replacedBy: replacedBy ? { instance: h2.instance, session: replacedBy } : void 0 } }));
+    }
+    const gone = (id, p2) => {
+      if (this.pending.get(id) !== p2) return;
+      this.pending.delete(id);
+      this.settle(p2, create(SessionReplySchema, { body: { case: "rejection", value: rejection(GONE, "the session has ended") } }), false);
+    };
+    for (const [id, p2] of this.pending) {
+      if (p2.held !== h2) continue;
+      if (replacedBy) setTimeout(() => gone(id, p2), REPLACED_ANSWER_MS).unref?.();
+      else gone(id, p2);
+    }
+    for (const [id, q2] of this.history) {
+      if (q2.key !== h2.key) continue;
+      this.history.delete(id);
+      if (q2.done) q2.done(void 0);
+      else if (q2.c) this.reject(q2.c, q2.clientSeq, q2.key, GONE, "the session has ended");
+    }
+  }
+  /**
+   * The page of a session's path up to `upto`, which pircd does not hold,
+   * from its adapter (for today's clients' history, derive.ts); undefined
+   * if none came.
+   */
+  older(instance, session, upto, limit) {
+    const h2 = this.sessions.get(keyOf2(instance, session));
+    if (!h2 || !this.linked(h2)) return Promise.resolve(void 0);
+    const id = ++this.nextId;
+    return new Promise((done) => {
+      const t2 = setTimeout(() => {
+        if (this.history.delete(id)) done(void 0);
+      }, HISTORY_WAIT_MS);
+      t2.unref?.();
+      this.history.set(id, { clientSeq: 0n, key: h2.key, adapter: h2.adapter, done: (p2) => (clearTimeout(t2), done(p2)) });
+      h2.adapter.send({ case: "historyRequest", value: { id, sessionId: session, upto, limit } });
+    });
+  }
+  // A page cut to its latest entries that fit a frame (at least one): the
+  // client asks again for the rest.
+  fit(p2) {
+    let size = 0;
+    let from = p2.entries.length;
+    while (from > 0 && (from === p2.entries.length || size + sizeOf(p2.entries[from - 1]) + 6 <= this.room())) size += sizeOf(p2.entries[--from]) + 6;
+    if (!from) return p2;
+    return { ...p2, entries: p2.entries.slice(from), more: true };
+  }
+  // The most a frame to a client takes here.
+  room() {
+    const max = this.o.frameBytes?.();
+    return max === void 0 ? FRAME_ROOM : Math.max(64 * 1024, Math.min(FRAME_ROOM, max - FRAME_SPARE));
+  }
+  // Whether an open link of the session's instance is part way through
+  // sending it whole.
+  coming(h2) {
+    for (const l2 of this.links.get(h2.instance) ?? []) if (this.partial.get(l2)?.has(h2.key)) return true;
+    return false;
+  }
+  // Whether the link a session is on is open.
+  linked(h2) {
+    return this.links.get(h2.instance)?.has(h2.adapter) === true;
+  }
+  /** A session's state as pircd holds it. */
+  state(instance, session) {
+    return this.sessions.get(keyOf2(instance, session))?.state;
+  }
+  /** Every session held. */
+  held() {
+    return [...this.sessions.values()].map((h2) => ({ instance: h2.instance, session: h2.session, state: h2.state }));
+  }
+  /** The manifests of the adapters connected, each once. */
+  agents() {
+    return [...this.manifests.values()];
+  }
+  /** The manifest of an agent instance's adapter, while it is connected. */
+  manifestOf(instance) {
+    const a2 = this.adapters.get(instance);
+    return a2 ? this.manifests.get(a2) : void 0;
+  }
+  /** Whether one of this agent's adapters is connected now. */
+  running(agent) {
+    for (const m2 of this.manifests.values()) if (m2.agent?.id === agent) return true;
+    return false;
+  }
+  /**
+   * An agent's past sessions: asked of one of its adapters, or of its
+   * catalogue, started for it, when none is connected.
+   */
+  pastSessions(list) {
+    return new Promise((done) => {
+      for (const [a2, m2] of this.manifests) if (m2.agent?.id === list.agent && this.adapters.get(a2.instance) === a2) return this.askPast(a2, list, done);
+      if (!this.o.catalogue?.(list.agent)) return done(rejection(NOT_OFFERED, `${list.agent}'s past sessions are listed only while one of its sessions runs`));
+      const timer = setTimeout(() => {
+        const w3 = this.cataloguing.get(list.agent);
+        const at2 = w3?.findIndex((x2) => x2.timer === timer) ?? -1;
+        if (at2 >= 0) w3.splice(at2, 1);
+        done(rejection(INVALID, `${list.agent}'s catalogue did not answer`));
+      }, CATALOGUE_MS);
+      timer.unref?.();
+      const w2 = this.cataloguing.get(list.agent) ?? [];
+      w2.push({ list, done, timer });
+      this.cataloguing.set(list.agent, w2);
+    });
+  }
+  askPast(a2, list, done) {
+    const id = ++this.nextId;
+    this.past.set(id, { adapter: a2, agent: list.agent, done });
+    a2.send({ case: "pastSessionsRequest", value: { id, list } });
+  }
+  // --- Frames for clients ---------------------------------------------------
+  live() {
+    const out = [];
+    for (const [ch, c2] of this.clients) {
+      if (ch.state === "closed") this.clients.delete(ch);
+      else out.push(c2);
+    }
+    return out;
+  }
+  entry(c2, h2) {
+    c2.ch.sendV2(h2.key, host({ case: "session", value: { ref: { instance: h2.instance, session: h2.session }, info: h2.state.info } }));
+  }
+  // Whether an event goes to a subscriber: a child's Appended and Moved
+  // only once it expanded that child.
+  shown(sub, e) {
+    const b2 = e.body;
+    if (b2.case === "appended" || b2.case === "moved") return !b2.value.childId || sub.expanded.has(b2.value.childId);
+    return true;
+  }
+  // What of a numbered event a subscriber is sent: the event, or, for a
+  // child's Appended it is not shown that carries Live, that Live alone
+  // (Live goes to every subscriber); nothing for the rest.
+  sent(sub, w2) {
+    if (this.shown(sub, w2.event)) return w2;
+    const b2 = w2.event.body;
+    if (b2.case !== "appended" || !b2.value.live) return void 0;
+    const event = create(SessionEventSchema, { body: { case: "live", value: b2.value.live } });
+    return { event, size: toBinary(SessionEventSchema, event).length };
+  }
+  // The session whole for a subscriber, made when its turn comes: its
+  // subscription then, if it still has one.
+  whole(c2, h2, reason) {
+    const was = c2.reasons.get(h2.key);
+    if (was === void 0 || !UNPLACED.has(was) || UNPLACED.has(reason)) c2.reasons.set(h2.key, reason);
+    const make = () => {
+      const sub = c2.subs.get(h2.key);
+      const now = this.sessions.get(h2.key);
+      const r2 = c2.reasons.get(h2.key) ?? reason;
+      c2.reasons.delete(h2.key);
+      return sub && now ? this.snapshotFrames(now, sub, r2) : [];
+    };
+    if (c2.ch.sendWhole) c2.ch.sendWhole(h2.key, make);
+    else for (const f2 of make()) c2.ch.sendV2(h2.key, f2);
+  }
+  // Numbered events for a subscriber: as changes, or, when one is of a
+  // later minor than the client knows, the session whole, at most every
+  // NEWER_MS, the events between waiting for it.
+  changes(c2, h2, sub, numbered) {
+    if (sub.newer) return;
+    if (!numbered.some((w2) => {
+      const x2 = this.sent(sub, w2);
+      return x2 && minorOf(x2.event) > c2.minor;
+    })) {
+      for (const f2 of this.changeFrames(h2, sub, numbered)) c2.ch.sendV2(h2.key, f2, true);
+      return;
+    }
+    const whole = () => {
+      sub.newer = void 0;
+      const now = this.sessions.get(h2.key);
+      if (now !== h2 || c2.subs.get(h2.key) !== sub || !this.clients.has(c2.ch)) return;
+      sub.newerAt = this.now();
+      this.whole(c2, h2, NEWER);
+    };
+    const wait = sub.newerAt === void 0 ? 0 : sub.newerAt + NEWER_MS - this.now();
+    if (wait <= 0) return whole();
+    sub.newer = setTimeout(whole, wait);
+    sub.newer.unref?.();
+  }
+  // Changes frames for numbered events: each frame's seq is its last
+  // event's, the events a subscriber is not shown counted but left out.
+  changeFrames(h2, sub, numbered) {
+    const out = [];
+    let events = [];
+    let size = 0;
+    let seq = 0n;
+    const flush = () => {
+      if (events.length) out.push(host({ case: "changes", value: { ref: { instance: h2.instance, session: h2.session }, seq, events } }));
+      events = [];
+      size = 0;
+    };
+    for (const w2 of numbered) {
+      const x2 = this.sent(sub, w2);
+      if (!x2) {
+        if (events.length) seq = w2.seq;
+        continue;
+      }
+      if (events.length && size + x2.size > this.room()) flush();
+      events.push(x2.event);
+      size += x2.size;
+      seq = w2.seq;
+    }
+    flush();
+    return out;
+  }
+  // The session whole for a subscriber, its expanded children's logs with
+  // it, cut into parts when over a frame.
+  snapshotFrames(h2, sub, reason) {
+    const ref = { instance: h2.instance, session: h2.session };
+    const state = clone(SessionStateSchema, h2.state);
+    state.childLeaves = {};
+    for (const id of sub.expanded) {
+      if (id in h2.state.childLeaves) state.childLeaves[id] = h2.state.childLeaves[id];
+      else if (h2.state.children.some((x2) => x2.id === id)) state.childLeaves[id] = "";
+    }
+    state.entries = state.entries.filter((e) => !e.childId || e.childId in state.childLeaves);
+    const most = this.o.snapshotBytes?.();
+    if (most !== void 0) {
+      const children = Object.keys(state.childLeaves).length;
+      trimLog(state, Math.floor(most / 2), HELD_ENTRIES, Math.floor(most / 2 / Math.max(1, children)), CHILD_HELD_ENTRIES);
+    }
+    const frame2 = (s2, more) => host({ case: "snapshot", value: { ref, epoch: this.epoch, seq: h2.seq, reason, state: s2, more } });
+    if (toBinary(HostFrameSchema, frame2(state, false)).length <= this.room()) return [frame2(state, false)];
+    const all = state.entries;
+    const first = clone(SessionStateSchema, state);
+    first.entries = [];
+    const parts = [first];
+    let cur = first;
+    let size = toBinary(SessionStateSchema, first).length;
+    for (const e of all) {
+      const n2 = sizeOf(e) + 6;
+      if (size + n2 > this.room() && (cur === first || cur.entries.length)) {
+        cur = create(SessionStateSchema);
+        parts.push(cur);
+        size = 0;
+      }
+      cur.entries.push(e);
+      size += n2;
+    }
+    return parts.map((s2, i2) => frame2(s2, i2 < parts.length - 1));
+  }
+  /** The frames that bring a stale subscriber up to date (channel.ts, Channel.stale). */
+  stale(ch, instance, session, reason) {
+    const c2 = this.clients.get(ch);
+    const h2 = this.sessions.get(keyOf2(instance, session));
+    const key2 = keyOf2(instance, session);
+    c2?.reasons.delete(key2);
+    const sub = h2 && c2?.subs.get(h2.key);
+    if (!h2 || !sub) return [];
+    return this.snapshotFrames(h2, sub, reason);
+  }
+  reply(c2, clientSeq, key2, result) {
+    c2.ch.sendV2(key2, host({ case: "reply", value: { clientSeq, result } }));
+  }
+  reject(c2, clientSeq, key2, code, message) {
+    this.reply(c2, clientSeq, key2, { case: "rejected", value: rejection(code, message) });
+  }
+  // --- Clients --------------------------------------------------------------
+  /** A client's v2 frame on a channel (ChannelHost.v2): its hello first. */
+  clientFrame(ch, f2) {
+    if (f2.body.case === "hello") return this.hello(ch, f2.body.value);
+    const c2 = this.clients.get(ch);
+    if (!c2 || f2.body.case !== "send") return ch.close(this.o.invalidCode);
+    this.send(c2, f2.body.value);
+  }
+  hello(ch, h2) {
+    if (!h2.models.includes(MODEL) || !ch.client) return ch.close(this.o.invalidCode);
+    const c2 = { ch, name: clientName(ch.client.signingKey), keyHex: hex2(ch.client.signingKey), minor: h2.minor, subs: /* @__PURE__ */ new Map(), left: /* @__PURE__ */ new Set(), reasons: /* @__PURE__ */ new Map() };
+    this.clients.set(ch, c2);
+    ch.sendV2("", host({ case: "welcome", value: { model: MODEL, epoch: this.epoch, pircdVersion: this.o.pircdVersion, minor: MODEL_MINOR, client: c2.name } }));
+    ch.sendV2("", host({ case: "computer", value: this.o.computer() }));
+    for (const s2 of this.sessions.values()) this.entry(c2, s2);
+    ch.sendV2("", host({ case: "listed", value: {} }));
+  }
+  /** The computer changed: every v2 client gets it whole. */
+  /** A session's notice went to the phones: its adapter keeps the number (local Pushed). */
+  pushed(instance, session, number) {
+    this.sessions.get(keyOf2(instance, session))?.adapter.send({ case: "pushed", value: { sessionId: session, number } });
+  }
+  computerChanged() {
+    const comp = this.o.computer();
+    for (const c2 of this.live()) c2.ch.sendV2("", host({ case: "computer", value: clone(ComputerSchema, comp) }));
+  }
+  send(c2, s2) {
+    const b2 = s2.body;
+    if (b2.case === "computer") return this.computer(c2, s2.clientSeq, b2.value);
+    if (!b2.case || !s2.ref) return c2.ch.close(this.o.invalidCode);
+    const key2 = keyOf2(s2.ref.instance, s2.ref.session);
+    const h2 = this.sessions.get(key2);
+    if (b2.case === "unsubscribe") {
+      if (c2.subs.delete(key2)) c2.left.add(key2);
+      c2.reasons.delete(key2);
+      return this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
+    }
+    if (!h2) return this.reject(c2, s2.clientSeq, key2, GONE, this.ended.has(key2) ? "the session has ended" : "no such session");
+    switch (b2.case) {
+      case "subscribe":
+        return this.subscribe(c2, s2.clientSeq, h2, b2.value.from);
+      case "expand": {
+        const sub = c2.subs.get(key2);
+        if (!sub) return this.reject(c2, s2.clientSeq, key2, INVALID, "the session is not subscribed on this channel");
+        if (!b2.value.on) {
+          sub.expanded.delete(b2.value.childId);
+          return this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
+        }
+        const childId = b2.value.childId;
+        if (!h2.state.children.some((x2) => x2.id === childId)) return this.reject(c2, s2.clientSeq, key2, INVALID, "no such child");
+        sub.expanded.add(childId);
+        this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
+        const leaf = h2.state.childLeaves[childId] ?? "";
+        const { entries } = this.fit({ $typeName: "pirc.v2alpha1.Page", upto: leaf, entries: path(h2.state, leaf).entries, more: false });
+        c2.ch.sendV2(key2, host({ case: "childLog", value: { ref: s2.ref, childId, seq: h2.seq, entries, leaf } }), false, true);
+        return;
+      }
+      case "older": {
+        const { upto, limit } = b2.value;
+        if (!upto || limit < 1) return this.reject(c2, s2.clientSeq, key2, INVALID, "an Older names the entry it lacks, and a limit");
+        const held = pageFrom(h2.state, upto, limit);
+        if (held) return this.reply(c2, s2.clientSeq, key2, { case: "older", value: this.fit(held) });
+        if (!this.linked(h2)) return this.reject(c2, s2.clientSeq, key2, BUSY, "the session's agent is reconnecting: ask again in a moment");
+        const id = ++this.nextId;
+        this.history.set(id, { c: c2, clientSeq: s2.clientSeq, key: key2, adapter: h2.adapter });
+        h2.adapter.send({ case: "historyRequest", value: { id, sessionId: h2.session, upto, limit } });
+        return;
+      }
+      case "command":
+        return this.command(c2, s2.clientSeq, h2, b2.value);
+    }
+  }
+  subscribe(c2, clientSeq, h2, from) {
+    const was = c2.subs.get(h2.key);
+    if (!was && c2.subs.size >= MAX_SUBSCRIPTIONS) return this.reject(c2, clientSeq, h2.key, TOO_MANY, `${MAX_SUBSCRIPTIONS} sessions are subscribed on this channel`);
+    const again = !!was || c2.left.delete(h2.key);
+    const sub = { expanded: /* @__PURE__ */ new Set() };
+    c2.subs.set(h2.key, sub);
+    this.reply(c2, clientSeq, h2.key, { case: "done", value: {} });
+    const caught = !!from && from.epoch === this.epoch && from.seq >= h2.base && from.seq <= h2.seq;
+    const reason = !from || !from.epoch ? NEW : from.epoch !== this.epoch ? EPOCH : from.seq > h2.seq ? NEW : from.seq < h2.reset ? ADAPTER : WINDOW;
+    if (again) return this.whole(c2, h2, caught ? NEW : reason);
+    if (caught) return this.changes(c2, h2, sub, h2.window.filter((w2) => w2.seq > from.seq));
+    this.whole(c2, h2, reason);
+  }
+  command(c2, clientSeq, h2, cmd) {
+    this.run(h2, cmd, {
+      key: c2.ch.client.signingKey,
+      name: c2.name,
+      done: (r2) => {
+        if (c2.ch.state === "closed") return;
+        if (r2.$typeName === "pirc.v2alpha1.Rejection") this.reply(c2, clientSeq, h2.key, { case: "rejected", value: r2 });
+        else this.reply(c2, clientSeq, h2.key, { case: "command", value: r2 });
+      }
+    });
+  }
+  /**
+   * A command for a session from a client of either protocol (today's
+   * clients' through derive.ts): checked, run once per device and
+   * idempotency key, the first answer to a request winning; the reply goes
+   * to `from.done` once.
+   */
+  sessionCommand(instance, session, cmd, from) {
+    const h2 = this.sessions.get(keyOf2(instance, session));
+    if (!h2) return from.done(rejection(GONE, this.ended.has(keyOf2(instance, session)) ? "the session has ended" : "no such session"));
+    this.run(h2, cmd, from);
+  }
+  run(h2, cmd, from) {
+    const accepted2 = this.o.accepted;
+    if (accepted2) {
+      const given = cmd;
+      const done = from.done;
+      from = { ...from, done: (r2) => {
+        if (r2.$typeName !== "pirc.v2alpha1.Rejection" && r2.body.case !== "rejection") accepted2(h2.instance, h2.session, given);
+        done(r2);
+      } };
+    }
+    const keyHex = hex2(from.key);
+    const dedupe = cmd.idempotencyKey ? `${keyHex}
+${h2.key}
+${cmd.idempotencyKey}` : void 0;
+    if (!cmd.idempotencyKey && cmd.body.case !== "upload") {
+      cmd = clone(SessionCommandSchema, cmd);
+      cmd.idempotencyKey = randomBytes2(16).toString("hex");
+    }
+    const no = (code, why) => from.done(rejection(code, why));
+    this.expire();
+    if (dedupe) {
+      let done = this.replies.get(dedupe);
+      if (done && cmd.body.case === "upload") {
+        const u2 = cmd.body.value;
+        const held = this.uploads.get(`${keyHex}
+${u2.ref}`);
+        if (!held || held.received < Number(u2.offset) + u2.data.length) {
+          this.replies.delete(dedupe);
+          done = void 0;
+        }
+      }
+      if (done) return from.done(done.reply);
+      const p3 = this.waiting.get(dedupe);
+      if (p3) return void p3.waiters.push(from.done);
+    }
+    const b2 = cmd.body;
+    if (b2.case === "prompt" && cmd.idempotencyKey) {
+      const e = h2.state.entries.find((x2) => x2.kind.case === "user" && x2.kind.value.idempotencyKey === cmd.idempotencyKey && (x2.kind.value.client === from.name || x2.kind.value.client === ""));
+      if (e) {
+        for (const a2 of b2.value.attachments) if (a2.ref && !this.uploads.get(`${keyHex}
+${a2.ref}`)?.prompting) this.dropUpload(`${keyHex}
+${a2.ref}`);
+        return from.done(create(SessionReplySchema, { body: { case: "accepted", value: { entryId: e.id } } }));
+      }
+    }
+    if (b2.case === "upload") return this.upload(keyHex, dedupe, b2.value, from.done);
+    if (b2.case === "read") return this.read(h2, b2.value.at, from.done);
+    if (!this.linked(h2)) return no(BUSY, "the session's agent is reconnecting: send it again in a moment");
+    let answer;
+    let uploads;
+    if (b2.case === "answer") {
+      const a2 = b2.value;
+      const req = h2.state.requests.find((r2) => r2.id === a2.requestId);
+      if (!req) return no(h2.closed.has(a2.requestId) ? CONFLICT : INVALID, h2.closed.has(a2.requestId) ? "already answered" : "no such request");
+      if (req.atComputer) return no(NOT_OFFERED, "this request is answered at the computer");
+      if (a2.revision !== req.revision) return no(CONFLICT, "the request changed: answer its new revision");
+      if (h2.answering.has(a2.requestId)) return no(BUSY, "another answer is with the agent: send yours again if the request stays open");
+      answer = a2.requestId;
+    }
+    if (b2.case === "prompt" && b2.value.attachments.some((x2) => x2.ref || x2.path)) {
+      cmd = clone(SessionCommandSchema, cmd);
+      const p3 = cmd.body.value;
+      const files = (h2.adapter.version ?? 4) >= LOCAL_FILES;
+      let inline = 0;
+      uploads = [];
+      for (const att of p3.attachments) {
+        att.path = "";
+        if (!att.ref) continue;
+        const k2 = `${keyHex}
+${att.ref}`;
+        const u2 = this.uploads.get(k2);
+        if (!u2) continue;
+        if (!u2.done) return no(INVALID, `the upload ${att.ref} is not whole yet`);
+        if (u2.prompting) return no(BUSY, `a prompt with the upload ${att.ref} is with the agent: send yours again once it is answered`);
+        const file = join5(u2.dir, ".part");
+        if (files && (!att.mediaType.startsWith("image/") || inline + u2.size > INLINE_MAX)) att.path = file;
+        else {
+          inline += u2.size;
+          if (inline > INLINE_MAX) return no(INVALID, `this agent's PiRC takes ${INLINE_MAX >> 20} MiB of attachments at most: update it for more`);
+          try {
+            att.inline = readFileSync4(file);
+          } catch (e) {
+            this.dropUpload(k2);
+            return no(INVALID, `the upload ${att.ref} is gone: send it again (${e instanceof Error ? e.message : String(e)})`);
+          }
+        }
+        uploads.push(k2);
+      }
+      for (const k2 of uploads) {
+        const u2 = this.uploads.get(k2);
+        u2.prompting = true;
+        u2.at = this.now();
+      }
+    }
+    const id = ++this.nextId;
+    const p2 = { held: h2, adapter: h2.adapter, id, waiters: [from.done], dedupe, answer, uploads };
+    this.pending.set(id, p2);
+    if (dedupe) this.waiting.set(dedupe, p2);
+    if (answer) h2.answering.set(answer, id);
+    h2.adapter.send({ case: "command", value: { id, sessionId: h2.session, clientKey: from.key, client: from.name, command: cmd } });
+  }
+  // --- Read marks -------------------------------------------------------------
+  // A session's read mark is its conversation's: the agent's session ID,
+  // which a resume keeps, else its ID here.
+  static readKey(session, info) {
+    return info?.sessionId || session;
+  }
+  // The info as clients get it: with what the session is doing, and its
+  // read mark, one seeded at its latest message (or 1, before one) the
+  // first time it is seen.
+  stamp(session, info, doing) {
+    if (!info) return;
+    info.doing = doing;
+    const reads = this.o.reads;
+    if (!reads) return;
+    const key2 = _ModelHost.readKey(session, info);
+    let at2 = reads.get(key2);
+    if (at2 === void 0) {
+      at2 = info.latest?.at || 1n;
+      reads.set(key2, at2);
+    }
+    info.readAt = at2;
+  }
+  // Read up to `at`: every session of the conversation told, as an info
+  // event, so that each client's list and every channel's copy have it.
+  read(h2, at2, done) {
+    const reads = this.o.reads;
+    if (!reads) return done(rejection(NOT_OFFERED, "this computer keeps no read marks"));
+    if (at2 < 1n) return done(rejection(INVALID, "a read mark is a message's time"));
+    const key2 = _ModelHost.readKey(h2.session, h2.state.info);
+    if (reads.set(key2, at2)) {
+      for (const x2 of [...this.sessions.values()]) {
+        if (!x2.state.info || _ModelHost.readKey(x2.session, x2.state.info) !== key2) continue;
+        const info = clone(SessionInfoSchema, x2.state.info);
+        info.readAt = at2;
+        this.events(x2, [create(SessionEventSchema, { body: { case: "info", value: info } })]);
+      }
+    }
+    done(create(SessionReplySchema, { body: { case: "accepted", value: {} } }));
+  }
+  // A command's reply, to every send that waits on it; kept for a resend
+  // when something ran (from the adapter, not a rejection).
+  settle(p2, reply, fromAdapter) {
+    if (p2.dedupe) this.waiting.delete(p2.dedupe);
+    const ran = fromAdapter && reply.body.case !== "rejection";
+    if (p2.answer && !ran && p2.held.answering.get(p2.answer) === p2.id) p2.held.answering.delete(p2.answer);
+    if (ran && p2.dedupe) this.replies.set(p2.dedupe, { reply, at: this.now() });
+    for (const k2 of p2.uploads ?? []) {
+      const u2 = this.uploads.get(k2);
+      if (!u2) continue;
+      u2.prompting = false;
+      u2.at = this.now();
+      if (ran) this.dropUpload(k2);
+    }
+    for (const w2 of p2.waiters) w2(reply);
+  }
+  // A part of an upload, written to its file as it comes. Parts come in
+  // order; one already held (sent again, its reply lost) is accepted
+  // again, and offset 0 starts the upload afresh.
+  upload(keyHex, dedupe, u2, done) {
+    const key2 = `${keyHex}
+${u2.ref}`;
+    const bad = (why) => done(rejection(INVALID, why));
+    const accepted2 = () => {
+      const reply = create(SessionReplySchema, { body: { case: "accepted", value: {} } });
+      if (dedupe) this.replies.set(dedupe, { reply, at: this.now() });
+      done(reply);
+    };
+    if (!u2.ref || u2.data.length > UPLOAD_PART_MAX) return bad(`an upload's parts are ${UPLOAD_PART_MAX / 1024} KiB at most`);
+    let held = this.uploads.get(key2);
+    if (u2.offset === 0n) {
+      if (u2.size > BigInt(UPLOAD_MAX)) return bad(`an upload is ${UPLOAD_MAX >> 20} MiB at most`);
+      if (held?.prompting) return done(rejection(BUSY, "a prompt with this upload is with the agent: start it again once it is answered"));
+      this.dropUpload(key2);
+      const mine = [...this.uploads].filter(([k2]) => k2.startsWith(`${keyHex}
+`));
+      const over = mine.reduce((n2, [, x2]) => n2 + x2.size, 0) + Number(u2.size) - UPLOAD_MAX;
+      const many = mine.length + 1 - UPLOADS_HELD;
+      if (over > 0 || many > 0) {
+        const go = [];
+        let freed = 0;
+        for (const [k2, x2] of [...mine.filter(([, x3]) => !x3.done), ...mine.filter(([, x3]) => x3.done && !x3.prompting)]) {
+          if (freed >= over && go.length >= many) break;
+          go.push(k2);
+          freed += x2.size;
+        }
+        if (freed < over || go.length < many) return done(rejection(TOO_MANY, `uploads waiting for a prompt are ${UPLOAD_MAX >> 20} MiB at most together: send the prompt first`));
+        for (const k2 of go) this.dropUpload(k2);
+      }
+      let dir;
+      try {
+        const root = this.o.uploadsDir?.() ?? join5(attachmentsBase(), ".pircd");
+        mkdirSync5(root, { recursive: true, mode: 448 });
+        this.sweepUploads(root);
+        let coming = Number(u2.size);
+        for (const x2 of this.uploads.values()) coming += x2.size - x2.received;
+        const free = (this.o.diskFree ?? diskFree)(root);
+        if (free - coming < DISK_SPARE) return bad(`the computer's disk has ${mib(free)} free, not enough for ${mib(Number(u2.size))}`);
+        dir = mkdtempSync(join5(root, "u-"));
+        held = { dir, fd: openSync3(join5(dir, ".part"), "wx", 384), received: 0, size: Number(u2.size), name: u2.name, mediaType: u2.mediaType, done: false, at: this.now() };
+      } catch (e) {
+        if (dir) rmSync3(dir, { recursive: true, force: true });
+        return bad(`the computer cannot save the upload: ${e instanceof Error ? e.message : String(e)}`);
+      }
+      this.uploads.set(key2, held);
+      this.uploadTimer ??= this.idleUploads();
+    }
+    if (!held) return bad("the computer holds no such upload: send it again from offset 0");
+    if (u2.offset > 0n && u2.data.length > 0 && Number(u2.offset) + u2.data.length <= held.received) {
+      held.at = this.now();
+      return accepted2();
+    }
+    if (held.done || Number(u2.offset) !== held.received) return bad(`the upload has ${held.received} bytes: its next part starts there`);
+    if (held.received + u2.data.length > held.size) return bad("more than the upload's size");
+    try {
+      for (let n2 = 0; n2 < u2.data.length; ) n2 += writeSync3(held.fd, u2.data, n2);
+    } catch (e) {
+      this.dropUpload(key2);
+      return bad(e.code === "ENOSPC" ? "the computer's disk is full" : `the computer cannot save the upload: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    held.received += u2.data.length;
+    held.at = this.now();
+    if (u2.last) {
+      if (held.received !== held.size) return bad("the upload's parts do not add up to its size");
+      const fd = held.fd;
+      held.fd = void 0;
+      held.done = true;
+      try {
+        closeSync3(fd);
+      } catch (e) {
+        this.dropUpload(key2);
+        return bad(`the computer cannot save the upload: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    accepted2();
+  }
+  // An upload let go, its file gone.
+  dropUpload(key2) {
+    const u2 = this.uploads.get(key2);
+    if (!u2) return;
+    this.uploads.delete(key2);
+    try {
+      if (u2.fd !== void 0) closeSync3(u2.fd);
+      rmSync3(u2.dir, { recursive: true, force: true });
+    } catch (e) {
+      this.o.log(`upload: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  // Idle uploads dropped every minute while any is held, with no command
+  // needed to notice them.
+  idleUploads() {
+    const t2 = setTimeout(() => {
+      this.uploadTimer = void 0;
+      this.expireUploads();
+      if (this.uploads.size) this.uploadTimer = this.idleUploads();
+    }, 6e4);
+    t2.unref();
+    return t2;
+  }
+  expireUploads() {
+    const idle = this.now() - UPLOAD_IDLE_MS2;
+    for (const [k2, u2] of this.uploads) if (u2.at < idle && !u2.prompting) this.dropUpload(k2);
+  }
+  // What an earlier pircd left (it stopped, or handed over, holding
+  // uploads), gone once idle as long as its own would be.
+  sweepUploads(root) {
+    if (this.uploadsSwept) return;
+    this.uploadsSwept = true;
+    const held = new Set([...this.uploads.values()].map((u2) => u2.dir));
+    for (const name of readdirSync3(root)) {
+      const dir = join5(root, name);
+      if (!name.startsWith("u-") || held.has(dir)) continue;
+      try {
+        const at2 = Math.max(statSync2(dir).mtimeMs, statSync2(join5(dir, ".part"), { throwIfNoEntry: false })?.mtimeMs ?? 0);
+        if (Date.now() - at2 > UPLOAD_IDLE_MS2) rmSync3(dir, { recursive: true, force: true });
+      } catch {
+      }
+    }
+  }
+  expire() {
+    const old = this.now() - DEDUPE_MS;
+    for (const [k2, r2] of this.replies) {
+      if (r2.at >= old) break;
+      this.replies.delete(k2);
+    }
+    this.expireUploads();
+  }
+  computer(c2, clientSeq, r2) {
+    if (!this.o.computerRequest) return this.reject(c2, clientSeq, "", NOT_OFFERED, "this computer takes no requests yet");
+    void this.o.computerRequest(r2, c2.name).then(
+      (out) => {
+        if (c2.ch.state === "closed") return;
+        if (out.$typeName === "pirc.v2alpha1.Rejection") return this.reply(c2, clientSeq, "", { case: "rejected", value: out });
+        this.reply(c2, clientSeq, "", out.body.case ? { case: "computer", value: out } : { case: "done", value: {} });
+      },
+      (e) => this.reject(c2, clientSeq, "", INVALID, e.message)
+    );
+  }
+};
+function doingOf(s2) {
+  let call;
+  for (const id of Object.keys(s2.live?.tools ?? {})) {
+    const e = findEntry(s2, id);
+    if (e && !e.childId && e.kind.case === "call" && (!call || e.at > call.at)) call = e;
+  }
+  if (call?.kind.case !== "call") return void 0;
+  const c2 = call.kind.value;
+  return create(DoingSchema, { kind: c2.kind, summary: [...c2.summary || c2.name].slice(0, DOING_CHARS).join("") });
+}
+function sameDoing(a2, b2) {
+  return a2 === b2 || !!a2 && !!b2 && equals(DoingSchema, a2, b2);
+}
+
 // extension/src/hosted.ts
 var ENDED_FILE = "ended";
 var RESCAN_MS = 1e4;
 var LATE_LOG_MS = 1e3;
 var HOSTED_PAYLOAD_BYTES = FRAME_MAX - 4096;
-var utf83 = new TextEncoder();
+var utf84 = new TextEncoder();
 var Hosted = class _Hosted {
   constructor(e2e, noise2, info, keys, dir, sink, rescanMs) {
     this.e2e = e2e;
@@ -12902,7 +16856,7 @@ var Hosted = class _Hosted {
     const end = !ours ? { kind: "left" } : conflict !== void 0 ? { kind: "conflict", counter: conflict } : { kind: "removed" };
     if (ours) {
       try {
-        writeFileSync3(join4(this.dir, ENDED_FILE), end.kind + "\n", { mode: 384 });
+        writeFileSync4(join6(this.dir, ENDED_FILE), end.kind + "\n", { mode: 384 });
       } catch {
       }
     }
@@ -12964,7 +16918,7 @@ var Hosted = class _Hosted {
     return o2;
   }
   publish(list) {
-    this.conn.send(create(FrameSchema, { body: { case: "publishList", value: { requestId: randomBytes2(8).toString("hex"), list } } }));
+    this.conn.send(create(FrameSchema, { body: { case: "publishList", value: { requestId: randomBytes3(8).toString("hex"), list } } }));
   }
   newer(list) {
     this.sink.log(`list version ${list.counter}`);
@@ -12981,8 +16935,8 @@ var Hosted = class _Hosted {
   newestList() {
     return this.lists.newest;
   }
-  offerList(bytes) {
-    return this.take(this.lists.offer(bytes), true);
+  offerList(bytes2) {
+    return this.take(this.lists.offer(bytes2), true);
   }
   listed() {
     return !this.over;
@@ -12996,6 +16950,10 @@ var Hosted = class _Hosted {
   /** The channels open, for status. */
   get channelCount() {
     return this.channels.size;
+  }
+  /** The most bytes a message to a client may take. */
+  get maxPayloadBytes() {
+    return HOSTED_PAYLOAD_BYTES;
   }
   sendFrame(f2) {
     return this.conn.send(f2);
@@ -13021,6 +16979,15 @@ var Hosted = class _Hosted {
   log(msg) {
     this.sink.log(msg);
   }
+  get models() {
+    return this.sink.model ? [MODEL] : void 0;
+  }
+  v2(ch, f2) {
+    this.sink.model?.clientFrame(ch, f2);
+  }
+  v2Stale(ch, instanceId, sessionId, reason) {
+    return this.sink.model?.stale(ch, instanceId, sessionId, reason) ?? [];
+  }
   // --- Sessions ---------------------------------------------------------
   instanceOf(live) {
     return live.instanceId ?? this.sink.instanceId;
@@ -13030,8 +16997,8 @@ var Hosted = class _Hosted {
   }
   /** A session's message, to every channel that wants it. */
   broadcast(sessionId, m2, instanceId = this.sink.instanceId) {
-    const bytes = m2 instanceof Uint8Array ? m2 : toBinary(SessionMessageSchema, m2);
-    for (const ch of this.channels.ready) ch.broadcast(instanceId, sessionId, bytes);
+    const bytes2 = m2 instanceof Uint8Array ? m2 : toBinary(SessionMessageSchema, m2);
+    for (const ch of this.channels.ready) ch.broadcast(instanceId, sessionId, bytes2);
   }
   ordering() {
     const now = BigInt(Date.now());
@@ -13048,7 +17015,7 @@ var Hosted = class _Hosted {
     if (this.over || this.status.kind !== "ready" || !newest) return false;
     const a2 = live.announcement();
     for (const ch of this.channels.ready) this.sendAnnouncement(ch, live);
-    const slot = { accountId: this.accountId, computerKey: this.keys.signingKey, sessionId: utf83.encode(live.sessionId) };
+    const slot = { accountId: this.accountId, computerKey: this.keys.signingKey, sessionId: utf84.encode(live.sessionId) };
     const list = { counter: newest.counter, devices: newest.body.devices };
     const name = a2.name || a2.firstPrompt;
     const notice = a2.notice;
@@ -13089,26 +17056,26 @@ var Hosted = class _Hosted {
   }
 };
 function details(a2) {
-  const shown = (latestMessage2) => toBinary(
+  const shown2 = (latestMessage2) => toBinary(
     SessionAnnouncementSchema,
     create(SessionAnnouncementSchema, { ...a2, name: "", cwd: "", hostname: "", firstPrompt: "", questions: [], notice: void 0, latestMessage: latestMessage2 })
   );
-  const whole = shown(a2.latestMessage);
-  return whole.length <= DETAILS_MAX_BYTES || !a2.latestMessage ? whole : shown(void 0);
+  const whole = shown2(a2.latestMessage);
+  return whole.length <= DETAILS_MAX_BYTES || !a2.latestMessage ? whole : shown2(void 0);
 }
 
 // extension/src/launch.ts
 import { execFile } from "node:child_process";
-import { accessSync as accessSync2, constants as constants2, existsSync, statSync as statSync2 } from "node:fs";
+import { accessSync as accessSync2, constants as constants3, existsSync as existsSync2, statSync as statSync4 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { basename, join as join6 } from "node:path";
+import { basename as basename2, join as join8 } from "node:path";
 
 // extension/src/place.ts
 import { createConnection } from "node:net";
 
 // relay-client/keys.ts
-import { createPrivateKey as createPrivateKey2, createPublicKey as createPublicKey2, generateKeyPairSync, randomBytes as randomBytes3, sign as sign2 } from "node:crypto";
-import { linkSync as linkSync3, mkdirSync as mkdirSync4, readFileSync as readFileSync4, unlinkSync as unlinkSync3, writeFileSync as writeFileSync4 } from "node:fs";
+import { createPrivateKey as createPrivateKey2, createPublicKey as createPublicKey2, generateKeyPairSync, randomBytes as randomBytes4, sign as sign2 } from "node:crypto";
+import { linkSync as linkSync4, mkdirSync as mkdirSync6, readFileSync as readFileSync5, unlinkSync as unlinkSync3, writeFileSync as writeFileSync5 } from "node:fs";
 import { dirname as dirname4 } from "node:path";
 function fromPem(pem) {
   const privateKey = createPrivateKey2(pem);
@@ -13118,22 +17085,22 @@ function fromPem(pem) {
   const jwk = createPublicKey2(privateKey).export({ format: "jwk" });
   return { privateKey, publicKey: new Uint8Array(Buffer.from(jwk.x, "base64url")) };
 }
-function loadOrCreateKey(path) {
+function loadOrCreateKey(path2) {
   try {
-    return fromPem(readFileSync4(path, "utf8"));
+    return fromPem(readFileSync5(path2, "utf8"));
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
   }
-  mkdirSync4(dirname4(path), { recursive: true, mode: 448 });
+  mkdirSync6(dirname4(path2), { recursive: true, mode: 448 });
   const { privateKey } = generateKeyPairSync("ed25519");
   const pem = privateKey.export({ format: "pem", type: "pkcs8" });
-  const tmp = `${path}.${process.pid}.${randomBytes3(4).toString("hex")}`;
-  writeFileSync4(tmp, pem, { flag: "wx", mode: 384 });
+  const tmp = `${path2}.${process.pid}.${randomBytes4(4).toString("hex")}`;
+  writeFileSync5(tmp, pem, { flag: "wx", mode: 384 });
   try {
-    linkSync3(tmp, path);
+    linkSync4(tmp, path2);
   } catch (e) {
     if (e.code !== "EEXIST") throw e;
-    return fromPem(readFileSync4(path, "utf8"));
+    return fromPem(readFileSync5(path2, "utf8"));
   } finally {
     unlinkSync3(tmp);
   }
@@ -13161,11 +17128,11 @@ function relayURL(url) {
 }
 var MAX_STRING_BYTES = 128;
 function cutUtf8(s2, max = MAX_STRING_BYTES) {
-  const bytes = new TextEncoder().encode(s2);
-  if (bytes.length <= max) return s2;
+  const bytes2 = new TextEncoder().encode(s2);
+  if (bytes2.length <= max) return s2;
   let end = max;
-  while (end > 0 && (bytes[end] & 192) === 128) end--;
-  return new TextDecoder().decode(bytes.subarray(0, end));
+  while (end > 0 && (bytes2[end] & 192) === 128) end--;
+  return new TextDecoder().decode(bytes2.subarray(0, end));
 }
 var REFUSALS = /* @__PURE__ */ new Set([
   1 /* UNAUTHENTICATED */,
@@ -13213,13 +17180,13 @@ var RelayConnection = class {
   // Sends a frame if logged in; false when it could not be sent.
   send(frame2) {
     if (this.state.kind !== "ready" || this.ws?.readyState !== wrapper_default.OPEN) return false;
-    const bytes = toBinary(FrameSchema2, frame2);
-    if (bytes.length > this.state.maxFrameBytes) return false;
+    const bytes2 = toBinary(FrameSchema2, frame2);
+    if (bytes2.length > this.state.maxFrameBytes) return false;
     if (this.ws.bufferedAmount > 16 * this.state.maxFrameBytes) {
       this.retry("relay is not reading");
       return false;
     }
-    this.ws.send(bytes);
+    this.ws.send(bytes2);
     return true;
   }
   // Runs one of the caller's callbacks, keeping its errors from us.
@@ -13369,15 +17336,15 @@ var RelayConnection = class {
 };
 
 // extension/src/rex.ts
-import { accessSync, constants, statSync } from "node:fs";
-import { join as join5 } from "node:path";
+import { accessSync, constants as constants2, statSync as statSync3 } from "node:fs";
+import { join as join7 } from "node:path";
 var REX_BACKGROUND = "pirc";
 function rexBin(env, find = onPath) {
   if (env.REX_BIN_DIR?.startsWith("/")) {
-    const own = join5(env.REX_BIN_DIR, "rex");
+    const own = join7(env.REX_BIN_DIR, "rex");
     try {
-      accessSync(own, constants.X_OK);
-      if (statSync(own).isFile()) return own;
+      accessSync(own, constants2.X_OK);
+      if (statSync3(own).isFile()) return own;
     } catch {
     }
   }
@@ -13436,16 +17403,16 @@ async function rexStarted(run2, rex, env, server, block, wait) {
 }
 
 // extension/src/place.ts
-function herdrSession(path) {
+function herdrSession(path2) {
   const open = /* @__PURE__ */ new Set();
   let n2 = 0;
   let closed = false;
   return {
     ask(method, params) {
       const id = `pirc-${++n2}`;
-      return new Promise((resolve2, reject) => {
-        if (closed) return reject(new Error("herdr did not answer in time"));
-        const socket = createConnection(path);
+      return new Promise((resolve2, reject2) => {
+        if (closed) return reject2(new Error("herdr did not answer in time"));
+        const socket = createConnection(path2);
         open.add(socket);
         let buf = "";
         let done = false;
@@ -13454,7 +17421,7 @@ function herdrSession(path) {
           done = true;
           open.delete(socket);
           socket.destroy();
-          if (err) reject(err);
+          if (err) reject2(err);
           else resolve2(result);
         };
         socket.setEncoding("utf8");
@@ -13502,13 +17469,13 @@ function runsPi(command, env) {
     )
   );
 }
-function onPath(name, path = "") {
-  for (const dir of path.split(":")) {
+function onPath(name, path2 = "") {
+  for (const dir of path2.split(":")) {
     if (!dir.startsWith("/")) continue;
-    const file = join6(dir, name);
+    const file = join8(dir, name);
     try {
-      accessSync2(file, constants2.X_OK);
-      if (statSync2(file).isFile()) return file;
+      accessSync2(file, constants3.X_OK);
+      if (statSync4(file).isFile()) return file;
     } catch {
     }
   }
@@ -13518,7 +17485,7 @@ async function runnable(command, env = process.env, check = runsPi) {
   const [runtime, entry, ...rest] = command;
   const tries = [command];
   if (runtime && entry && !rest.length) {
-    const named2 = onPath(basename(runtime), env.PATH);
+    const named2 = onPath(basename2(runtime), env.PATH);
     if (named2 && named2 !== runtime) tries.push([named2, entry]);
     tries.push([entry]);
   }
@@ -13539,14 +17506,14 @@ async function runnable(command, env = process.env, check = runsPi) {
 function launchFolder(cwd, home = homedir2()) {
   const given = cwd.trim();
   if (!given) return { problem: "no folder given" };
-  const path = given === "~" ? home : given.startsWith("~/") ? join6(home, given.slice(2)) : given;
-  if (!path.startsWith("/")) return { problem: `not a full path: ${given}` };
+  const path2 = given === "~" ? home : given.startsWith("~/") ? join8(home, given.slice(2)) : given;
+  if (!path2.startsWith("/")) return { problem: `not a full path: ${given}` };
   try {
-    if (!statSync2(path).isDirectory()) return { problem: `not a folder: ${path}` };
+    if (!statSync4(path2).isDirectory()) return { problem: `not a folder: ${path2}` };
   } catch {
-    return { problem: `no such folder: ${path}` };
+    return { problem: `no such folder: ${path2}` };
   }
-  return { path };
+  return { path: path2 };
 }
 function launchName(name) {
   return name.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, 64);
@@ -13556,16 +17523,16 @@ function launchName(name) {
 import { execFile as execFile2 } from "node:child_process";
 var RELEASE_CHECK_MS = 6 * 60 * 60 * 1e3;
 var DAY_MS = 24 * 60 * 60 * 1e3;
-var exec = (cmd, args, env = process.env) => new Promise((resolve2, reject) => {
-  execFile2(cmd, args, { env, timeout: 12e4, encoding: "utf8" }, (err, out, stderr) => err ? reject(new Error(`${cmd} ${args[0] ?? ""}: ${(stderr || err.message).trim()}`)) : resolve2(out));
+var exec = (cmd, args, env = process.env) => new Promise((resolve2, reject2) => {
+  execFile2(cmd, args, { env, timeout: 12e4, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error(`${cmd} ${args[0] ?? ""}: ${(stderr || err.message).trim()}`)) : resolve2(out));
 });
-function newerRelease(latest, loaded2) {
-  const parse = (v2) => {
+function newerRelease(latest2, loaded2) {
+  const parse2 = (v2) => {
     const m2 = /^(\d+)\.(\d+)\.(\d+)(-[^+]*)?(\+.*)?$/.exec(v2.trim());
     return m2 ? { n: [Number(m2[1]), Number(m2[2]), Number(m2[3])], pre: m2[4] !== void 0 } : void 0;
   };
-  const a2 = parse(latest);
-  const b2 = parse(loaded2);
+  const a2 = parse2(latest2);
+  const b2 = parse2(loaded2);
   if (!a2 || !b2 || a2.pre) return false;
   for (let i2 = 0; i2 < 3; i2++) if (a2.n[i2] !== b2.n[i2]) return a2.n[i2] > b2.n[i2];
   return b2.pre;
@@ -13608,7 +17575,7 @@ function parseLaunch(v2) {
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
 var runTool = (cmd, args, env) => new Promise(
-  (resolve2, reject) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out))
+  (resolve2, reject2) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out))
 );
 var Launching = class {
   constructor(o2 = {}) {
@@ -13623,8 +17590,8 @@ var Launching = class {
   // Whether a Rex server answers, by Rex's command and server: when last
   // asked, and the answer.
   rexUp = /* @__PURE__ */ new Map();
-  find(name, path) {
-    return (this.o.find ?? onPath)(name, path);
+  find(name, path2) {
+    return (this.o.find ?? onPath)(name, path2);
   }
   // rex: Rex's command when a Rex server answers, for a background session.
   method(s2, r2, rex) {
@@ -13853,15 +17820,15 @@ var Launching = class {
   command(s2, r2, req) {
     const group = r2.rex ? { kind: "rex", server: r2.rex.server, session: r2.rex.session, sessionId: r2.rex.sessionId, block: r2.rex.block, window: r2.rex.window } : r2.tmux ? { kind: "tmux", socket: r2.tmux.socket, session: r2.tmux.session, window: r2.tmux.window } : r2.herdr ? { kind: "herdr", socket: r2.herdr.socket, workspace: r2.herdr.workspace } : null;
     const input = JSON.stringify({ v: 1, cwd: req.cwd, command: r2.command, env: req.env, name: req.name, group }) + "\n";
-    const spawn = this.o.spawn ?? spawnChild;
+    const spawn3 = this.o.spawn ?? spawnChild;
     const env = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.home };
     for (const k2 of ["USER", "LANG", "TMPDIR", "PIRC_CONFIG"]) if (process.env[k2]) env[k2] = process.env[k2];
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve2, reject2) => {
       let child;
       try {
-        child = spawn(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
+        child = spawn3(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
       } catch (e) {
-        return reject(new Error(`the launch command could not be run: ${e.message}`));
+        return reject2(new Error(`the launch command could not be run: ${e.message}`));
       }
       let err = "";
       let done = false;
@@ -13871,7 +17838,7 @@ var Launching = class {
         done = true;
         clearTimeout(timer);
         child.stderr?.destroy();
-        if (e) reject(e);
+        if (e) reject2(e);
         else resolve2();
       };
       child.stderr?.setEncoding("utf8");
@@ -13913,21 +17880,1807 @@ function folder(cwd) {
 function vars(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
 }
-var sleep = (ms) => new Promise((r2) => setTimeout(r2, ms));
+var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
 
-// protocol/gen/pirc/local/v1alpha1/local_pb.ts
-var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL3YxYWxwaGExL2xvY2FsLnByb3RvEhNwaXJjLmxvY2FsLnYxYWxwaGExIpAECgdQaUZyYW1lEi0KBWhlbGxvGAEgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5QaUhlbGxvSAASKQoEcGluZxgCIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYAyABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABI0CgZzdGF0dXMYBCABKAsyIi5waXJjLmxvY2FsLnYxYWxwaGExLlN0YXR1c1JlcXVlc3RIABIxCghhbm5vdW5jZRgFIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuQW5ub3VuY2VIABI4CgxzZXNzaW9uX2dvbmUYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlNlc3Npb25Hb25lSAASMwoJYnJvYWRjYXN0GAcgASgLMh4ucGlyYy5sb2NhbC52MWFscGhhMS5Ccm9hZGNhc3RIABIrCgVyZXBseRgIIAEoCzIaLnBpcmMubG9jYWwudjFhbHBoYTEuUmVwbHlIABI+Cg9hY2NvdW50X2NoYW5nZWQYCSABKAsyIy5waXJjLmxvY2FsLnYxYWxwaGExLkFjY291bnRDaGFuZ2VkSAASMwoGcmVwb3J0GAogASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnRIAEIGCgRraW5kIsIDCgpQaXJjZEZyYW1lEjQKB3dlbGNvbWUYASABKAsyIS5waXJjLmxvY2FsLnYxYWxwaGExLlBpcmNkV2VsY29tZUgAEi8KB3JlZnVzZWQYAiABKAsyHC5waXJjLmxvY2FsLnYxYWxwaGExLlJlZnVzZWRIABIpCgRwaW5nGAMgASgLMhkucGlyYy5sb2NhbC52MWFscGhhMS5QaW5nSAASKQoEcG9uZxgEIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUG9uZ0gAEikKBHN0b3AYBSABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlN0b3BIABIyCgZzdGF0dXMYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlBpcmNkU3RhdHVzSAASMAoFcmVsYXkYByABKAsyHy5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5U3RhdGVIABIvCgdyZXF1ZXN0GAggASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5SZXF1ZXN0SAASLQoGcHVzaGVkGAkgASgLMhsucGlyYy5sb2NhbC52MWFscGhhMS5QdXNoZWRIAEIGCgRraW5kInAKB1BpSGVsbG8SEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SEwoLaW5zdGFuY2VfaWQYAyABKAkSGQoRZXh0ZW5zaW9uX3ZlcnNpb24YBCABKAkSCwoDcGlkGAUgASgNIoEBCgxQaXJjZFdlbGNvbWUSDwoHdmVyc2lvbhgBIAEoDRISCgphY2NvdW50X2lkGAIgASgMEhMKC3NpZ25pbmdfa2V5GAMgASgMEhUKDXBpcmNkX3ZlcnNpb24YBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSCwoDcGlkGAYgASgNIkMKB1JlZnVzZWQSEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SDgoGcmVhc29uGAMgASgJIhIKBFBpbmcSCgoCaWQYASABKAQiEgoEUG9uZxIKCgJpZBgBIAEoBCJHCgRTdG9wEi8KBnJlYXNvbhgBIAEoDjIfLnBpcmMubG9jYWwudjFhbHBoYTEuU3RvcFJlYXNvbhIOCgZkZXRhaWwYAiABKAkiDwoNU3RhdHVzUmVxdWVzdCJeCgtQaXJjZFN0YXR1cxIPCgd2ZXJzaW9uGAEgASgJEhIKCnN0YXJ0ZWRfbXMYAiABKAQSCwoDcGlzGAMgASgNEhAKCGNoYW5uZWxzGAQgASgNEgsKA3BpZBgFIAEoDSJECghBbm5vdW5jZRISCgpzZXNzaW9uX2lkGAEgASgJEhQKDGFubm91bmNlbWVudBgCIAEoDBIOCgZwdXNoZWQYAyABKAQiIQoLU2Vzc2lvbkdvbmUSEgoKc2Vzc2lvbl9pZBgBIAEoCSIwCglCcm9hZGNhc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgMIk4KB1JlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRISCgpjbGllbnRfa2V5GAMgASgMEg8KB21lc3NhZ2UYBCABKAwiJAoFUmVwbHkSCgoCaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCIQCg5BY2NvdW50Q2hhbmdlZCJ/CgpSZWxheVN0YXRlEiwKBG1vZGUYASABKA4yHi5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5TW9kZRINCgVzdGF0ZRgCIAEoCRIOCgZyZWFzb24YAyABKAkSDgoGb3JpZ2luGAQgASgJEhQKDGxpc3RfY291bnRlchgFIAEoBCIsCgZQdXNoZWQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIOCgZudW1iZXIYAiABKAQi0QIKDExhdW5jaFJlcG9ydBIrCgR0bXV4GAEgASgLMh0ucGlyYy5sb2NhbC52MWFscGhhMS5UbXV4UGFuZRItCgVoZXJkchgCIAEoCzIeLnBpcmMubG9jYWwudjFhbHBoYTEuSGVyZHJQYW5lEikKA3JleBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmV4UGFuZRIPCgdjb21tYW5kGAMgAygJEgwKBHBhdGgYBCABKAkSDQoFc2hlbGwYBSABKAkSNwoDZW52GAYgAygLMioucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnQuRW52RW50cnkSEwoLdG11eF90bXBkaXIYByABKAkSEgoKcmV4X3NlcnZlchgJIAEoCRoqCghFbnZFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkkKCFRtdXhQYW5lEg4KBnNvY2tldBgBIAEoCRIMCgRwYW5lGAIgASgJEg8KB3Nlc3Npb24YAyABKAkSDgoGd2luZG93GAQgASgJIl0KB1JleFBhbmUSDgoGc2VydmVyGAEgASgJEg0KBWJsb2NrGAIgASgJEhIKCnNlc3Npb25faWQYAyABKAkSDwoHc2Vzc2lvbhgEIAEoCRIOCgZ3aW5kb3cYBSABKAkiPAoJSGVyZHJQYW5lEg4KBnNvY2tldBgBIAEoCRIMCgRwYW5lGAIgASgJEhEKCXdvcmtzcGFjZRgDIAEoCSpyCgpTdG9wUmVhc29uEhsKF1NUT1BfUkVBU09OX1VOU1BFQ0lGSUVEEAASGQoVU1RPUF9SRUFTT05fUkVDT05ORUNUEAESFAoQU1RPUF9SRUFTT05fU1RPUBACEhYKElNUT1BfUkVBU09OX0RJUkVDVBADKlYKCVJlbGF5TW9kZRIaChZSRUxBWV9NT0RFX1VOU1BFQ0lGSUVEEAASFgoSUkVMQVlfTU9ERV9DQVJSSUVEEAESFQoRUkVMQVlfTU9ERV9ESVJFQ1QQAkLRAQoXY29tLnBpcmMubG9jYWwudjFhbHBoYTFCCkxvY2FsUHJvdG9QAVo8cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy9sb2NhbC92MWFscGhhMTtsb2NhbHYxYWxwaGExogIDUExYqgITUGlyYy5Mb2NhbC5WMWFscGhhMcoCE1BpcmNcTG9jYWxcVjFhbHBoYTHiAh9QaXJjXExvY2FsXFYxYWxwaGExXEdQQk1ldGFkYXRh6gIVUGlyYzo6TG9jYWw6OlYxYWxwaGExYgZwcm90bzM");
-var PiFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 0);
-var PircdFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 1);
-var RelayStateSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 16);
+// extension/src/pircd/carry.ts
+import { spawn } from "node:child_process";
+import { randomBytes as randomBytes6 } from "node:crypto";
+import { hostname as hostname2, userInfo as userInfo3 } from "node:os";
+
+// extension/src/pircd/builds.ts
+import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync3, mkdirSync as mkdirSync7, readdirSync as readdirSync4, readFileSync as readFileSync6, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync4, statSync as statSync5 } from "node:fs";
+import { dirname as dirname5, join as join9 } from "node:path";
+var BUILD_FILE = "pircd.js";
+var SOURCES_FILE = "sources";
+var KEEP = 3;
+function buildsDir(stateDir) {
+  return join9(dirname5(stateDir), "builds");
+}
+function parse(v2) {
+  const m2 = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v2.trim());
+  return m2 ? { n: [Number(m2[1]), Number(m2[2]), Number(m2[3])], pre: m2[4] } : void 0;
+}
+function isRelease(v2) {
+  return parse(v2) !== void 0;
+}
+function compareReleases(a2, b2) {
+  const x2 = parse(a2);
+  const y2 = parse(b2);
+  if (!x2 || !y2) return 0;
+  for (let i2 = 0; i2 < 3; i2++) if (x2.n[i2] !== y2.n[i2]) return x2.n[i2] - y2.n[i2];
+  if (x2.pre === y2.pre) return 0;
+  if (x2.pre === void 0) return 1;
+  if (y2.pre === void 0) return -1;
+  const p2 = x2.pre.split(".");
+  const q2 = y2.pre.split(".");
+  for (let i2 = 0; i2 < Math.max(p2.length, q2.length); i2++) {
+    if (p2[i2] === void 0) return -1;
+    if (q2[i2] === void 0) return 1;
+    const pn = /^\d+$/.test(p2[i2]);
+    const qn = /^\d+$/.test(q2[i2]);
+    if (pn && qn && Number(p2[i2]) !== Number(q2[i2])) return Number(p2[i2]) - Number(q2[i2]);
+    if (pn !== qn) return pn ? -1 : 1;
+    if (p2[i2] !== q2[i2]) return p2[i2] < q2[i2] ? -1 : 1;
+  }
+  return 0;
+}
+function publishBuild(dir, version, file) {
+  if (!isRelease(version) || !/\.m?js$/.test(file) || !existsSync3(file)) return;
+  const target = join9(dir, version, BUILD_FILE);
+  mkdirSync7(join9(dir, version), { recursive: true, mode: 448 });
+  if (realpathSync2(file).startsWith(`${realpathSync2(dir)}/`)) return;
+  const st2 = statSync5(file);
+  const line = `${realpathSync2(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
+  if (!sourcesOf(dir, version).includes(line)) appendFileSync(join9(dir, version, SOURCES_FILE), `${line}
+`, { mode: 384 });
+  if (existsSync3(target)) return;
+  const temp = `${target}.${process.pid}.${Date.now()}`;
+  copyFileSync2(file, temp);
+  try {
+    renameSync5(temp, target);
+  } catch (e) {
+    rmSync4(temp, { force: true });
+    if (!existsSync3(target)) throw e;
+  }
+}
+function newestBuild(dir) {
+  let best;
+  let names;
+  try {
+    names = readdirSync4(dir);
+  } catch {
+    return void 0;
+  }
+  for (const v2 of names) {
+    if (!isRelease(v2)) continue;
+    const file = join9(dir, v2, BUILD_FILE);
+    if (!existsSync3(file) || !vouched(dir, v2)) continue;
+    if (!best || compareReleases(v2, best.version) > 0) best = { version: v2, file };
+  }
+  return best;
+}
+function newerInstalled(dir, version) {
+  if (!isRelease(version)) return void 0;
+  const n2 = newestBuild(dir);
+  return n2 && compareReleases(n2.version, version) > 0 ? n2 : void 0;
+}
+function pruneBuilds(dir, keep) {
+  let names;
+  try {
+    names = readdirSync4(dir).filter(isRelease);
+  } catch {
+    return;
+  }
+  names.sort((a2, b2) => compareReleases(b2, a2));
+  const gone = names.filter((v2) => !vouched(dir, v2));
+  for (const v2 of [...names.filter((v3) => !gone.includes(v3)).slice(KEEP + 1), ...gone]) {
+    if (v2 === keep) continue;
+    rmSync4(join9(dir, v2), { recursive: true, force: true });
+  }
+}
+function sourcesOf(dir, version) {
+  try {
+    return readFileSync6(join9(dir, version, SOURCES_FILE), "utf8").split("\n").filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+function vouched(dir, version) {
+  return sourcesOf(dir, version).some((l2) => {
+    const [path2, size, mtime] = l2.split("	");
+    try {
+      const st2 = statSync5(path2);
+      return String(st2.size) === size && String(Math.trunc(st2.mtimeMs)) === mtime;
+    } catch {
+      return false;
+    }
+  });
+}
+function sameFile(a2, b2) {
+  try {
+    if (realpathSync2(a2) === realpathSync2(b2)) return true;
+    const x2 = statSync5(a2);
+    const y2 = statSync5(b2);
+    return x2.dev === y2.dev && x2.ino === y2.ino;
+  } catch {
+    return false;
+  }
+}
+
+// extension/src/pircd/computer.ts
+var LAUNCH_KEPT_MS = 10 * 6e4;
+var KEPT = 256;
+function besideOf(as, beside) {
+  if (as?.beside || !beside) return as;
+  return { launchId: as?.launchId ?? "", beside };
+}
+function checkFolder(given, home) {
+  const f2 = launchFolder(given, home);
+  if ("path" in f2) return f2;
+  const g2 = given.trim();
+  const full = g2 === "~" || g2.startsWith("~/") ? void 0 : g2;
+  return { problem: full ? f2.problem : f2.problem.replace(/: .*$/, `: ${g2}`) };
+}
+var COMPUTER_KEPT_MS = 2e3;
+var reject = (code, message) => create(RejectionSchema, { code, message });
+function computerOf(o2, manifests, known = []) {
+  const by = /* @__PURE__ */ new Map();
+  for (const m2 of manifests) {
+    const id = m2.agent?.id;
+    if (!id) continue;
+    const had = by.get(id);
+    if (!had || compareReleases(m2.agent.adapterVersion, had.agent.adapterVersion) > 0) by.set(id, m2);
+  }
+  const agents = [...by.values()].map((m2) => ({
+    agent: m2.agent,
+    launch: m2.launchCommand.length > 0,
+    why: m2.launchCommand.length > 0 ? "" : "its adapter cannot start it here",
+    pastSessions: m2.catalogueCommand.length > 0 || manifests.some((x2) => x2.agent?.id === m2.agent.id),
+    headless: m2.headless
+  }));
+  for (const m2 of known) {
+    if (by.has(m2.agent?.id ?? "") || !m2.agent?.id) continue;
+    agents.push({ agent: m2.agent, launch: true, why: "", pastSessions: m2.catalogueCommand.length > 0, headless: m2.headless });
+  }
+  const parts = [{ name: "pircd", version: o2.pircdVersion, status: 1, why: "" }];
+  for (const m2 of by.values()) {
+    const v2 = m2.agent.adapterVersion;
+    let status = 1;
+    let why = "";
+    if (m2.minor < MODEL_MINOR) {
+      status = 3;
+      why = `it speaks the session model's minor ${m2.minor}, below this pircd's ${MODEL_MINOR}`;
+    } else if (isRelease(v2) && isRelease(o2.pircdVersion) && compareReleases(v2, o2.pircdVersion) < 0) {
+      status = 2;
+      why = `${o2.pircdVersion} or later is advised`;
+    }
+    parts.push({ name: `${m2.agent.name} adapter`, version: v2, status, why });
+  }
+  return create(ComputerSchema, { name: o2.name, hostname: o2.hostname, models: [MODEL], pircdVersion: o2.pircdVersion, agents, launchers: o2.launchers(), launcher: o2.launcher(), parts, moves: !!o2.moves });
+}
+var ComputerService = class {
+  constructor(o2) {
+    this.o = o2;
+    this.now = o2.now ?? Date.now;
+  }
+  o;
+  // Launch replies by client and idempotency key, and those under way.
+  kept = /* @__PURE__ */ new Map();
+  // Past sessions' folders, from the lists given, for resuming them.
+  folders = /* @__PURE__ */ new Map();
+  now;
+  // The computer made last, and when: finding the launchers reads PATH
+  // and host.json, too slow for every event sent.
+  made;
+  computer() {
+    if (this.o.describe) return this.o.describe();
+    const now = this.now();
+    if (this.made && now - this.made.at < COMPUTER_KEPT_MS) return this.made.computer;
+    const computer = computerOf(this.o, this.o.model.agents(), this.o.known?.() ?? []);
+    this.made = { at: now, computer };
+    return computer;
+  }
+  /** The agents or the launcher changed: the computer is made afresh. */
+  changed() {
+    this.made = void 0;
+  }
+  /** A client's request (ModelOptions.computerRequest). */
+  request(r2, client, as) {
+    const b2 = r2.body;
+    switch (b2.case) {
+      case "checkFolder": {
+        const f2 = this.o.folder(b2.value.folder);
+        return Promise.resolve("problem" in f2 ? reject(INVALID, f2.problem) : create(ComputerReplySchema));
+      }
+      case "pastSessions": {
+        const known = this.agent(b2.value.agent);
+        if (!known) return Promise.resolve(reject(INVALID, `no agent ${b2.value.agent} on this computer`));
+        if (!known.pastSessions) return Promise.resolve(reject(NOT_OFFERED, `${b2.value.agent}'s past sessions are not listed here`));
+        return this.o.model.pastSessions(b2.value).then((out) => {
+          if (out.$typeName === "pirc.v2alpha1.Rejection") return out;
+          for (const p2 of out.sessions) this.remember(`${b2.value.agent}
+${p2.id}`, p2.folder || b2.value.folder);
+          return create(ComputerReplySchema, { body: { case: "pastSessions", value: out } });
+        });
+      }
+      case "launch":
+        return this.once(client, r2.idempotencyKey, () => this.launch(b2.value.agent, b2.value.folder, b2.value.launcher, b2.value.name, void 0, besideOf(as, b2.value.beside)));
+      case "resume": {
+        const folder2 = this.folders.get(`${b2.value.agent}
+${b2.value.past}`);
+        if (folder2 === void 0) return Promise.resolve(reject(INVALID, "list the agent's past sessions first: this one is not known here"));
+        return this.once(client, r2.idempotencyKey, () => this.launch(b2.value.agent, folder2, b2.value.launcher, b2.value.name, b2.value.past, besideOf(as, b2.value.beside)));
+      }
+      case "restart":
+      case "move":
+      case "groups": {
+        const moves = this.o.moves;
+        if (!moves) return Promise.resolve(reject(NOT_OFFERED, "this computer's pircd does not start agents, so it cannot restart or move them"));
+        if (b2.case === "groups") return moves.groups().then((gs) => create(ComputerReplySchema, { body: { case: "groups", value: { groups: gs.map((g2) => ({ id: g2.id, kind: g2.kind, name: g2.name, number: g2.number })) } } }));
+        const v2 = b2.value;
+        return this.once(client, r2.idempotencyKey, async () => {
+          const launchId = this.o.newLaunchId();
+          try {
+            const started = b2.case === "restart" ? (await moves.restart(v2.instance, v2.session, launchId), launchId) : await moves.move(v2.instance, v2.session, v2.group, launchId);
+            return create(ComputerReplySchema, { body: { case: "launched", value: { launchId: started } } });
+          } catch (e) {
+            return reject(INVALID, e.message);
+          }
+        });
+      }
+    }
+    return Promise.resolve(reject(INVALID, "an empty request"));
+  }
+  agent(id) {
+    return this.computer().agents.find((a2) => a2.agent?.id === id);
+  }
+  async launch(agent, folder2, launcher, name, resume, as) {
+    const known = this.agent(agent);
+    if (!known) return reject(INVALID, `no agent ${agent} on this computer`);
+    if (!known.launch) return reject(NOT_OFFERED, known.why || `${agent} cannot be launched here`);
+    const f2 = this.o.folder(folder2);
+    if ("problem" in f2) return reject(INVALID, f2.problem);
+    const c2 = this.computer();
+    const by = launcher || c2.launcher;
+    if (!known.headless && !c2.launchers.some((l2) => l2.id === by)) return reject(INVALID, `no launcher ${by} on this computer`);
+    const launchId = as?.launchId || this.o.newLaunchId();
+    const manifest = this.o.model.agents().find((m2) => m2.agent?.id === agent) ?? this.o.known?.().find((m2) => m2.agent?.id === agent);
+    try {
+      await this.o.launch({ agent, folder: folder2, path: f2.path, launcher: known.headless ? "" : by, name, resume, launchId, manifest, beside: as?.beside });
+    } catch (e) {
+      return reject(INVALID, e.message);
+    }
+    return create(ComputerReplySchema, { body: { case: "launched", value: { launchId } } });
+  }
+  // A launch or resume runs once per client and key: a repeat gets its
+  // reply, or waits for the one under way. Refusals are not kept.
+  once(client, key2, run2) {
+    if (!key2) return run2();
+    const k2 = `${client}
+${key2}`;
+    const old = this.now() - LAUNCH_KEPT_MS;
+    for (const [x2, v2] of this.kept) if (v2.at < old && v2.reply) this.kept.delete(x2);
+    const seen = this.kept.get(k2);
+    if (seen?.reply) return Promise.resolve(seen.reply);
+    if (seen) return new Promise((r2) => seen.waiting.push(r2));
+    const entry = { at: this.now(), waiting: [] };
+    this.kept.set(k2, entry);
+    if (this.kept.size > KEPT) this.kept.delete(this.kept.keys().next().value);
+    return run2().then((reply) => {
+      if (reply.$typeName === "pirc.v2alpha1.Rejection") this.kept.delete(k2);
+      else entry.reply = reply;
+      for (const w2 of entry.waiting) w2(reply);
+      return reply;
+    });
+  }
+  remember(key2, folder2) {
+    this.folders.delete(key2);
+    this.folders.set(key2, folder2);
+    if (this.folders.size > 4096) this.folders.delete(this.folders.keys().next().value);
+  }
+};
+
+// extension/src/pircd/known.ts
+import { accessSync as accessSync3, constants as constants4, mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { dirname as dirname6, isAbsolute } from "node:path";
+var KNOWN_FILE = "agents.json";
+function present(part, i2) {
+  if (!isAbsolute(part)) return true;
+  try {
+    if (!statSync6(part).isFile()) return false;
+    accessSync3(part, i2 === 0 ? constants4.X_OK : constants4.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function startable(m2) {
+  return m2.launchCommand.length > 0 && m2.launchCommand.every(present);
+}
+var KnownAgents = class {
+  /** `file` unset: kept in memory only (tests). */
+  constructor(file, log = () => {
+  }) {
+    this.file = file;
+    this.log = log;
+    if (!file) return;
+    let text;
+    try {
+      text = readFileSync7(file, "utf8");
+    } catch {
+      return;
+    }
+    try {
+      for (const j2 of JSON.parse(text)) {
+        const m2 = fromJson(ManifestSchema, j2, { ignoreUnknownFields: true });
+        if (m2.agent?.id) this.by.set(m2.agent.id, m2);
+      }
+    } catch {
+      log(`known agents: ${file} did not parse; starting afresh`);
+    }
+  }
+  file;
+  log;
+  by = /* @__PURE__ */ new Map();
+  /** The adapters connected now: each agent's newest manifest is kept. */
+  remember(manifests) {
+    let changed = false;
+    for (const m2 of manifests) {
+      const id = m2.agent?.id;
+      if (!id || !m2.launchCommand.length) continue;
+      const had = this.by.get(id);
+      if (had && compareReleases(m2.agent.adapterVersion, had.agent.adapterVersion) < 0) continue;
+      if (had && JSON.stringify(toJson(ManifestSchema, had)) === JSON.stringify(toJson(ManifestSchema, m2))) continue;
+      this.by.set(id, m2);
+      changed = true;
+    }
+    if (changed) this.write();
+  }
+  /** The agents known that can still be started here. */
+  list() {
+    return [...this.by.values()].filter(startable);
+  }
+  write() {
+    if (!this.file) return;
+    try {
+      mkdirSync8(dirname6(this.file), { recursive: true });
+      const tmp = `${this.file}.tmp`;
+      writeFileSync6(tmp, JSON.stringify([...this.by.values()].map((m2) => toJson(ManifestSchema, m2))), { mode: 384 });
+      renameSync6(tmp, this.file);
+    } catch (e) {
+      this.log(`known agents: not written: ${e.message}`);
+    }
+  }
+};
+
+// extension/src/pircd/reads.ts
+import { mkdirSync as mkdirSync9, readFileSync as readFileSync8, renameSync as renameSync7, writeFileSync as writeFileSync7 } from "node:fs";
+import { dirname as dirname7 } from "node:path";
+var READS_KEPT = 4096;
+var READS_FILE = "read.json";
+var READS_WRITE_MS = 1e3;
+var ReadMarks = class {
+  /** `file` unset: kept in memory only (tests). */
+  constructor(file, log = () => {
+  }) {
+    this.file = file;
+    this.log = log;
+    if (!file) return;
+    let text;
+    try {
+      text = readFileSync8(file, "utf8");
+    } catch {
+      return;
+    }
+    try {
+      const o2 = JSON.parse(text);
+      for (const [k2, v2] of Object.entries(o2)) if (typeof v2 === "string" && /^\d+$/.test(v2)) this.marks.set(k2, BigInt(v2));
+    } catch {
+      log(`read marks: ${file} did not parse; starting afresh`);
+    }
+  }
+  file;
+  log;
+  // Oldest change first.
+  marks = /* @__PURE__ */ new Map();
+  timer;
+  get(key2) {
+    return this.marks.get(key2);
+  }
+  /** Sets a mark; whether it changed. */
+  set(key2, at2) {
+    if (this.marks.get(key2) === at2) return false;
+    this.marks.delete(key2);
+    this.marks.set(key2, at2);
+    while (this.marks.size > READS_KEPT) this.marks.delete(this.marks.keys().next().value);
+    this.later();
+    return true;
+  }
+  /** Writes now what waits to be written. */
+  flush() {
+    clearTimeout(this.timer);
+    this.timer = void 0;
+    if (!this.file) return;
+    const o2 = {};
+    for (const [k2, v2] of this.marks) o2[k2] = v2.toString();
+    try {
+      mkdirSync9(dirname7(this.file), { recursive: true });
+      const tmp = `${this.file}.tmp`;
+      writeFileSync7(tmp, JSON.stringify(o2), { mode: 384 });
+      renameSync7(tmp, this.file);
+    } catch (e) {
+      this.log(`read marks: not written: ${e.message}`);
+    }
+  }
+  later() {
+    if (!this.file || this.timer) return;
+    this.timer = setTimeout(() => this.flush(), READS_WRITE_MS);
+    this.timer.unref?.();
+  }
+};
+
+// extension/src/fit.ts
+var clip = (s2, max) => s2.length <= max ? s2 : s2.slice(0, max) + `
+[\u2026 ${s2.length - max} more characters not sent]`;
+function fitItem(item, budget) {
+  let size = toBinary(ConversationItemSchema, item).length;
+  if (size <= budget) return item;
+  const b2 = item.body;
+  if ((b2.case === "userMessage" || b2.case === "toolResult" || b2.case === "extensionMessage") && b2.value.images.some((i2) => i2.data.length > 0)) {
+    for (const i2 of b2.value.images) i2.data = new Uint8Array();
+    size = toBinary(ConversationItemSchema, item).length;
+  }
+  for (let round = 0; size > budget && round < 8; round++) {
+    const cut = (t2) => clip(t2, Math.max(64, Math.floor(t2.length * budget / size / 2)));
+    switch (b2.case) {
+      case "userMessage":
+        b2.value.text = cut(b2.value.text);
+        break;
+      case "assistantMessage":
+        for (const c2 of b2.value.content) if (typeof c2.body.value === "string") c2.body.value = cut(c2.body.value);
+        break;
+      case "toolCall":
+        b2.value.argumentsJson = cut(b2.value.argumentsJson);
+        break;
+      case "toolResult":
+        b2.value.text = cut(b2.value.text);
+        b2.value.diff = cut(b2.value.diff);
+        break;
+      case "compaction":
+      case "branchSummary":
+        b2.value.summary = cut(b2.value.summary);
+        break;
+      case "extensionMessage":
+        b2.value.text = cut(b2.value.text);
+        break;
+    }
+    size = toBinary(ConversationItemSchema, item).length;
+  }
+  return item;
+}
+function fitting(items, budget, build) {
+  let kept = items;
+  let m2 = build(kept);
+  while (kept.length > 0 && toBinary(SessionMessageSchema, m2).length > budget) {
+    kept = kept.slice(Math.max(1, Math.floor(kept.length / 8)));
+    m2 = build(kept);
+  }
+  return m2;
+}
+
+// extension/src/pircd/logderive.ts
+var STOP = { 1: 1 /* STOP */, 2: 3 /* TOOL_USE */, 3: 4 /* ABORTED */, 4: 2 /* LENGTH */, 5: 5 /* ERROR */ };
+var RESULT_MAX = 64 * 1024;
+var ms = (n2) => timestampFromMs(n2);
+var V1_KEY = "v1:";
+function splitModel(id, label) {
+  const at2 = id.indexOf("/");
+  return at2 > 0 ? { provider: id.slice(0, at2), id: id.slice(at2 + 1), name: label } : { provider: "", id, name: label };
+}
+var extensionUiOf = (p2) => ({ widgets: p2.widgets.map((w2) => ({ key: w2.key, lines: w2.lines, belowEditor: w2.placement === 2 })), statuses: p2.statuses.map((x2) => ({ key: x2.key, text: x2.text })) });
+function itemOf(e, messageId = e.id) {
+  if (e.childId) return void 0;
+  const base = { entryId: e.id, turnId: e.turnId, at: e.at ? ms(Number(e.at)) : void 0 };
+  const k2 = e.kind;
+  switch (k2.case) {
+    case "user": {
+      const key2 = k2.value.idempotencyKey;
+      const picture = (x2) => x2.mediaType.startsWith("image/") && x2.inline.length > 0;
+      const images = k2.value.attachments.filter(picture).map((x2) => ({ mimeType: x2.mediaType, data: x2.inline }));
+      const files = k2.value.attachments.filter((x2) => !picture(x2)).map((x2) => ({ id: x2.ref, name: x2.name, mimeType: x2.mediaType, size: x2.size }));
+      return { ...base, body: { case: "userMessage", value: { text: k2.value.text, images, requestId: key2.startsWith(V1_KEY) ? key2.slice(V1_KEY.length) : "", attachments: files } } };
+    }
+    case "agent": {
+      const m2 = k2.value;
+      return {
+        ...base,
+        body: {
+          case: "assistantMessage",
+          value: {
+            messageId,
+            content: m2.blocks.map((b2) => ({ body: b2.kind === 2 ? { case: "thinking", value: b2.text } : { case: "text", value: b2.text } })),
+            usage: m2.usage ? { inputTokens: m2.usage.input, outputTokens: m2.usage.output, cacheReadTokens: m2.usage.cacheRead, cacheWriteTokens: m2.usage.cacheWrite, cost: m2.usage.cost ?? 0 } : void 0,
+            stopReason: STOP[m2.stopReason] ?? 0 /* UNSPECIFIED */,
+            model: m2.model ? splitModel(m2.model, "") : void 0,
+            errorMessage: m2.error
+          }
+        }
+      };
+    }
+    case "call":
+      return { ...base, body: { case: "toolCall", value: { toolCallId: e.id, toolName: k2.value.name, argumentsJson: k2.value.input } } };
+    case "result": {
+      const r2 = k2.value;
+      return { ...base, body: { case: "toolResult", value: { toolCallId: r2.callId, isError: r2.status !== 3, text: r2.output.slice(0, RESULT_MAX), durationMs: r2.durationMs ? Number(r2.durationMs) : void 0, exitCode: r2.exitCode, diff: r2.changes.map((c2) => c2.patch).filter(Boolean).join("\n"), images: r2.images.map((x2) => ({ mimeType: x2.mediaType, data: x2.inline })) } } };
+    }
+    case "compacted":
+      return { ...base, body: { case: "compaction", value: { summary: k2.value.summary, tokensBefore: k2.value.tokensBefore } } };
+    case "branchSummary":
+      return { ...base, body: { case: "branchSummary", value: { summary: k2.value.summary } } };
+    case "custom":
+      return { ...base, body: { case: "extensionMessage", value: { type: k2.value.label, text: k2.value.markdown, images: k2.value.images.filter((x2) => x2.inline.length > 0).map((x2) => ({ mimeType: x2.mediaType, data: x2.inline })) } } };
+    case "command":
+      return { ...base, body: { case: "extensionMessage", value: { type: k2.value.name, text: k2.value.output } } };
+  }
+  return e.text ? { ...base, body: { case: "extensionMessage", value: { type: e.title || "item", text: e.text } } } : void 0;
+}
+function eventsOf(before, ev, repeated, budget) {
+  const out = [];
+  const progress = (live) => {
+    for (const [id, t2] of Object.entries(live.tools)) {
+      if (t2.childId || t2.status !== 2 || !t2.output || t2.output === before?.tools[id]?.output) continue;
+      out.push({ case: "toolProgress", value: { toolCallId: id, turnId: t2.turnId, text: clip(t2.output, Math.floor(budget / 4)) } });
+    }
+  };
+  const b2 = ev.body;
+  switch (b2.case) {
+    case "appended": {
+      const a2 = b2.value;
+      if (a2.childId) {
+        if (a2.live) progress(a2.live);
+        break;
+      }
+      const was = before?.replies.find((r2) => !r2.childId);
+      let ends = a2.live && was && !a2.live.replies.some((r2) => r2.id === was.id) ? was.id : void 0;
+      for (const e of a2.entries) {
+        if (repeated?.has(e)) continue;
+        const agent = e.kind.case === "agent";
+        const it2 = itemOf(e, agent && ends ? ends : e.id);
+        if (agent) ends = void 0;
+        if (it2) out.push({ case: "item", value: fitItem(create(ConversationItemSchema, it2), budget - 1280) });
+      }
+      if (a2.live) progress(a2.live);
+      break;
+    }
+    case "moved":
+      if (!b2.value.childId) out.push({ case: "branchChanged", value: { leafId: b2.value.leaf } });
+      break;
+    case "live":
+      progress(b2.value);
+      break;
+    case "replyText": {
+      const r2 = before?.replies.find((x2) => x2.id === b2.value.replyId);
+      if (!r2 || r2.childId || r2.cut || r2.kind.case !== "agent") break;
+      const block = b2.value.block;
+      const kind = r2.kind.value.blocks[block]?.kind ?? b2.value.kind;
+      out.push({ case: "assistantDelta", value: { messageId: r2.id, turnId: r2.turnId, blockIndex: block, body: kind === 2 ? { case: "thinking", value: b2.value.text } : { case: "text", value: b2.value.text } } });
+      break;
+    }
+    case "panels":
+      out.push({ case: "extensionUi", value: extensionUiOf(b2.value) });
+      break;
+  }
+  return out;
+}
+function historyOf(entries, more, o2) {
+  const budget = o2.budget - 1024;
+  const p2 = o2.panels;
+  const extensionUi = p2 ? extensionUiOf(p2) : void 0;
+  const all = entries.flatMap((e) => {
+    const it2 = itemOf(e);
+    return it2 ? [fitItem(create(ConversationItemSchema, it2), budget - 256)] : [];
+  });
+  const build = (items2, fromEntry, truncated) => create(SessionMessageSchema, { body: { case: "history", value: { requestId: o2.requestId, items: items2, seq: o2.seq, truncated, fromEntry, extensionUi } } });
+  const at2 = o2.afterEntryId ? all.findLastIndex((i2) => i2.entryId === o2.afterEntryId) : -1;
+  if (at2 >= 0 && (o2.limit === 0 || all.length - at2 - 1 <= o2.limit)) {
+    const after = all.slice(at2 + 1);
+    const m3 = fitting(after, budget, (kept) => build(kept, true, false));
+    if (m3.body.case === "history" && m3.body.value.items.length === after.length) return { m: m3, cut: false };
+  }
+  const items = o2.limit > 0 ? all.slice(-o2.limit) : all;
+  const m2 = fitting(items, budget, (kept) => build(kept, false, kept.length < all.length || more));
+  return { m: m2, cut: m2.body.case === "history" && m2.body.value.items.length < items.length };
+}
+
+// extension/src/pircd/derive.ts
+var ERROR_OF = { 1: 4 /* INVALID */, 2: 8 /* BUSY */, 3: 9 /* TIMEOUT */, 4: 7 /* SESSION_GONE */, 5: 13 /* PI_FAILED */, 6: 15 /* CONFLICT */, 7: 11 /* RATE_LIMITED */, 8: 4 /* INVALID */ };
+var LEVELS = { off: 1 /* OFF */, minimal: 2 /* MINIMAL */, low: 3 /* LOW */, medium: 4 /* MEDIUM */, high: 5 /* HIGH */, xhigh: 6 /* XHIGH */, max: 7 /* MAX */ };
+var LEVEL_NAMES = Object.fromEntries(Object.entries(LEVELS).map(([k2, v2]) => [v2, k2]));
+var NOTICE = { 1: 1 /* FINISHED */, 2: 2 /* FAILED */, 3: 3 /* QUESTION */, 4: 3 /* QUESTION */, 5: 3 /* QUESTION */ };
+var SELECT_MAX = 64;
+var RELOADS = ["pi/reload", "claude-code/reload"];
+var V2_FRAME_MIN = 640 * 1024;
+var ms2 = (v2) => timestampFromMs(Number(v2));
+function turning(st2) {
+  return st2?.status === 2 || st2?.status === 3 && st2.turn;
+}
+function setting(s2, category) {
+  return s2.settings?.settings.find((x2) => x2.category === category && x2.scope === 1);
+}
+function action(s2, id) {
+  return s2.actions?.actions.find((a2) => a2.id === id);
+}
+var questionId = (r2) => `${r2.id}#${r2.revision}`;
+var shown = (options) => options.filter((o2) => !o2.atComputer);
+function questionOf(r2) {
+  const base = { id: questionId(r2), title: r2.title, message: r2.text, answerable: false };
+  const custom = (message = r2.text) => ({ ...base, kind: 5 /* CUSTOM */, message, answerable: false });
+  let q2;
+  const k2 = r2.kind;
+  if (r2.atComputer) q2 = custom();
+  else if (k2.case === "permission") {
+    const opts = shown(k2.value.options);
+    q2 = { ...base, kind: 1 /* SELECT */, options: opts.map((o2) => o2.label), answerable: opts.length > 0 };
+  } else if (k2.case === "planReview") {
+    const opts = shown(k2.value.options);
+    if (opts.length) q2 = { ...base, kind: 1 /* SELECT */, options: opts.map((o2) => o2.label), answerable: true };
+    else if (k2.value.takesReply) q2 = { ...base, kind: 3 /* INPUT */, answerable: true };
+    else q2 = custom();
+  } else if (k2.case === "form") {
+    const qs = k2.value.questions;
+    if (qs.length === 1 && qs[0].kind === 3) q2 = { ...base, kind: 2 /* CONFIRM */, message: qs[0].text || r2.text, answerable: true };
+    else if (qs.length === 1 && (qs[0].kind === 1 || qs[0].kind === 2)) q2 = { ...base, kind: 3 /* INPUT */, message: qs[0].text || r2.text, answerable: !qs[0].secret };
+    else {
+      const expressible = qs.every((x2) => x2.kind === 4 || x2.kind === 5);
+      q2 = {
+        ...base,
+        kind: 6 /* QUESTIONNAIRE */,
+        items: qs.map((x2) => create(QuestionnaireItemSchema, { header: x2.header, question: x2.text, options: x2.options.map((o2) => ({ label: o2.label, description: o2.description })), multiSelect: x2.kind === 5 })),
+        answerable: expressible
+      };
+    }
+  } else if (k2.case === "picker") {
+    const opts = k2.value.entries;
+    q2 = { ...base, kind: 1 /* SELECT */, options: opts.map((o2) => o2.label), answerable: opts.length > 0 && opts.length <= SELECT_MAX };
+  } else if (k2.case === "url") q2 = custom([r2.text, k2.value.url].filter(Boolean).join("\n"));
+  else q2 = custom();
+  return create(QuestionSchema, q2);
+}
+var Derivation = class {
+  constructor(instance, session, ctx, startSeq) {
+    this.instance = instance;
+    this.session = session;
+    this.ctx = ctx;
+    this.seq = startSeq;
+  }
+  instance;
+  session;
+  ctx;
+  /** The seq of the last event sent: raised by one per event. */
+  seq;
+  // Live as it stood after the last event derived: what a delta and a
+  // tool's progress are told against.
+  live = create(SessionStateSchema);
+  announced;
+  working = false;
+  // The session's leaf as today's clients last heard it.
+  leaf = "";
+  // The ID of today's request that sent each prompt, by its key.
+  origin = 0 /* UNSPECIFIED */;
+  /** The session whole, as the adapter sent it. */
+  start(s2) {
+    this.live = create(SessionStateSchema, { live: s2.live ? clone(LiveSchema, s2.live) : void 0 });
+    this.working = turning(s2.info?.state);
+    this.leaf = s2.leaf;
+  }
+  // --- The announcement -------------------------------------------------------
+  announcement(s2) {
+    const info = s2.info;
+    const c2 = this.ctx.computer();
+    const model = setting(s2, 1);
+    const value = model?.values.find((v2) => v2.id === model.current);
+    const effort = setting(s2, 2);
+    const level = effort ? LEVELS[effort.current] : void 0;
+    const usage = s2.usage;
+    const status = info?.state?.status ?? 0;
+    const part = c2.parts.find((p2) => info?.agent && p2.name === `${info.agent.name} adapter`);
+    const launcher = c2.launchers.find((l2) => l2.id === c2.launcher);
+    const notice = info?.notice;
+    const latest2 = info?.latest;
+    return create(SessionAnnouncementSchema, {
+      name: info?.name ?? "",
+      cwd: info?.folder ?? "",
+      hostname: c2.hostname,
+      model: model ? splitModel(model.current, value?.label ?? "") : void 0,
+      thinkingLevel: level ?? 0 /* UNSPECIFIED */,
+      working: turning(info?.state),
+      compacting: status === 4,
+      startedAt: info?.startedAt ? ms2(info.startedAt) : void 0,
+      replacesSessionId: info?.replaces ?? "",
+      origin: this.origin,
+      piVersion: info?.agent?.version ?? "",
+      extensionVersion: info?.agent?.adapterVersion ?? "",
+      place: info?.place ? { kind: info.place.kind, group: info.place.group, groupNumber: info.place.groupNumber, window: info.place.window, windowNumber: info.place.windowNumber, pane: info.place.pane, display: info.place.display } : void 0,
+      firstPrompt: info?.firstPrompt ?? "",
+      requests: this.requests(s2),
+      launcher: launcher?.id ?? "",
+      launcherLabel: launcher?.name ?? "",
+      launchId: info?.launchId ?? "",
+      questions: s2.requests.map(questionOf),
+      notice: notice && NOTICE[notice.kind] ? { number: notice.number, kind: NOTICE[notice.kind], text: notice.text } : void 0,
+      cost: usage?.cost !== void 0 && (usage.currency === "USD" || usage.currency === "") ? usage.cost : void 0,
+      contextTokens: usage?.contextTokens,
+      contextWindow: usage?.contextWindow ?? 0n,
+      updateAvailable: part && (part.status === 2 || part.status === 3) ? c2.pircdVersion : "",
+      notificationsMuted: info?.muted ?? false,
+      pinned: info?.pinned ?? 0,
+      hidden: info?.hidden ?? false,
+      readAt: info?.readAt ? ms2(info.readAt) : void 0,
+      doing: info?.doing ? { kind: info.doing.kind, summary: info.doing.summary } : void 0,
+      latestMessage: latest2?.text ? { fromUser: latest2.from !== 0, text: latest2.text, at: latest2.at ? ms2(latest2.at) : void 0 } : void 0,
+      // v2 only where it is offered and its frames fit.
+      models: (this.ctx.v2?.() ?? true) && this.ctx.budget() >= V2_FRAME_MIN ? [2] : []
+    });
+  }
+  // Today's requests this session takes through pircd.
+  requests(s2) {
+    const out = ["prompt", "history_request", "answer", "stats_request", "list_commands", "set_muted", "check_folder", "list_tree", "attachment_chunk"];
+    const has = (id) => action(s2, id)?.available === true;
+    if (has("stop")) out.push("abort");
+    if (has("compact")) out.push("compact");
+    if (has("clear")) out.push("new_session");
+    if (has("rename")) out.push("rename");
+    if (has("fork")) out.push("fork");
+    if (has("clone")) out.push("clone");
+    if (has("resume")) out.push("resume");
+    if (RELOADS.some(has)) out.push("reload");
+    if (has("navigate")) out.push("navigate_tree");
+    if (has("quit")) out.push("stop");
+    if (action(s2, "pin") || action(s2, "unpin")) out.push("set_pinned");
+    if (action(s2, "hide") || action(s2, "unhide")) out.push("set_hidden");
+    if (s2.info?.readAt) out.push("set_read");
+    if (setting(s2, 1)) out.push("list_models", "set_model");
+    if (setting(s2, 2)) out.push("set_thinking_level");
+    const agent = this.ctx.computer().agents.find((a2) => a2.agent?.id === s2.info?.agent?.id);
+    if (agent?.launch) out.push("launch");
+    if (agent?.pastSessions) out.push("list_past_sessions");
+    return out.map((n2) => requestName(n2));
+  }
+  /** Whether the announcement differs from the one last given: then it is given. */
+  changed(s2) {
+    const a2 = this.announcement(s2);
+    const b2 = toBinary(SessionAnnouncementSchema, a2);
+    const was = this.announced;
+    if (was && b2.length === was.length && b2.every((x2, i2) => x2 === was[i2])) return void 0;
+    this.announced = b2;
+    return a2;
+  }
+  // --- Events -------------------------------------------------------------------
+  event(body, at2) {
+    return create(SessionMessageSchema, { body: { case: "event", value: { seq: ++this.seq, at: ms2(at2 ?? Date.now()), body } } });
+  }
+  /**
+   * Today's events for a batch of the model's, with the state after it:
+   * each entry as today's conversation item, streamed text as deltas, a
+   * running tool's progress, a moved leaf as a branch change, and the
+   * announcement again when what it shows changed. `repeated`: entries
+   * appended that pircd held already.
+   */
+  derive(s2, events, repeated) {
+    const out = [];
+    for (const e of events) {
+      const at2 = e.body.case === "appended" ? Number(e.body.value.entries.at(-1)?.at) || void 0 : void 0;
+      for (const body of eventsOf(this.live.live, e, repeated, this.ctx.budget())) out.push(this.event(body, at2));
+      const b2 = e.body;
+      if (b2.case === "appended" && !b2.value.childId) {
+        const first = b2.value.entries.find((x2) => !repeated?.has(x2));
+        const leaf = b2.value.leaf || b2.value.entries.at(-1)?.id || this.leaf;
+        if (first && first.parent !== this.leaf) out.push(this.event({ case: "branchChanged", value: { leafId: leaf } }));
+        this.leaf = leaf;
+      }
+      if (b2.case === "moved" && !b2.value.childId) this.leaf = b2.value.leaf;
+      if (b2.case === "live" || b2.case === "replyText") applyEvent(this.live, e);
+      else if (b2.case === "appended" && b2.value.live) this.live.live = clone(LiveSchema, b2.value.live);
+    }
+    const working = turning(s2.info?.state);
+    if (working !== this.working) {
+      this.working = working;
+      out.push(this.event({ case: "workingChanged", value: { working } }));
+    }
+    const a2 = this.changed(s2);
+    if (a2) out.push(this.event({ case: "announcement", value: a2 }));
+    return out;
+  }
+  /** The adapter sent the session whole again: clients fetch the history again. */
+  resynced(s2) {
+    this.start(s2);
+    const out = [this.event({ case: "branchChanged", value: { leafId: s2.leaf } })];
+    const a2 = this.changed(s2);
+    if (a2) out.push(this.event({ case: "announcement", value: a2 }));
+    return out;
+  }
+  // --- History -----------------------------------------------------------------
+  /**
+   * Today's History of the session's conversation, `entries` oldest first
+   * (pircd's path, after any the adapter gave from before it), `more`
+   * saying earlier entries exist, within the frame's budget (historyOf).
+   */
+  historyOf(s2, requestId, limit, afterEntryId, entries, more) {
+    return historyOf(entries, more, { requestId, limit, afterEntryId, seq: this.seq, budget: this.ctx.budget(), panels: s2.panels });
+  }
+  /** Today's History from what pircd holds of the conversation. */
+  history(s2, requestId, limit, afterEntryId) {
+    const p2 = path(s2, s2.leaf);
+    return this.historyOf(s2, requestId, limit, afterEntryId, p2.entries, p2.missing !== "").m;
+  }
+  // --- What old clients ask --------------------------------------------------------
+  /** An old client's request: a model command, a computer request, or answered here. */
+  translate(m2, s2) {
+    const id = m2.requestId || requestIdOf2(m2);
+    const cmd = (body) => ({ kind: "command", command: create(SessionCommandSchema, { idempotencyKey: `${V1_KEY}${id}`, body }) });
+    const run2 = (actionId, extra = {}) => {
+      const a2 = action(s2, actionId);
+      if (!a2) return { kind: "reply", reply: errorReply(id, 4 /* INVALID */, "this session's agent does not take that request; update it") };
+      const status = s2.info?.state?.status ?? 0;
+      if (!a2.available) return { kind: "reply", reply: errorReply(id, status === 2 || status === 4 ? 8 /* BUSY */ : 4 /* INVALID */, a2.unavailableReason || "not now") };
+      return cmd({ case: "action", value: { id: actionId, ...extra } });
+    };
+    const b2 = m2.body;
+    switch (b2.case) {
+      case "prompt": {
+        const attachments = [...b2.value.images.map((im, i2) => ({ name: `image-${i2 + 1}`, mediaType: im.mimeType, size: BigInt(im.data.length), inline: im.data })), ...b2.value.attachments.map((a2) => ({ name: a2.name, mediaType: a2.mimeType, size: a2.size, ref: a2.id }))];
+        const delivery = b2.value.delivery === 1 ? 2 : b2.value.delivery === 2 ? 3 : 1;
+        return cmd({ case: "prompt", value: { text: b2.value.text, attachments, delivery } });
+      }
+      case "abort":
+        return run2("stop");
+      case "compact":
+        return run2("compact", { text: b2.value.instructions });
+      case "newSession":
+        return run2("clear");
+      case "rename":
+        return run2("rename", { text: b2.value.name });
+      case "fork":
+        return run2("fork", { entryId: b2.value.entryId });
+      case "clone":
+        return run2("clone");
+      case "resume":
+        return run2("resume", { ref: b2.value.path });
+      case "reload":
+        return run2(RELOADS.find((id2) => action(s2, id2)) ?? "pi/reload");
+      case "navigateTree":
+        return run2("navigate", { entryId: b2.value.entryId, summarize: b2.value.summarize });
+      case "stop":
+        return run2("quit");
+      case "setMuted":
+        return run2(b2.value.muted ? "mute" : "unmute");
+      case "setPinned":
+        return b2.value.pinned > 0 ? run2("pin", { pinned: b2.value.pinned }) : run2("unpin");
+      case "setHidden":
+        return run2(b2.value.hidden ? "hide" : "unhide");
+      case "setRead":
+        return cmd({ case: "read", value: { at: BigInt(b2.value.at ? timestampMs(b2.value.at) : 0) } });
+      case "historyRequest":
+        return { kind: "reply", reply: this.history(s2, id, b2.value.limit, b2.value.afterEntryId) };
+      case "listModels": {
+        const st2 = setting(s2, 1);
+        if (!st2) return { kind: "reply", reply: errorReply(id, 4 /* INVALID */, "this session has no model to choose") };
+        const info = (v2) => ({ model: splitModel(v2.id, v2.label), reasoning: v2.reasoning, contextWindow: v2.contextWindow, images: v2.images });
+        const cur = st2.values.find((v2) => v2.id === st2.current);
+        return { kind: "reply", reply: create(SessionMessageSchema, { body: { case: "models", value: { requestId: id, models: st2.values.map(info), current: cur ? info(cur) : void 0 } } }) };
+      }
+      case "setModel": {
+        const st2 = setting(s2, 1);
+        const want = b2.value.model;
+        const v2 = st2?.values.find((x2) => want && (x2.id === want.id || x2.id === `${want.provider}/${want.id}`));
+        if (!st2 || !v2) return { kind: "reply", reply: errorReply(id, 4 /* INVALID */, "no such model for this session") };
+        return cmd({ case: "setSetting", value: { id: st2.id, value: v2.id } });
+      }
+      case "setThinkingLevel": {
+        const st2 = setting(s2, 2);
+        const name = LEVEL_NAMES[b2.value.level];
+        if (!st2 || !name || !st2.values.some((v2) => v2.id === name)) return { kind: "reply", reply: errorReply(id, 4 /* INVALID */, "no such thinking level for this session") };
+        return cmd({ case: "setSetting", value: { id: st2.id, value: name } });
+      }
+      case "statsRequest": {
+        const u2 = s2.usage;
+        return { kind: "reply", reply: create(SessionMessageSchema, { body: { case: "stats", value: { requestId: id, total: { cost: u2?.cost ?? 0, inputTokens: u2?.inputTokens ?? 0n, outputTokens: u2?.outputTokens ?? 0n, cacheReadTokens: u2?.cacheReadTokens ?? 0n, cacheWriteTokens: u2?.cacheWriteTokens ?? 0n }, contextTokens: u2?.contextTokens, contextWindow: u2?.contextWindow ?? 0n } } }) };
+      }
+      case "listCommands": {
+        const all = b2.value.all;
+        const listed = (s2.commands?.commands ?? []).filter((c2) => all || !c2.atComputer && !c2.action && !c2.setting);
+        const commands = listed.map((c2) => ({
+          name: c2.name,
+          description: c2.description,
+          source: c2.kind === 2 ? 2 : c2.kind === 3 ? 3 : 1,
+          ...all ? { argumentHint: c2.argumentHint, atComputer: c2.atComputer, action: c2.action, setting: c2.setting, takes: c2.action ? action(s2, c2.action)?.takes ?? [] : [], kind: c2.kind } : {}
+        }));
+        return { kind: "reply", reply: create(SessionMessageSchema, { body: { case: "commands", value: { requestId: id, commands } } }) };
+      }
+      case "listTree":
+        return cmd({ case: "listBranches", value: {} });
+      case "answer":
+        return this.answer(id, b2.value, s2, cmd);
+      case "launch":
+        return { kind: "computer", request: create(ComputerRequestSchema, { idempotencyKey: `${V1_KEY}${id}`, body: { case: "launch", value: { agent: s2.info?.agent?.id ?? "", folder: b2.value.cwd, name: b2.value.name } } }), launchId: id };
+      case "checkFolder":
+        return { kind: "computer", request: create(ComputerRequestSchema, { body: { case: "checkFolder", value: { folder: b2.value.path } } }) };
+      case "listPastSessions":
+        return { kind: "computer", request: create(ComputerRequestSchema, { body: { case: "pastSessions", value: { agent: s2.info?.agent?.id ?? "", folder: b2.value.allFolders ? "" : s2.info?.folder ?? "", max: 200 } } }) };
+    }
+    return { kind: "reply", reply: errorReply(id, 4 /* INVALID */, "this session's agent does not take that request; update it") };
+  }
+  answer(id, a2, s2, cmd) {
+    const [rid, rev] = a2.questionId.split("#");
+    const r2 = s2.requests.find((x2) => x2.id === rid);
+    const bad = (why) => ({ kind: "reply", reply: errorReply(id, 4 /* INVALID */, why) });
+    if (!r2) return { kind: "reply", reply: errorReply(id, 15 /* CONFLICT */, "already answered") };
+    if (String(r2.revision) !== rev) return bad("the question changed");
+    const q2 = questionOf(r2);
+    if (!q2.answerable) return bad("this question is answered at the computer");
+    const v2 = a2.value;
+    const answer = (x2) => cmd({ case: "answer", value: { requestId: r2.id, revision: r2.revision, note: a2.note, ...x2 } });
+    if (v2.case === "dismissed") return answer({ dismiss: true });
+    const k2 = r2.kind;
+    if (k2.case === "permission" || k2.case === "planReview" || k2.case === "picker") {
+      const opts = k2.case === "picker" ? k2.value.entries : shown(k2.value.options);
+      if (v2.case === "option") {
+        const o2 = opts[v2.value];
+        if (!o2) return bad("no such option");
+        if ("takesReply" in o2 && o2.takesReply && a2.note.trim()) return cmd({ case: "answer", value: { requestId: r2.id, revision: r2.revision, optionId: o2.id, reply: a2.note } });
+        return answer({ optionId: o2.id });
+      }
+      if (v2.case === "text" && k2.case === "planReview" && k2.value.takesReply) return answer({ reply: v2.value });
+      return bad("that answer does not fit the question");
+    }
+    if (k2.case === "form") {
+      const qs = k2.value.questions;
+      if (qs.length === 1 && qs[0].kind === 3 && v2.case === "confirmed") return answer({ fields: [{ questionId: qs[0].id, text: v2.value ? "yes" : "no" }] });
+      if (qs.length === 1 && v2.case === "text") return answer({ fields: [{ questionId: qs[0].id, text: v2.value }] });
+      if (v2.case === "questionnaire") {
+        const replies = v2.value.replies;
+        return answer({ fields: qs.map((x2, i2) => ({ questionId: x2.id, optionIds: (replies[i2]?.options ?? []).map((n2) => x2.options[n2]?.id ?? "").filter(Boolean), text: replies[i2]?.text ?? "", note: replies[i2]?.note ?? "" })) });
+      }
+    }
+    return bad("that answer does not fit the question");
+  }
+  /** A model command's reply, as today's answer to the request. */
+  replyOf(m2, r2) {
+    const id = m2.requestId || requestIdOf2(m2);
+    const b2 = r2.body;
+    if (b2.case === "rejection") return errorReply(id, ERROR_OF[b2.value.code] ?? 4 /* INVALID */, b2.value.message);
+    if (b2.case === "branches") {
+      return create(SessionMessageSchema, {
+        body: { case: "tree", value: { requestId: id, truncated: b2.value.truncated, branches: b2.value.branches.map((x2) => ({ leafId: x2.leafId, current: x2.current, prompt: x2.prompt, last: x2.latest, modifiedAt: x2.modifiedAt ? ms2(x2.modifiedAt) : void 0, messageCount: x2.entries })) } }
+      });
+    }
+    return accepted(id);
+  }
+};
+function requestIdOf2(m2) {
+  const v2 = m2.body.value;
+  return v2?.requestId ?? "";
+}
+
+// extension/src/pircd/moves.ts
+import { randomBytes as randomBytes5 } from "node:crypto";
+var Moves = class {
+  // The name each session had, to follow its changes.
+  constructor(o2) {
+    this.o = o2;
+  }
+  o;
+  busy = /* @__PURE__ */ new Set();
+  /** The groups an agent can move to. */
+  groups() {
+    return this.o.relocator.groups(this.o.reports());
+  }
+  // What starting the session again takes, or why it cannot be.
+  prepare(instance, session, launchId) {
+    const st2 = this.o.state(instance, session);
+    if (!st2?.info) throw new Error("no such session");
+    const info = st2.info;
+    const r2 = this.o.report(instance);
+    if (!r2 || !(r2.rex || r2.tmux || r2.herdr)) throw new Error("this session's agent runs in none of Rex, tmux and herdr");
+    const pid = r2.agentPid ?? 0;
+    if (!pid) throw new Error("this session's agent does not say which process it is: update its PiRC adapter");
+    const m2 = this.o.manifest(instance);
+    const agent = info.agent?.id ?? m2?.agent?.id ?? "";
+    if (!m2?.launchCommand.length) throw new Error(`${agent || "this agent"} cannot be started here`);
+    if (!m2.resumeArgs.length || !info.pastId) throw new Error(`${agent || "this agent"} cannot resume this session`);
+    const command = agentCommand(m2, { name: "", resume: info.pastId }, this.o.agentArgs(agent));
+    const env = { ...this.o.env(r2, launchId), ...m2.launchEnv };
+    return { r: r2, pid, agent, extra: { ...m2.launchEnv }, start: { command, env, folder: info.folder } };
+  }
+  async once(instance, session, run2) {
+    const key2 = `${instance}
+${session}`;
+    if (this.busy.has(key2)) throw new Error("this session is being restarted or moved already");
+    this.busy.add(key2);
+    try {
+      return await run2();
+    } finally {
+      this.busy.delete(key2);
+    }
+  }
+  /** Stops the session's agent and starts it again in its pane. */
+  restart(instance, session, launchId) {
+    return this.once(instance, session, async () => {
+      const p2 = this.prepare(instance, session, launchId);
+      const shape = await this.o.relocator.shape(p2.r, p2.pid);
+      const r2 = this.o.relocator.current(p2.r, shape);
+      await this.o.relocator.keepPane(r2, shape);
+      await this.stopFor(instance, session, p2.pid);
+      if (shape.how === "beside") await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId);
+      else await this.o.relocator.startInPlace(r2, shape, p2.start);
+      this.o.log(`restarted ${p2.agent} ${session} (${shape.how})`);
+    });
+  }
+  /** Moves the session's agent to group `id`: the launch ID when it started again, else "". */
+  move(instance, session, id, launchId) {
+    return this.once(instance, session, async () => {
+      const g2 = (await this.groups()).find((x2) => x2.id === id);
+      if (!g2) throw new Error("no such group here now: list them again");
+      const reported = this.o.report(instance);
+      if (!reported || !(reported.rex || reported.tmux || reported.herdr)) throw new Error("this session's agent runs in none of Rex, tmux and herdr");
+      const pid = reported.agentPid ?? 0;
+      const shape = pid ? await this.o.relocator.shape(reported, pid) : void 0;
+      const r2 = shape ? this.o.relocator.current(reported, shape) : reported;
+      if (shape && this.o.relocator.movesLive(r2, shape, g2)) {
+        await this.o.relocator.moveLive(r2, shape, g2);
+        this.o.log(`moved ${session} to ${g2.kind} ${g2.name}`);
+        return "";
+      }
+      const p2 = this.prepare(instance, session, launchId);
+      await this.stopFor(instance, session, p2.pid);
+      await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
+      this.o.log(`moved ${session} to ${g2.kind} ${g2.name}, starting it again there`);
+      return launchId;
+    });
+  }
+  async stopFor(instance, session, pid) {
+    await this.o.relocator.stop(pid, () => this.o.quit(instance, session));
+  }
+  /**
+   * A client renamed the session (its rename action, accepted): the
+   * agent's tab takes the name, when the agent is alone in it. A name the
+   * agent gave itself (Claude Code titles a new session) renames nothing.
+   */
+  renamed(instance, session, cmd) {
+    if (cmd.body.case !== "action" || cmd.body.value.id !== "rename") return;
+    const name = cmd.body.value.text.trim();
+    const r2 = this.o.report(instance);
+    if (!name || !r2) return;
+    this.o.relocator.rename(r2, name).then(
+      (done) => done && this.o.log(`renamed ${session}'s tab to ${name}`),
+      (e) => this.o.log(`renaming ${session}'s tab: ${e.message}`)
+    );
+  }
+};
+function quitCommand(idempotencyKey = randomBytes5(16).toString("hex")) {
+  return create(SessionCommandSchema, { idempotencyKey, body: { case: "action", value: { id: "quit" } } });
+}
+
+// extension/src/relocate.ts
+import { execFile as execFile4 } from "node:child_process";
+import { basename as basename3 } from "node:path";
+var TOOL_MS = 5e3;
+var QUIT_MS = 5e3;
+var TERM_MS = 5e3;
+var POLL_MS = 100;
+var PROMPT_MS = 300;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "oksh", "yash"]);
+function isShell(name) {
+  return SHELLS.has(basename3(name.replace(/^-/, "")));
+}
+var runTool2 = (cmd, args, env) => new Promise(
+  (resolve2, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out))
+);
+function quote(s2) {
+  return /^[\w@%+=:,./-]+$/.test(s2) ? s2 : `'${s2.replaceAll("'", `'\\''`)}'`;
+}
+function typedLine(folder2, command, env) {
+  const vars3 = Object.entries(env).map(([k2, v2]) => quote(`${k2}=${v2}`));
+  return `cd ${quote(folder2)} && env ${[...vars3, ...command.map(quote)].join(" ")}`;
+}
+function groupId(kind, server, target) {
+  return Buffer.from(JSON.stringify([kind, server, target])).toString("base64url");
+}
+var Relocator = class {
+  constructor(o2) {
+    this.o = o2;
+  }
+  o;
+  run(cmd, args, e) {
+    return (this.o.run ?? runTool2)(cmd, args, e);
+  }
+  // The tools' environment: the agent's PATH, never pircd's own $TMUX.
+  env(r2) {
+    const e = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.o.home };
+    if (r2.tmuxTmpdir) e.TMUX_TMPDIR = r2.tmuxTmpdir;
+    else if (process.env.TMUX_TMPDIR) e.TMUX_TMPDIR = process.env.TMUX_TMPDIR;
+    if (process.env.XDG_RUNTIME_DIR) e.XDG_RUNTIME_DIR = process.env.XDG_RUNTIME_DIR;
+    if (process.env.LANG) e.LANG = process.env.LANG;
+    return e;
+  }
+  tmux(r2) {
+    return (this.o.find ?? onPath)("tmux", this.env(r2).PATH) ?? "tmux";
+  }
+  rex(r2) {
+    const rex = rexBin({ PATH: this.env(r2).PATH }, this.o.find ?? onPath);
+    if (!rex) throw new Error("Rex's command is not on the agent's PATH");
+    return rex;
+  }
+  wait(ms3) {
+    return (this.o.wait ?? ((n2) => new Promise((r2) => setTimeout(r2, n2))))(ms3);
+  }
+  async herdrAsk(socket, method, params) {
+    const h2 = (this.o.herdr ?? herdrSession)(socket);
+    const timer = setTimeout(() => h2.close(), TOOL_MS);
+    try {
+      return await h2.ask(method, params);
+    } finally {
+      clearTimeout(timer);
+      h2.close();
+    }
+  }
+  processOf(pid) {
+    if (this.o.processOf) return this.o.processOf(pid);
+    const ps = (o2) => this.run("ps", ["-o", o2, "-p", String(pid)], { PATH: "/bin:/usr/bin" });
+    return Promise.all([ps("ppid=,comm="), ps("args=")]).then(
+      ([out, args]) => {
+        const m2 = /^\s*(\d+)\s+(.*)$/.exec(out.trim());
+        return m2 ? { ppid: Number(m2[1]), name: m2[2].trim(), args: args.trim() } : void 0;
+      },
+      () => void 0
+    );
+  }
+  // --- Rename ---------------------------------------------------------------
+  /** The agent's tab takes `name` when the agent is alone in it; whether it did. */
+  async rename(r2, name) {
+    const n2 = name.trim();
+    if (!n2) return false;
+    const e = this.env(r2);
+    if (r2.rex) {
+      const rex = this.rex(r2);
+      const w2 = await this.rexWindow(r2, rex);
+      if (!w2 || w2.blocks !== 1 || w2.label === n2) return false;
+      await this.run(rex, [...rexServer(r2.rex.server), "window", "rename", "--", w2.id, n2], e);
+      return true;
+    }
+    if (r2.tmux) {
+      const t2 = await this.tmuxPane(r2);
+      if (t2.panes !== 1 || t2.name === n2) return false;
+      await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "rename-window", "-t", t2.window, "--", n2.replaceAll("#", "##")], e);
+      return true;
+    }
+    if (r2.herdr) {
+      const h2 = await this.herdrPane(r2);
+      if (!h2 || h2.panes !== 1 || h2.label === n2) return false;
+      await this.herdrAsk(r2.herdr.socket, "tab.rename", { tab_id: h2.tab, label: n2 });
+      return true;
+    }
+    return false;
+  }
+  // --- Where the agent is ------------------------------------------------------
+  async rexWindow(r2, rex) {
+    const at2 = r2.rex;
+    let s2;
+    try {
+      s2 = JSON.parse(await this.run(rex, [...rexServer(at2.server), "session", "inspect", at2.block, "--json"], this.env(r2)));
+    } catch (e) {
+      if (/not found/i.test(e.message)) return void 0;
+      throw e;
+    }
+    const windows = s2.windows ?? [];
+    for (let i2 = 0; i2 < windows.length; i2++) {
+      const w2 = windows[i2];
+      const blocks = (w2.layers ?? []).flatMap((l2) => l2.blocks ?? []);
+      if (blocks.some((b2) => b2.block_id === at2.block)) return { id: w2.window_id ?? "", label: w2.label ?? "", blocks: blocks.length, index: i2 + 1, session: s2.session_id ?? at2.sessionId };
+    }
+    return void 0;
+  }
+  async tmuxPane(r2) {
+    const out = await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "display-message", "-p", "-t", r2.tmux.pane, "#{pane_id} #{pane_pid} #{window_panes} #{window_id} #{window_index} #{session_id} #{window_name}"], this.env(r2));
+    const [id, pid, panes, window2, index2, session, ...name] = out.replace(/\n$/, "").split(" ");
+    if (id !== r2.tmux.pane) throw new Error("the agent's tmux pane has gone");
+    return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session };
+  }
+  // The agent's pane as herdr has it now: a pane moved to another workspace
+  // gets a new ID, and only as the caller does the reported one still find it.
+  async herdrNow(r2) {
+    const at2 = r2.herdr;
+    const { pane } = await this.herdrAsk(at2.socket, "pane.current", { caller_pane_id: at2.pane });
+    return pane;
+  }
+  async herdrPaneId(r2) {
+    return (await this.herdrNow(r2))?.pane_id ?? r2.herdr.pane;
+  }
+  async herdrPane(r2) {
+    const at2 = r2.herdr;
+    const pane = await this.herdrNow(r2);
+    if (!pane?.tab_id) return void 0;
+    const workspace = pane.workspace_id ?? at2.workspace;
+    const [{ tab }, info, ws] = await Promise.all([
+      this.herdrAsk(at2.socket, "tab.get", { tab_id: pane.tab_id }),
+      this.herdrAsk(at2.socket, "pane.process_info", { pane_id: pane.pane_id ?? at2.pane }).catch(() => ({})),
+      this.herdrAsk(at2.socket, "workspace.get", { workspace_id: workspace }).catch(() => ({}))
+    ]);
+    return { tab: pane.tab_id, workspace, workspaceName: ws.workspace?.label ?? "", label: tab?.label ?? "", panes: tab?.pane_count ?? 0, shell: info.process_info?.shell_pid };
+  }
+  /** The report, with where the agent is now (`shape`) in place of where it said it was. */
+  current(r2, shape) {
+    if (r2.rex && shape.session) return { ...r2, rex: { ...r2.rex, sessionId: shape.session } };
+    if (r2.herdr && shape.workspace) return { ...r2, herdr: { ...r2.herdr, workspace: shape.workspace } };
+    return r2;
+  }
+  /** How the agent `pid` sits in its pane. */
+  async shape(r2, pid) {
+    const parent = await this.processOf(pid);
+    if (!parent) throw new Error("the agent's process has gone");
+    const viaShell = async (root) => {
+      if (!root(parent.ppid)) return void 0;
+      const p2 = await this.processOf(parent.ppid);
+      if (!p2 || !isShell(p2.name)) return void 0;
+      return /(^|\s)-[a-z]*c[a-z]*(\s|$)/.test(p2.args?.replace(/^\S+/, "") ?? "") ? "script" : "typed";
+    };
+    const howOf = (via, root) => via === "typed" ? "typed" : via === "script" || root ? "replaced" : "beside";
+    if (r2.rex) {
+      const rex = this.rex(r2);
+      const w2 = await this.rexWindow(r2, rex);
+      if (!w2) throw new Error("the agent's Rex block has gone");
+      const p2 = JSON.parse(await this.run(rex, [...rexServer(r2.rex.server), "block", "call", "-b", r2.rex.block, "process"], this.env(r2)));
+      const chain = new Set([p2.child?.pid, ...(p2.ancestors ?? []).map((a2) => a2.pid)].filter((x2) => !!x2));
+      const via = await viaShell((pp) => chain.has(pp));
+      const how = via === "script" && p2.child?.pid !== parent.ppid ? "beside" : howOf(via, p2.child?.pid === pid);
+      return { alone: w2.blocks === 1, how, label: w2.label, window: w2.id, index: w2.index, session: w2.session };
+    }
+    if (r2.tmux) {
+      const t2 = await this.tmuxPane(r2);
+      const how = howOf(await viaShell((pp) => pp === t2.pid), t2.pid === pid);
+      return { alone: t2.panes === 1, how, label: t2.name, window: t2.window, index: t2.index };
+    }
+    if (r2.herdr) {
+      const h2 = await this.herdrPane(r2);
+      if (!h2) throw new Error("the agent's herdr pane has gone");
+      const how = howOf(await viaShell((pp) => pp === h2.shell), h2.shell === pid);
+      return { alone: h2.panes === 1, how, label: h2.label, window: "", index: 0, tab: h2.tab, workspace: h2.workspace, workspaceName: h2.workspaceName };
+    }
+    throw new Error("the agent runs in none of Rex, tmux and herdr");
+  }
+  // --- Stopping -------------------------------------------------------------
+  alive(pid) {
+    if (this.o.alive) return this.o.alive(pid);
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch (e) {
+      return e.code === "EPERM";
+    }
+  }
+  async gone(pid, ms3) {
+    for (let t2 = 0; t2 < ms3; t2 += POLL_MS) {
+      if (!this.alive(pid)) return true;
+      await this.wait(POLL_MS);
+    }
+    return !this.alive(pid);
+  }
+  /**
+   * Stops the agent: asked to quit (`quit`, when it can be), then SIGTERM,
+   * then SIGKILL; rejects if it will not go.
+   */
+  async stop(pid, quit) {
+    const signal = this.o.signal ?? ((p2, s2) => process.kill(p2, s2));
+    const asked = quit ? await Promise.race([quit().catch(() => false), this.wait(QUIT_MS).then(() => false)]) : false;
+    if (asked && await this.gone(pid, QUIT_MS)) return;
+    for (const [sig, ms3] of [["SIGTERM", TERM_MS], ["SIGKILL", TERM_MS]]) {
+      try {
+        signal(pid, sig);
+      } catch {
+        return;
+      }
+      if (await this.gone(pid, ms3)) return;
+    }
+    throw new Error("the agent did not stop");
+  }
+  // --- Restart --------------------------------------------------------------
+  /** Starts the agent again in its pane, as `shape` found it before it stopped. */
+  async startInPlace(r2, shape, s2) {
+    const e = this.env(r2);
+    if (shape.how === "typed") return this.type(r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
+    if (shape.how === "replaced") {
+      if (r2.tmux) {
+        await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "respawn-pane", "-k", "-t", r2.tmux.pane, "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
+        await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "set-option", "-p", "-u", "-t", r2.tmux.pane, "remain-on-exit"], e).catch(() => "");
+        return;
+      }
+      if (r2.rex) {
+        const rex = this.rex(r2);
+        const block = await rexNewTab(this.run.bind(this), rex, e, r2.rex.server, r2.rex.sessionId, { cwd: s2.folder, command: s2.command, env: s2.env, name: shape.label });
+        const w2 = await this.rexWindow({ ...r2, rex: { ...r2.rex, block } }, rex);
+        const at2 = shape.alone ? ["--index", String(shape.index)] : ["--after", shape.window];
+        if (w2) await this.run(rex, [...rexServer(r2.rex.server), "window", "move", w2.id, "-s", r2.rex.sessionId, ...at2], e).catch(() => "");
+        return;
+      }
+      if (r2.herdr && shape.tab) {
+        const root = { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env };
+        if (shape.alone) {
+          const ok2 = await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).then(() => true, () => false);
+          if (ok2) return;
+        }
+        const ok = await this.herdrAsk(r2.herdr.socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).then(() => true, () => false);
+        if (ok) return;
+        const made = await this.herdrAsk(r2.herdr.socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
+        if (!made.tab?.tab_id) throw new Error("herdr made no workspace");
+        await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: made.tab.tab_id, tab_label: shape.label, focus: false, root });
+        return;
+      }
+    }
+    throw new Error("beside");
+  }
+  /** A pane whose program is the agent outlives it, for its program to be replaced (tmux). */
+  async keepPane(r2, shape) {
+    if (shape.how !== "replaced" || !r2.tmux) return;
+    await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "set-option", "-p", "-t", r2.tmux.pane, "remain-on-exit", "on"], this.env(r2));
+  }
+  // A line typed into the agent's pane, once its shell shows its prompt.
+  async type(r2, line) {
+    const e = this.env(r2);
+    await this.wait(PROMPT_MS);
+    if (r2.tmux) {
+      await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "send-keys", "-t", r2.tmux.pane, "-l", "--", line], e);
+      await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "send-keys", "-t", r2.tmux.pane, "Enter"], e);
+      return;
+    }
+    if (r2.rex) {
+      await this.run(this.rex(r2), [...rexServer(r2.rex.server), "block", "call", "-b", r2.rex.block, "write", JSON.stringify({ data: `${line}\r` })], e);
+      return;
+    }
+    if (r2.herdr) {
+      await this.herdrAsk(r2.herdr.socket, "pane.send_input", { pane_id: await this.herdrPaneId(r2), text: line, keys: ["Enter"] });
+      return;
+    }
+  }
+  // --- Groups and moving ---------------------------------------------------------
+  /** Every group of the servers the reports name, and of the default ones. */
+  async groups(reports) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (f2) => {
+      const id = groupId(f2.kind, f2.server, f2.target);
+      if (seen.has(id)) return;
+      seen.add(id);
+      out.push({ id, ...f2 });
+    };
+    const base = reports[0] ?? { command: [], path: process.env.PATH ?? "", shell: "", env: {} };
+    const rexServers = /* @__PURE__ */ new Map();
+    for (const r2 of reports) if (r2.rex) rexServers.set(r2.rex.server, r2);
+    const rex = rexBin({ PATH: this.env(base).PATH }, this.o.find ?? onPath);
+    if (rex) {
+      const tried = /* @__PURE__ */ new Set();
+      for (const [server, r2] of [...rexServers, ["", base]]) {
+        try {
+          const e = this.env(r2);
+          const endpoint = server || JSON.parse(await this.run(rex, [...rexServer(r2.rexServer || void 0), "whoami", "--json"], e)).endpoint || "";
+          if (!endpoint || tried.has(endpoint)) continue;
+          tried.add(endpoint);
+          const { sessions = [] } = JSON.parse(await this.run(rex, [...rexServer(endpoint), "ls", "--json"], e));
+          sessions.forEach((s2, i2) => s2.session_id && add({ kind: "rex", name: s2.label ?? "", number: i2 + 1, server: endpoint, target: s2.session_id }));
+        } catch {
+        }
+      }
+    }
+    const sockets = /* @__PURE__ */ new Map();
+    for (const r2 of reports) if (r2.tmux) sockets.set(r2.tmux.socket, r2);
+    const tmux = (this.o.find ?? onPath)("tmux", this.env(base).PATH);
+    if (tmux) {
+      for (const [socket, r2] of [...sockets, ["", base]]) {
+        try {
+          const e = this.env(r2);
+          const server = [...socket ? ["-S", socket] : []];
+          const lines = (await this.run(tmux, [...server, "list-sessions", "-F", "#{session_id} #{session_name}"], e)).split("\n").filter(Boolean);
+          if (!lines.length) continue;
+          const path2 = (await this.run(tmux, [...server, "display-message", "-p", "-t", lines[0].split(" ")[0], "#{socket_path}"], e)).replace(/\n$/, "");
+          for (const line of lines) {
+            const [id, ...name] = line.split(" ");
+            if (path2 && id) add({ kind: "tmux", name: name.join(" "), server: path2, target: id });
+          }
+        } catch {
+        }
+      }
+    }
+    const herdrs = /* @__PURE__ */ new Set();
+    for (const r2 of reports) if (r2.herdr) herdrs.add(r2.herdr.socket);
+    for (const socket of herdrs) {
+      try {
+        const { workspaces = [] } = await this.herdrAsk(socket, "workspace.list", {});
+        for (const w2 of workspaces) if (w2.workspace_id) add({ kind: "herdr", name: w2.label ?? "", number: w2.number, server: socket, target: w2.workspace_id });
+      } catch {
+      }
+    }
+    return out;
+  }
+  /** Whether the agent can move to `g` running on: the same server, and not a Rex tab it shares. */
+  movesLive(r2, shape, g2) {
+    if (g2.kind === "rex") return !!r2.rex && r2.rex.server === g2.server && shape.alone;
+    if (g2.kind === "tmux") return !!r2.tmux && r2.tmux.socket === g2.server;
+    return !!r2.herdr && r2.herdr.socket === g2.server;
+  }
+  /** Moves the agent's tab, or its pane alone, to `g` (movesLive). */
+  async moveLive(r2, shape, g2) {
+    const e = this.env(r2);
+    if (g2.kind === "rex" && r2.rex) {
+      await this.run(this.rex(r2), [...rexServer(r2.rex.server), "window", "move", shape.window, "-s", r2.rex.sessionId, "--to", g2.target], e);
+      return;
+    }
+    if (g2.kind === "tmux" && r2.tmux) {
+      const tmux = this.tmux(r2);
+      if (shape.alone) await this.run(tmux, ["-S", r2.tmux.socket, "move-window", "-d", "-s", shape.window, "-t", `${g2.target}:`], e);
+      else await this.run(tmux, ["-S", r2.tmux.socket, "break-pane", "-d", "-s", r2.tmux.pane, "-t", `${g2.target}:`], e);
+      return;
+    }
+    if (g2.kind === "herdr" && r2.herdr) {
+      await this.herdrAsk(r2.herdr.socket, "pane.move", { pane_id: await this.herdrPaneId(r2), destination: { type: "new_tab", workspace_id: g2.target, ...shape.label ? { label: shape.label } : {} }, focus: false });
+      return;
+    }
+    throw new Error("the agent cannot move there running");
+  }
+  /** Starts the agent in a new tab of `g`, labelled `name`. */
+  async startIn(g2, base, s2, name) {
+    const r2 = { ...base };
+    const e = this.env(r2);
+    if (g2.kind === "rex") {
+      await rexNewTab(this.run.bind(this), this.rex(r2), e, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
+      return;
+    }
+    if (g2.kind === "tmux") {
+      await this.run(this.tmux(r2), ["-S", g2.server, "new-window", "-d", "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
+      return;
+    }
+    await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } });
+  }
+};
+function vars2(env) {
+  return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
+}
+
+// extension/src/pircd/selfrelay.ts
+var LINGER_MS = 5e3;
+var CLIENT_IDLE_MS = 60 * 6e4;
+var CLIENTS_MAX = 256;
+var SelfClient = class {
+  constructor(relay, key2) {
+    this.relay = relay;
+    this.client = { signingKey: key2 };
+  }
+  relay;
+  state = "open";
+  at = Date.now();
+  client;
+  // Every frame on the computer's connection: one stream, in order, never
+  // crossing another connection's.
+  sendV2(_key, f2) {
+    if (this.state === "closed") return false;
+    if (this.relay.toClient(this.client.signingKey, create(SessionMessageSchema, { body: { case: "v2", value: toBinary(HostFrameSchema, f2) } }))) return true;
+    this.relay.lose(this);
+    return false;
+  }
+  close() {
+    if (this.state === "closed") return;
+    this.state = "closed";
+    this.relay.forget(this);
+    this.relay.toClient(this.client.signingKey, errorReply("", 4 /* INVALID */, "pircd ended this client's v2 conversation: say hello again"));
+  }
+};
+var SelfRelay = class {
+  constructor(config, version, sink, connect = (o2) => new RelayConnection(o2)) {
+    this.config = config;
+    this.version = version;
+    this.sink = sink;
+    this.connect = connect;
+    this.info = { origin: config.relay ?? "" };
+  }
+  config;
+  version;
+  sink;
+  connect;
+  conns = /* @__PURE__ */ new Map();
+  clients = /* @__PURE__ */ new Map();
+  // v2 clients ended when the computer's connection went: frames to them
+  // were lost meanwhile, so each is told to say hello again once it is
+  // back.
+  lost = /* @__PURE__ */ new Set();
+  key;
+  stopped = false;
+  info;
+  listCounter = 0n;
+  /**
+   * Whether v2 clients are served. Off: a self-hosted relay carries today's
+   * protocol alone until v2 on it has a design of its own (reconnecting,
+   * flow control, tried on the Go relay). Tests turn it on.
+   */
+  v2On = false;
+  start() {
+    if (!this.config.relay) throw new Error("no relay in host.json");
+    this.key = loadOrCreateKey(this.config.keyFile);
+    this.open(this.sink.instanceId);
+  }
+  stop() {
+    this.stopped = true;
+    for (const k2 of this.conns.values()) {
+      clearTimeout(k2.linger);
+      k2.conn.stop();
+    }
+    this.conns.clear();
+  }
+  logout() {
+    this.stop();
+  }
+  get channelCount() {
+    return this.clients.size;
+  }
+  /** The most bytes a message to a client may take: under the smallest frame the relay takes. */
+  get maxPayloadBytes() {
+    let max = HOSTED_PAYLOAD_BYTES;
+    for (const k2 of this.conns.values()) {
+      const s2 = k2.conn.current;
+      if (s2.kind === "ready") max = Math.min(max, s2.maxFrameBytes - 4096);
+    }
+    return max;
+  }
+  announce(c2, push = false) {
+    const instance = c2.instanceId ?? this.sink.instanceId;
+    const k2 = this.open(instance);
+    if (!k2) return false;
+    clearTimeout(k2.linger);
+    k2.linger = void 0;
+    k2.sessions.add(c2.sessionId);
+    if (!k2.ready) return false;
+    const payload = toBinary(SessionAnnouncementSchema, c2.announcement());
+    return k2.conn.send(create(FrameSchema2, { body: { case: "sessionAnnounce", value: { session: this.ref(instance, c2.sessionId), payload, push } } }));
+  }
+  broadcast(sessionId, m2, instanceId = this.sink.instanceId) {
+    const k2 = this.conns.get(instanceId);
+    if (!k2?.ready || !k2.sessions.has(sessionId)) return;
+    const payload = m2 instanceof Uint8Array ? m2 : toBinary(SessionMessageSchema, m2);
+    k2.conn.send(create(FrameSchema2, { body: { case: "routed", value: { session: this.ref(instanceId, sessionId), payload } } }));
+  }
+  end(c2) {
+    const instance = c2.instanceId ?? this.sink.instanceId;
+    const k2 = this.conns.get(instance);
+    if (!k2 || !k2.sessions.delete(c2.sessionId)) return;
+    if (k2.ready) k2.conn.send(create(FrameSchema2, { body: { case: "sessionEnd", value: { session: this.ref(instance, c2.sessionId) } } }));
+    if (instance !== this.sink.instanceId && !k2.sessions.size) {
+      clearTimeout(k2.linger);
+      k2.linger = setTimeout(() => this.close(instance), LINGER_MS);
+      k2.linger.unref?.();
+    }
+  }
+  /** An instance went: its connection closes, which ends its sessions on the relay. */
+  instanceGone(instanceId) {
+    if (instanceId !== this.sink.instanceId) this.close(instanceId);
+  }
+  /** A frame to one client, on the computer's connection. */
+  toClient(clientKey, m2) {
+    const i2 = this.sink.instanceId;
+    const k2 = this.conns.get(i2);
+    if (!k2?.ready) return false;
+    return k2.conn.send(create(FrameSchema2, { body: { case: "routed", value: { session: this.ref(i2, this.sink.computerSession()), clientKey, payload: toBinary(SessionMessageSchema, m2) } } }));
+  }
+  /** A client a frame could not reach: ended, and told to say hello again once the computer's connection is up. */
+  lose(c2) {
+    c2.state = "closed";
+    const key2 = Buffer.from(c2.client.signingKey).toString("hex");
+    if (this.clients.get(key2) === c2) this.clients.delete(key2);
+    if (this.conns.get(this.sink.instanceId)?.ready) this.toClient(c2.client.signingKey, errorReply("", 4 /* INVALID */, "pircd ended this client's v2 conversation: say hello again"));
+    else if (this.lost.size < CLIENTS_MAX) this.lost.add(key2);
+  }
+  forget(c2) {
+    const key2 = Buffer.from(c2.client.signingKey).toString("hex");
+    if (this.clients.get(key2) === c2) this.clients.delete(key2);
+  }
+  ref(instanceId, sessionId) {
+    return { hostKey: this.key.publicKey, sessionId, instanceId };
+  }
+  open(instance) {
+    if (this.stopped || !this.key) return void 0;
+    const had = this.conns.get(instance);
+    if (had) return had;
+    const k2 = { ready: false, sessions: /* @__PURE__ */ new Set(), conn: void 0 };
+    k2.conn = this.connect({
+      url: this.config.relay,
+      role: "host",
+      key: this.key,
+      token: this.config.token,
+      label: this.config.label,
+      software: `pirc-extension/${this.version}`,
+      onFrame: (f2) => this.onFrame(instance, f2),
+      onState: (s2) => this.onState(instance, k2, s2),
+      onRegistered: () => this.sink.log("connected with the registration token"),
+      onError: (where, e) => this.sink.log(`${instance}: ${where}: ${e?.message ?? e}`)
+    });
+    this.conns.set(instance, k2);
+    k2.conn.start();
+    return k2;
+  }
+  close(instance) {
+    const k2 = this.conns.get(instance);
+    if (!k2) return;
+    clearTimeout(k2.linger);
+    this.conns.delete(instance);
+    k2.conn.stop();
+  }
+  onState(instance, k2, s2) {
+    const was = k2.ready;
+    k2.ready = s2.kind === "ready";
+    if (instance === this.sink.instanceId) {
+      if (was && !k2.ready) {
+        for (const [key2, c2] of this.clients) {
+          c2.state = "closed";
+          if (this.lost.size < CLIENTS_MAX) this.lost.add(key2);
+        }
+        this.clients.clear();
+      }
+      if (k2.ready && !was) {
+        for (const key2 of this.lost) this.toClient(Buffer.from(key2, "hex"), errorReply("", 4 /* INVALID */, "pircd ended this client's v2 conversation: say hello again"));
+        this.lost.clear();
+      }
+      if (s2.kind === "refused" && s2.removed) this.sink.removed?.(/* @__PURE__ */ new Date());
+      this.sink.onStatus(statusOf(s2));
+    } else if (s2.kind !== "connecting") this.sink.log(`relay, for ${instance}: ${s2.kind}${"reason" in s2 ? `: ${s2.reason}` : ""}`);
+    if (k2.ready && !was && instance !== this.sink.instanceId) {
+      for (const c2 of this.sink.lives()) if (c2.instanceId === instance) this.sink.announce(c2);
+    }
+  }
+  onFrame(instance, f2) {
+    const body = f2.body;
+    if (body.case === "error") return this.sink.log(`relay, for ${instance}: ${body.value.message}`);
+    if (body.case !== "routed") return;
+    const { session, clientKey, payload } = body.value;
+    if (!session || !this.key || !sameBytes2(session.hostKey, this.key.publicKey)) return;
+    const k2 = this.conns.get(instance);
+    const reply = (m3) => void k2?.conn.send(create(FrameSchema2, { body: { case: "routed", value: { session, clientKey, payload: toBinary(SessionMessageSchema, m3) } } }));
+    let m2;
+    try {
+      m2 = fromBinary(SessionMessageSchema, payload);
+    } catch {
+      return reply(errorReply("", 4 /* INVALID */, "undecodable message"));
+    }
+    if (m2.body.case === "v2") return this.v2(clientKey, m2.body.value, m2, reply);
+    this.sink.request(session.instanceId, session.sessionId, clientKey, m2, reply);
+  }
+  // A v2 client's frame: its hello starts it afresh (a client that
+  // reconnected says hello again), anything else goes to the one it
+  // started.
+  v2(clientKey, bytes2, m2, reply) {
+    let f2;
+    try {
+      f2 = fromBinary(ClientFrameSchema, bytes2);
+    } catch {
+      return reply(errorReply(messageRequestId(m2), 4 /* INVALID */, "undecodable v2 frame"));
+    }
+    const key2 = Buffer.from(clientKey).toString("hex");
+    let c2 = this.clients.get(key2);
+    if (f2.body.case === "hello") {
+      if (!this.v2On) {
+        this.sink.log("a v2 hello refused: a self-hosted relay carries today's protocol");
+        return reply(errorReply(messageRequestId(m2), 4 /* INVALID */, "this relay carries today's protocol only"));
+      }
+      if (this.maxPayloadBytes < V2_FRAME_MIN) {
+        this.sink.log(`a v2 hello refused: the relay's frames take ${this.maxPayloadBytes} bytes, under ${V2_FRAME_MIN}`);
+        return reply(errorReply(messageRequestId(m2), 4 /* INVALID */, "this relay's frames are too small for v2: speak today's protocol"));
+      }
+      if (c2) {
+        c2.state = "closed";
+        this.clients.delete(key2);
+      }
+      c2 = new SelfClient(this, clientKey);
+      this.clients.set(key2, c2);
+    }
+    if (!c2) return reply(errorReply(messageRequestId(m2), 4 /* INVALID */, "say hello first"));
+    c2.at = Date.now();
+    this.clients.delete(key2);
+    this.clients.set(key2, c2);
+    this.expire();
+    this.sink.model.clientFrame(c2, f2);
+  }
+  expire() {
+    const old = Date.now() - CLIENT_IDLE_MS;
+    for (const [key2, c2] of this.clients) {
+      if (c2.at >= old && this.clients.size <= CLIENTS_MAX) break;
+      this.clients.delete(key2);
+      c2.close();
+    }
+  }
+};
+function statusOf(s2) {
+  switch (s2.kind) {
+    case "ready":
+      return { kind: "ready", hostEndpoints: true };
+    case "connecting":
+    case "stopped":
+    case "pending":
+      return { kind: s2.kind };
+    case "refused":
+      return s2.removed ? { kind: "removed" } : { kind: "refused", reason: s2.reason };
+    default:
+      return { kind: "offline", reason: s2.reason };
+  }
+}
 
 // extension/src/pircd/carry.ts
 var GONE_GRACE_MS = 2e3;
+var HISTORY_PAGES = 25;
+var HISTORY_PAGE = 200;
+var CHUNKS_KEPT_MS = 10 * 6e4;
+var KEPT_MAX = 1e3;
 var PENDING_MAX = 4096;
+function agentCommand(m2, l2, extra = []) {
+  const fill = (args, v2) => args.map((a2) => a2.replaceAll("{}", v2));
+  return [...m2.launchCommand, ...extra, ...l2.name && m2.nameArgs.length ? fill(m2.nameArgs, l2.name) : [], ...l2.resume ? fill(m2.resumeArgs, l2.resume) : []];
+}
+var ORIGIN_OF = { 2: 2 /* NEW */, 3: 3 /* RESUME */, 6: 4 /* FORK */ };
+var OWED_MS = 5e3;
 var Carry = class {
   constructor(o2) {
     this.o = o2;
-    if (o2.machine) o2.machine.onChange = () => this.announceOwn();
+    if (o2.machine) o2.machine.onChange = () => {
+      this.service.changed();
+      this.model.computerChanged();
+      this.announceOwn();
+    };
+    const version = o2.version ?? "dev";
+    const path2 = () => process.env.PATH ?? "";
+    let service;
+    this.reads = new ReadMarks(o2.readsFile, o2.log);
+    this.known = new KnownAgents(o2.knownFile, o2.log);
+    this.model = new ModelHost({
+      reads: this.reads,
+      pircdVersion: version,
+      computer: () => service.computer(),
+      computerRequest: (r2, client) => service.request(r2, client),
+      agentsChanged: () => {
+        this.known.remember(this.model.agents());
+        service.changed();
+        this.model.computerChanged();
+      },
+      catalogue: (agent) => this.catalogue(agent),
+      onSession: (e) => this.modelSession(e),
+      accepted: (i2, s2, cmd) => this.moves?.renamed(i2, s2, cmd),
+      log: o2.log,
+      frameBytes: () => this.hosted?.maxPayloadBytes ?? HOSTED_PAYLOAD_BYTES,
+      // A self-hosted relay queues a few frames toward a client at most.
+      snapshotBytes: () => this.hosted instanceof SelfRelay ? 2 * this.hosted.maxPayloadBytes : void 0,
+      invalidCode: 4 /* INVALID */
+    });
+    const machine = o2.machine;
+    if (machine) {
+      this.moves = new Moves({
+        relocator: new Relocator({ home: userInfo3().homedir, log: o2.log }),
+        state: (i2, s2) => this.model.state(i2, s2),
+        report: (i2) => this.current(i2)?.report,
+        reports: () => [...this.pis].flatMap((p2) => p2.report ? [p2.report] : []),
+        manifest: (i2) => this.model.manifestOf(i2),
+        agentArgs: (a2) => (o2.agentArgs ?? agentArgs)(a2),
+        env: (r2, id) => machine.startEnv(r2, id),
+        beside: (r2, command, extra, folder2, name, id) => machine.launchAgent(r2, r2.rex ? "rex" : r2.herdr ? "herdr" : "tmux", command, extra, { cwd: folder2, name, launchId: id }),
+        quit: (i2, s2) => this.quitSession(i2, s2),
+        log: o2.log
+      });
+    }
+    this.service = service = new ComputerService({
+      moves: this.moves,
+      name: o2.computerName,
+      hostname: hostname2(),
+      pircdVersion: version,
+      model: this.model,
+      launchers: () => o2.machine?.launchers(path2()) ?? [],
+      launcher: () => o2.machine?.defaultLauncher(path2()) ?? "",
+      folder: (g2) => checkFolder(g2),
+      launch: (l2) => this.launchAgent(l2),
+      newLaunchId: () => randomBytes6(8).toString("hex"),
+      known: () => this.known.list()
+    });
   }
   o;
   hosted;
@@ -13944,7 +19697,46 @@ var Carry = class {
   seq = 0;
   // Whether the machine's own session is announced now.
   ownAnnounced = false;
+  /** The session model the adapters at local version 4 send, served to v2 clients. */
+  model;
+  reads;
+  known;
+  service;
+  // Each model session as today's clients see it (derive.ts), with the
+  // newest notice pushed; why a session took another's place; and old
+  // clients' attachments in pieces, by session, client and ID.
+  derived = /* @__PURE__ */ new Map();
+  origins = /* @__PURE__ */ new Map();
+  // Restarting and moving agents, with pircd launching.
+  moves;
+  // Answers a pi kept for repeats before the model carried its sessions
+  // (local.proto, KeptReplies), by session, client and request ID.
+  kept = /* @__PURE__ */ new Map();
+  chunks = /* @__PURE__ */ new Map();
+  // Today's event numbers start, for each session, above everything sent
+  // for it before: by an earlier pircd, or in an earlier life of the same
+  // session (one resumed). Fewer than 1024 events a millisecond keep them
+  // rising.
+  seqBase() {
+    return BigInt(Date.now()) * 1024n;
+  }
   async start() {
+    if (this.o.selfHosted) {
+      const r2 = new SelfRelay(this.o.selfHosted, this.o.version ?? "dev", {
+        instanceId: this.o.instanceId,
+        computerSession: () => this.o.machine?.sessionId ?? "computer",
+        lives: () => this.lives(),
+        announce: (c2) => this.announceOne(c2.instanceId, c2.sessionId),
+        request: (instanceId, sessionId, clientKey, m2, deliver) => this.request(instanceId, sessionId, clientKey, m2, deliver),
+        onStatus: (s2) => this.onStatus(s2),
+        removed: (at2) => this.o.removed?.(at2),
+        model: this.model,
+        log: (m2) => this.o.log(m2)
+      });
+      this.hosted = r2;
+      r2.start();
+      return;
+    }
     const h2 = await Hosted.open(
       this.o.accountDir,
       {
@@ -13956,7 +19748,8 @@ var Carry = class {
         request: (sessionId, clientKey, m2, deliver, instanceId) => this.request(instanceId, sessionId, clientKey, m2, deliver),
         onStatus: (s2) => this.onStatus(s2),
         log: (m2) => this.o.log(m2),
-        fail: (where, e) => this.o.log(`${where}: ${e?.message ?? e}`)
+        fail: (where, e) => this.o.log(`${where}: ${e?.message ?? e}`),
+        model: this.o.model === false ? void 0 : this.model
       },
       { rescanMs: this.o.rescanMs }
     );
@@ -13968,12 +19761,242 @@ var Carry = class {
   stop(logout) {
     if (this.stopped) return;
     this.stopped = true;
+    this.reads.flush();
     for (const t2 of this.gone.values()) clearTimeout(t2);
     if (logout) this.hosted?.logout();
     else this.hosted?.stop();
   }
   get channels() {
     return this.hosted?.channelCount ?? 0;
+  }
+  // --- Agents on the model -------------------------------------------------
+  // A model session for today's clients: announced, its events derived and
+  // broadcast, ended.
+  // Asks a session's agent to quit, when it offers that: whether it took it.
+  quitSession(instance, session) {
+    const a2 = this.model.state(instance, session)?.actions?.actions.find((x2) => x2.id === "quit");
+    if (!a2?.available) return Promise.resolve(false);
+    return new Promise(
+      (resolve2) => this.model.sessionCommand(instance, session, quitCommand(), { key: new Uint8Array(32), name: "pircd", done: (r2) => resolve2(r2.$typeName !== "pirc.v2alpha1.Rejection" && r2.body.case !== "rejection") })
+    );
+  }
+  modelSession(e) {
+    const key2 = `${e.instance}
+${e.session}`;
+    const carried = this.mode === 1 /* CARRIED */;
+    if (e.kind === "new") {
+      const d2 = new Derivation(e.instance, e.session, { computer: () => this.service.computer(), budget: () => this.hosted?.maxPayloadBytes ?? HOSTED_PAYLOAD_BYTES, v2: () => !(this.hosted instanceof SelfRelay) || this.hosted.v2On }, this.seqBase());
+      d2.origin = this.origins.get(key2) ?? (e.state.info?.replaces ? 2 /* NEW */ : 1 /* STARTUP */);
+      this.origins.delete(key2);
+      d2.start(e.state);
+      this.derived.set(key2, { d: d2, pushed: e.pushed ?? 0n });
+      d2.changed(e.state);
+      return this.announceModel(e.instance, e.session);
+    }
+    const k2 = this.derived.get(key2);
+    if (!k2) return;
+    if (e.kind === "ended") {
+      this.derived.delete(key2);
+      if (e.replacedBy) this.origins.set(`${e.instance}
+${e.replacedBy}`, ORIGIN_OF[e.reason ?? 0] ?? 2 /* NEW */);
+      if (!carried) return;
+      let ended = false;
+      const end = () => {
+        if (ended) return;
+        ended = true;
+        this.hosted?.end({ instanceId: e.instance, sessionId: e.session });
+      };
+      if (!k2.owed) return end();
+      k2.ending = end;
+      setTimeout(end, OWED_MS).unref?.();
+      return;
+    }
+    if (e.pushed && e.pushed > k2.pushed) k2.pushed = e.pushed;
+    const out = e.kind === "resync" ? k2.d.resynced(e.state) : k2.d.derive(e.state, e.events ?? [], e.repeated);
+    let announce = false;
+    for (const m2 of out) {
+      if (m2.body.case === "event" && m2.body.value.body.case === "announcement") announce = true;
+      if (carried) this.hosted?.broadcast(e.session, m2, e.instance);
+    }
+    if (announce) this.announceModel(e.instance, e.session);
+  }
+  // Seals and announces a model session, asking a push for a newer notice
+  // unless its notifications are muted.
+  announceModel(instance, session) {
+    if (this.mode !== 1 /* CARRIED */ || this.status.kind !== "ready" || !this.hosted) return;
+    const k2 = this.derived.get(`${instance}
+${session}`);
+    const state = this.model.state(instance, session);
+    if (!k2 || !state) return;
+    const a2 = k2.d.announcement(state);
+    const number = a2.notice?.number;
+    const fresh = number !== void 0 && number > k2.pushed;
+    const push = fresh && !a2.notificationsMuted;
+    if (this.hosted.announce({ instanceId: instance, sessionId: session, announcement: () => a2 }, push) && fresh) {
+      k2.pushed = number;
+      this.model.pushed(instance, session, number);
+    }
+  }
+  /** A pi's answers kept for repeats: a repeat gets its answer and is not run. */
+  keep(replies) {
+    const now = Date.now();
+    for (const r2 of replies.slice(-KEPT_MAX)) {
+      let reply;
+      try {
+        reply = fromBinary(SessionMessageSchema, r2.message);
+      } catch {
+        continue;
+      }
+      this.kept.set(`${r2.sessionId}
+${Buffer.from(r2.clientKey).toString("hex")}
+${r2.requestId}`, { reply, at: now });
+    }
+    for (const k2 of this.kept.keys()) {
+      if (this.kept.size <= KEPT_MAX) break;
+      this.kept.delete(k2);
+    }
+  }
+  // An old client's request for a model session.
+  modelRequest(instance, session, clientKey, m2, deliver) {
+    const key2 = `${instance}
+${session}`;
+    const k2 = this.derived.get(key2);
+    const state = this.model.state(instance, session);
+    const id = messageRequestId(m2);
+    if (!k2 || !state) return deliver(errorReply(id, 7 /* SESSION_GONE */, "the session has ended"));
+    const who = Buffer.from(clientKey).toString("hex");
+    if (m2.body.case === "attachmentChunk") return this.chunk(`${session}
+${who}
+`, m2.body.value);
+    const old = Date.now() - DEDUPE_MS;
+    for (const [x2, v2] of this.kept) if (v2.at < old) this.kept.delete(x2);
+    const kept = this.kept.get(`${session}
+${who}
+${id}`);
+    if (kept) return deliver(kept.reply);
+    if (m2.body.case === "historyRequest" && pathOf(state, /* @__PURE__ */ new Map()).missing) return void this.modelHistory(instance, session, k2.d, m2.body.value, id, deliver);
+    const t2 = k2.d.translate(m2, state);
+    if (t2.kind === "reply") return deliver(t2.reply);
+    if (t2.kind === "none") return;
+    if (t2.kind === "computer") {
+      void this.service.request(t2.request, clientName(clientKey), t2.launchId ? { launchId: t2.launchId, beside: instance } : void 0).then((r2) => deliver(computerReplyV1(id, r2)));
+      return;
+    }
+    const cmd = t2.command;
+    if (cmd.body.case === "prompt") {
+      const why = this.take(`${session}
+${who}
+`, cmd.body.value.attachments);
+      if (why) return deliver(errorReply(id, 4 /* INVALID */, why));
+    }
+    k2.owed = (k2.owed ?? 0) + 1;
+    this.model.sessionCommand(instance, session, cmd, {
+      key: clientKey,
+      name: clientName(clientKey),
+      done: (r2) => {
+        deliver(r2.$typeName === "pirc.v2alpha1.Rejection" ? k2.d.replyOf(m2, create(SessionReplySchema, { body: { case: "rejection", value: r2 } })) : k2.d.replyOf(m2, r2));
+        if (--k2.owed === 0) k2.ending?.();
+      }
+    });
+  }
+  // A piece of a file for a prompt to come, as today's pis take it: never
+  // answered; out of order or past the cap, the file fails, and the prompt
+  // naming it is refused saying why. Offset 0 starts it afresh, as a
+  // client's retry does. `at` is the session and client.
+  chunk(at2, c2) {
+    if (!c2.id) return;
+    const old = Date.now() - CHUNKS_KEPT_MS;
+    for (const [x2, v2] of this.chunks) if (v2.at < old) this.chunks.delete(x2);
+    const key2 = at2 + c2.id;
+    const fail = (failed) => void this.chunks.set(key2, { parts: [], size: 0, at: Date.now(), failed });
+    if (c2.offset === 0n) this.chunks.set(key2, { parts: [], size: 0, at: Date.now() });
+    const had = this.chunks.get(key2);
+    if (!had) return fail("its file's first piece is missing");
+    if (had.failed) return;
+    if (Number(c2.offset) !== had.size) return fail("its file's pieces came out of order");
+    let pending = 0;
+    for (const [x2, v2] of this.chunks) if (x2.startsWith(at2) && !v2.whole) pending += v2.size;
+    if (pending + c2.data.length > ATTACHMENTS_MAX) return fail(`its files are over ${ATTACHMENTS_MAX / (1024 * 1024)} MiB`);
+    had.parts.push(c2.data);
+    had.size += c2.data.length;
+    had.at = Date.now();
+  }
+  // A prompt's files from their pieces, put inline, or why not. Either way
+  // the pieces are done with; files taken are kept a while for the
+  // prompt's resend.
+  take(at2, attachments) {
+    const named2 = attachments.filter((a2) => a2.ref);
+    const keys = named2.map((a2) => at2 + a2.ref);
+    const why = (() => {
+      if (new Set(keys).size !== keys.length) return "a file is named twice";
+      if (named2.reduce((n2, a2) => n2 + Number(a2.size), 0) > ATTACHMENTS_MAX) return `its files are over ${ATTACHMENTS_MAX / (1024 * 1024)} MiB`;
+      for (const [i2, a2] of named2.entries()) {
+        const c2 = this.chunks.get(keys[i2]);
+        if (!c2) return `no file came for ${a2.name}`;
+        if (c2.failed) return c2.failed;
+        if ((c2.whole?.length ?? c2.size) !== Number(a2.size)) return `${a2.name} came incomplete`;
+      }
+      return void 0;
+    })();
+    if (why) {
+      for (const k2 of keys) this.chunks.delete(k2);
+      return why;
+    }
+    for (const [i2, a2] of named2.entries()) {
+      const c2 = this.chunks.get(keys[i2]);
+      c2.whole ??= Buffer.concat(c2.parts);
+      c2.parts = [];
+      c2.at = Date.now();
+      a2.inline = c2.whole;
+      a2.ref = "";
+    }
+    return void 0;
+  }
+  // Today's history of a session pircd holds only the latest of: its
+  // path, after pages of the entries before it from the adapter, until
+  // there are `limit` (every one for 0, up to HISTORY_PAGES pages). A page
+  // is right whenever it comes, so the leaf moving meanwhile only changes
+  // which entries the path takes.
+  async modelHistory(instance, session, d2, r2, id, deliver) {
+    const paged = /* @__PURE__ */ new Map();
+    for (let i2 = 0; ; i2++) {
+      const state = this.model.state(instance, session);
+      if (!state) return deliver(errorReply(id, 7 /* SESSION_GONE */, "the session has ended"));
+      const p2 = pathOf(state, paged);
+      const { m: h2, cut } = d2.historyOf(state, id, r2.limit, r2.afterEntryId, p2.entries, p2.missing !== "");
+      const v2 = h2.body.value;
+      if (i2 >= HISTORY_PAGES || !v2.truncated || v2.fromEntry || cut || r2.limit > 0 && v2.items.length >= r2.limit || !p2.missing) return deliver(h2);
+      const page = await this.model.older(instance, session, p2.missing, HISTORY_PAGE);
+      if (!page || !page.entries.some((e) => !paged.has(e.id))) i2 = HISTORY_PAGES;
+      for (const e of page?.entries ?? []) paged.set(e.id, e);
+    }
+  }
+  // An agent started by its manifest's recipe: a terminal agent through
+  // the launcher, a headless one as pircd's own child.
+  async launchAgent(l2) {
+    const m2 = l2.manifest;
+    if (!m2?.launchCommand.length) throw new Error(`${l2.agent} cannot be launched here`);
+    const command = agentCommand(m2, l2, (this.o.agentArgs ?? agentArgs)(l2.agent));
+    if (l2.resume && !m2.resumeArgs.length) throw new Error(`${l2.agent} cannot resume a past session here`);
+    if (m2.headless) {
+      const child = spawn(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
+      child.on("error", (e) => this.o.log(`launch ${l2.launchId}: ${e.message}`));
+      child.unref();
+      return;
+    }
+    if (!this.o.machine) throw new Error("this pircd does not launch");
+    await this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
+  }
+  // Runs an agent's catalogue to list its past sessions: false if no
+  // adapter of it said how.
+  catalogue(agent) {
+    const m2 = [...this.model.agents(), ...this.known.list()].find((x2) => x2.agent?.id === agent && x2.catalogueCommand.length);
+    if (!m2) return false;
+    const c2 = m2.catalogueCommand;
+    const child = spawn(c2[0], c2.slice(1), { env: { ...process.env, ...m2.launchEnv }, detached: true, stdio: "ignore" });
+    child.on("error", (e) => this.o.log(`${agent}'s catalogue: ${e.message}`));
+    child.unref();
+    return true;
   }
   // --- Pis ----------------------------------------------------------------
   /** A pi greeted at version 2 or later. */
@@ -13984,7 +20007,7 @@ var Carry = class {
       clearTimeout(t2);
       this.gone.delete(pi.instanceId);
     }
-    pi.send({ case: "relay", value: this.relayState() });
+    pi.send({ case: "relay", value: this.relayState(pi) });
   }
   /** A pi's connection closed: its sessions go once no connection of its instance is left. */
   remove(pi) {
@@ -14078,6 +20101,11 @@ var Carry = class {
       const c2 = this.current(p2.instanceId);
       for (const [sessionId, k2] of c2.sessions) out.push({ instanceId: c2.instanceId, sessionId, announcement: () => k2.announcement });
     }
+    for (const [key2, k2] of this.derived) {
+      const [instanceId, sessionId] = key2.split("\n");
+      const state = this.model.state(instanceId, sessionId);
+      if (state) out.push({ instanceId, sessionId, announcement: () => k2.d.announcement(state) });
+    }
     const own = this.own();
     if (own) out.push(own);
     return out;
@@ -14085,8 +20113,16 @@ var Carry = class {
   // The machine's own session, with the launcher on.
   own() {
     const m2 = this.o.machine;
-    if (!m2?.announcing) return void 0;
+    if (!m2 || !(m2.announcing || this.o.selfHosted)) return void 0;
     return { sessionId: m2.sessionId, announcement: () => m2.announcement(this.newestReport()) };
+  }
+  // The settings a launch beside an instance takes: the newest pi of its
+  // group, else the newest pi.
+  reportBeside(instance) {
+    const reporting = [...this.pis].filter((p2) => p2.report);
+    const named2 = reporting.find((p2) => p2.instanceId === instance);
+    if (!named2 || !this.o.machine) return this.newestReport();
+    return this.o.machine.besideGroup(named2, reporting);
   }
   newestReport() {
     let best;
@@ -14112,6 +20148,8 @@ var Carry = class {
   // the last pushed, unless its notifications are muted; the pi is told
   // what was pushed.
   announceOne(instanceId, sessionId) {
+    if (instanceId !== void 0 && this.derived.has(`${instanceId}
+${sessionId}`)) return this.announceModel(instanceId, sessionId);
     if (instanceId === void 0 || this.o.machine && sessionId === this.o.machine.sessionId && instanceId === this.o.instanceId) return this.announceOwn();
     if (this.mode !== 1 /* CARRIED */ || this.status.kind !== "ready") return;
     const pi = this.holder(instanceId, sessionId);
@@ -14128,10 +20166,12 @@ var Carry = class {
     }
   }
   request(instanceId, sessionId, clientKey, m2, deliver) {
+    if (this.derived.has(`${instanceId}
+${sessionId}`)) return this.modelRequest(instanceId, sessionId, clientKey, m2, deliver);
     const machine = this.o.machine;
     const pi = this.holder(instanceId, sessionId);
     if (machine) {
-      const own = sessionId === machine.sessionId && (instanceId === "" || instanceId === this.o.instanceId) && machine.announcing;
+      const own = sessionId === machine.sessionId && (instanceId === "" || instanceId === this.o.instanceId) && (machine.announcing || !!this.o.selfHosted);
       const taken = machine.take({
         own,
         named: pi,
@@ -14156,7 +20196,7 @@ var Carry = class {
   // Whether a session carrying this launch ID is announced here.
   announced(launchId) {
     for (const p2 of this.pis) for (const k2 of p2.sessions.values()) if (k2.announcement.launchId === launchId) return true;
-    return false;
+    return this.model.held().some((h2) => h2.state.info?.launchId === launchId);
   }
   toPi(pi, sessionId, clientKey, m2, deliver) {
     const requestId = messageRequestId(m2);
@@ -14187,16 +20227,15 @@ var Carry = class {
       }
       this.mode = mode;
     }
-    const r2 = this.relayState();
-    for (const p2 of this.pis) p2.send({ case: "relay", value: r2 });
+    for (const p2 of this.pis) p2.send({ case: "relay", value: this.relayState(p2) });
     if (s2.kind !== "ready") return;
     if (this.mode === 1 /* CARRIED */) for (const c2 of this.lives()) this.announceOne(c2.instanceId, c2.sessionId);
     else this.announceOwn();
   }
-  relayState() {
+  relayState(pi) {
     const s2 = this.status;
     return create(RelayStateSchema, {
-      mode: this.mode,
+      mode: this.o.selfHosted && (pi.version ?? 0) < 4 ? 2 /* DIRECT */ : this.mode,
       state: s2.kind,
       reason: "reason" in s2 ? s2.reason : "",
       origin: this.hosted?.info.origin ?? "",
@@ -14214,27 +20253,82 @@ function toReport(r2) {
     shell: r2.shell,
     env: { ...r2.env },
     tmuxTmpdir: r2.tmuxTmpdir || void 0,
-    rexServer: r2.rexServer || void 0
+    rexServer: r2.rexServer || void 0,
+    agentPid: r2.agentPid || void 0
   };
+}
+function computerReplyV1(requestId, r2) {
+  if (r2.$typeName === "pirc.v2alpha1.Rejection") return errorReply(requestId, r2.code === 4 ? 7 /* SESSION_GONE */ : 4 /* INVALID */, r2.message);
+  if (r2.body.case === "pastSessions") {
+    const at2 = (v2) => v2 ? timestampFromMs(Number(v2)) : void 0;
+    return create(SessionMessageSchema, {
+      body: {
+        case: "pastSessions",
+        value: {
+          requestId,
+          sessions: r2.body.value.sessions.map((p2) => ({ path: p2.id, sessionId: p2.sessionId || p2.id, cwd: p2.folder, name: p2.title, firstPrompt: p2.firstPrompt, createdAt: at2(p2.createdAt), modifiedAt: at2(p2.modifiedAt), messageCount: p2.messages })),
+          truncated: r2.body.value.next !== ""
+        }
+      }
+    });
+  }
+  return accepted(requestId);
+}
+function pathOf(s2, paged) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  let id = s2.leaf;
+  while (id && !seen.has(id)) {
+    const e = findEntry(s2, id) ?? paged.get(id);
+    if (!e) return { entries: out.reverse(), missing: id };
+    seen.add(id);
+    out.push(e);
+    id = e.parent;
+  }
+  return { entries: out.reverse(), missing: "" };
 }
 
 // extension/src/pircd/machine.ts
-import { existsSync as existsSync2, readFileSync as readFileSync5, realpathSync as realpathSync2, renameSync as renameSync4, writeFileSync as writeFileSync5 } from "node:fs";
-import { hostname as hostname2 } from "node:os";
-import { dirname as dirname5, join as join7 } from "node:path";
+import { existsSync as existsSync4, readFileSync as readFileSync9, realpathSync as realpathSync3, renameSync as renameSync8, writeFileSync as writeFileSync8 } from "node:fs";
+import { hostname as hostname3 } from "node:os";
+import { dirname as dirname8, join as join10 } from "node:path";
 import { pathToFileURL } from "node:url";
 
-// extension/src/attachments.ts
-var ATTACHMENTS_MAX = 10 * 1024 * 1024;
-var UPLOAD_IDLE_MS = 2 * 60 * 1e3;
-var SWEEP_AGE_MS = 24 * 60 * 60 * 1e3;
+// extension/src/pi/commands.ts
+var BUILTINS = [
+  { name: "settings", description: "Open settings menu" },
+  { name: "model", description: "Select model", argumentHint: "<provider/model>", setting: "model" },
+  { name: "tree", description: "Navigate session tree (switch branches)", action: "navigate" },
+  { name: "thinking", description: "Set thinking level", argumentHint: "<level>", setting: "effort" },
+  { name: "scoped-models", description: "Enable/disable models for Ctrl+P cycling" },
+  { name: "export", description: "Export session (HTML default, or specify path: .html/.jsonl)" },
+  { name: "import", description: "Import a JSONL session, preserving its ID and working directory" },
+  { name: "share", description: "Share session via a Radius artifact or a GitHub gist" },
+  { name: "bug", description: "Report a bug to the Pi developers" },
+  { name: "copy", description: "Copy last agent message to clipboard" },
+  { name: "name", description: "Set session display name", argumentHint: "<name>", action: "rename" },
+  { name: "session", description: "Show session info and stats" },
+  { name: "changelog", description: "Show changelog entries" },
+  { name: "hotkeys", description: "Show all keyboard shortcuts" },
+  { name: "fork", description: "Create a new fork from a previous user message", action: "fork" },
+  { name: "clone", description: "Duplicate the current session at the current position", action: "clone" },
+  { name: "trust", description: "Save project trust decision for future sessions" },
+  { name: "login", description: "Configure provider authentication" },
+  { name: "logout", description: "Remove provider authentication" },
+  { name: "new", description: "Start a new session", action: "clear" },
+  { name: "compact", description: "Manually compact the session context", argumentHint: "<instructions>", action: "compact" },
+  { name: "resume", description: "Resume another session", action: "resume" },
+  { name: "reload", description: "Reload keybindings, extensions, skills, prompts, themes, and context files", action: "pi/reload" },
+  { name: "quit", description: "Quit pi", action: "quit" }
+];
+var BUILTIN_COMMANDS = new Set(BUILTINS.map((b2) => b2.name));
 
 // extension/src/toolimages.ts
 var TOOL_IMAGE_BYTES = 2 * 1024 * 1024;
 
 // extension/src/convert.ts
 var MAX_TEXT = 256 * 1024;
-var STOP = {
+var STOP2 = {
   stop: 1 /* STOP */,
   length: 2 /* LENGTH */,
   toolUse: 3 /* TOOL_USE */,
@@ -14270,7 +20364,7 @@ var SOURCE = {
   skill: 3 /* SKILL */
 };
 function pastSessionsReply(requestId, all, current, budget) {
-  const shown = all.filter((s2) => s2.path !== current).map((s2) => ({
+  const shown2 = all.filter((s2) => s2.path !== current).map((s2) => ({
     path: s2.path,
     sessionId: s2.id,
     cwd: s2.cwd,
@@ -14280,22 +20374,13 @@ function pastSessionsReply(requestId, all, current, budget) {
     modifiedAt: timestampFromDate(s2.modified),
     messageCount: s2.messageCount
   }));
-  return fitting(shown.slice().reverse(), budget, (kept) => create(SessionMessageSchema, {
-    body: { case: "pastSessions", value: { requestId, sessions: kept.slice().reverse(), truncated: kept.length < shown.length } }
+  return fitting(shown2.slice().reverse(), budget, (kept) => create(SessionMessageSchema, {
+    body: { case: "pastSessions", value: { requestId, sessions: kept.slice().reverse(), truncated: kept.length < shown2.length } }
   }));
-}
-function fitting(items, budget, build) {
-  let kept = items;
-  let m2 = build(kept);
-  while (kept.length > 0 && toBinary(SessionMessageSchema, m2).length > budget) {
-    kept = kept.slice(Math.max(1, Math.floor(kept.length / 8)));
-    m2 = build(kept);
-  }
-  return m2;
 }
 
 // extension/src/pircd/machine.ts
-var KEPT = 256;
+var KEPT2 = 256;
 var LAUNCHES_FILE = "launches.json";
 var KEPT_MS = 10 * 6e4;
 var LAUNCH_COUNTS_MS = 3e4;
@@ -14327,7 +20412,7 @@ var Machine = class {
   announcement(newest) {
     const d2 = this.o.launching.describe(this.o.setting(), this.alone(newest));
     return create(SessionAnnouncementSchema, {
-      hostname: hostname2(),
+      hostname: hostname3(),
       extensionVersion: this.o.version,
       requests: LAUNCHER_REQUESTS.map(requestName),
       startsAgents: true,
@@ -14433,9 +20518,11 @@ var Machine = class {
     void (async () => {
       let reply;
       try {
-        const report = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
+        const at3 = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
+        const report = at3.command.length ? at3 : { ...at3, command: (await this.aloneNow(newest?.report)).command };
         if (!report.command.length) throw new Error("no pi has run here since pircd started, so it does not know how to run pi: start one");
-        await this.o.launching.launch(this.o.setting(), report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
+        const extra = (this.o.agentArgs ?? agentArgs)("pi");
+        await this.o.launching.launch(this.o.setting(), extra.length ? { ...report, command: [...report.command, ...extra] } : report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
         reply = accepted(requestId);
         this.o.log(`launched ${requestId} in ${value.cwd}`);
       } catch (e) {
@@ -14446,6 +20533,35 @@ var Machine = class {
       o2.deliver(reply);
     })();
     return true;
+  }
+  /**
+   * Starts an agent's command (its manifest's recipe) as a launch starts
+   * pi: beside the newest pi reporting, else in the background, through
+   * the launcher named (a v2 client's choice), else the one set.
+   */
+  async launchAgent(newest, launcher, command, env, req) {
+    const base = newest ?? this.alone(void 0);
+    const setting2 = launcher === "rex" || launcher === "tmux" || launcher === "herdr" ? { kind: launcher } : this.o.setting();
+    await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
+    this.o.log(`launched ${req.launchId}: ${command[0]} in ${req.cwd}`);
+  }
+  /** What a new agent gets on top of its terminal's environment (Launching.env). */
+  startEnv(r2, launchId) {
+    return this.o.launching.env(r2, launchId);
+  }
+  /** The launchers here a v2 client may name, and the one set. */
+  launchers(path2) {
+    const all = [
+      { id: "rex", name: "Rex" },
+      { id: "tmux", name: "tmux" },
+      { id: "herdr", name: "herdr" }
+    ];
+    return all.filter((l2) => onPath(l2.id, path2));
+  }
+  defaultLauncher(path2) {
+    const s2 = this.o.setting();
+    if ("kind" in s2 && (s2.kind === "rex" || s2.kind === "tmux" || s2.kind === "herdr")) return s2.kind;
+    return this.launchers(path2)[0]?.id ?? "";
   }
   // A launch the pircd before this one began and did not answer: it
   // counts if its pi is announced in time.
@@ -14473,7 +20589,7 @@ var Machine = class {
   keep(key2, v2) {
     this.answers.delete(key2);
     this.answers.set(key2, v2);
-    if (this.answers.size > KEPT) this.answers.delete(this.answers.keys().next().value);
+    if (this.answers.size > KEPT2) this.answers.delete(this.answers.keys().next().value);
     this.save();
   }
   forget(key2) {
@@ -14485,7 +20601,7 @@ var Machine = class {
     if (!f2) return;
     let saved;
     try {
-      saved = JSON.parse(readFileSync5(f2, "utf8"));
+      saved = JSON.parse(readFileSync9(f2, "utf8"));
     } catch {
       return;
     }
@@ -14506,8 +20622,8 @@ var Machine = class {
     const out = {};
     for (const [key2, v2] of this.answers) if (Date.now() - v2.at <= KEPT_MS) out[key2] = { at: v2.at, ...v2.reply ? { reply: Buffer.from(messageBytes(v2.reply)).toString("base64") } : {} };
     try {
-      writeFileSync5(`${f2}.tmp`, JSON.stringify(out), { mode: 384 });
-      renameSync4(`${f2}.tmp`, f2);
+      writeFileSync8(`${f2}.tmp`, JSON.stringify(out), { mode: 384 });
+      renameSync8(`${f2}.tmp`, f2);
     } catch (e) {
       this.o.log(`${f2}: ${e.message}`);
     }
@@ -14527,27 +20643,27 @@ async function savedPi(s2) {
 async function listThroughPi(command, env, allFolders) {
   const root = piPackage(command);
   if (!root) throw new Error("pi's package was not found");
-  const main2 = JSON.parse(readFileSync5(join7(root, "package.json"), "utf8")).main ?? "dist/index.js";
+  const main2 = JSON.parse(readFileSync9(join10(root, "package.json"), "utf8")).main ?? "dist/index.js";
   for (const [k2, v2] of Object.entries(env)) if (/^PI_/.test(k2)) process.env[k2] = v2;
-  const pi = await import(pathToFileURL(join7(root, main2)).href);
+  const pi = await import(pathToFileURL(join10(root, main2)).href);
   if (typeof pi.SessionManager?.listAll !== "function") throw new Error("this pi gives no way to list its sessions");
   void allFolders;
   return pi.SessionManager.listAll();
 }
 function piPackage(command) {
   for (const part of [...command].reverse()) {
-    if (!part.startsWith("/") || !existsSync2(part)) continue;
+    if (!part.startsWith("/") || !existsSync4(part)) continue;
     let dir;
     try {
-      dir = dirname5(realpathSync2(part));
+      dir = dirname8(realpathSync3(part));
     } catch {
       continue;
     }
-    for (; dir !== dirname5(dir); dir = dirname5(dir)) {
-      const pkg = join7(dir, "package.json");
-      if (!existsSync2(pkg)) continue;
+    for (; dir !== dirname8(dir); dir = dirname8(dir)) {
+      const pkg = join10(dir, "package.json");
+      if (!existsSync4(pkg)) continue;
       try {
-        if (JSON.parse(readFileSync5(pkg, "utf8")).name === PI_PACKAGE) return dir;
+        if (JSON.parse(readFileSync9(pkg, "utf8")).name === PI_PACKAGE) return dir;
       } catch {
       }
     }
@@ -14620,58 +20736,10 @@ var SelfHosted = class {
 };
 
 // extension/src/pircd/server.ts
-import { randomBytes as randomBytes4 } from "node:crypto";
-import { appendFileSync, readFileSync as readFileSync6, renameSync as renameSync5, statSync as statSync3, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync6 } from "node:fs";
+import { randomBytes as randomBytes7 } from "node:crypto";
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync10, renameSync as renameSync9, statSync as statSync7, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync9 } from "node:fs";
 import { createServer } from "node:net";
-import { join as join8 } from "node:path";
-
-// extension/src/pircd/wire.ts
-var LOCAL_MIN_VERSION = 1;
-var LOCAL_MAX_VERSION = 3;
-var FRAME_LIMIT = 16 * 1024 * 1024;
-function encodePircd(kind) {
-  return frame(toBinary(PircdFrameSchema, create(PircdFrameSchema, { kind })));
-}
-function frame(body) {
-  const out = Buffer.allocUnsafe(4 + body.length);
-  out.writeUInt32BE(body.length, 0);
-  out.set(body, 4);
-  return out;
-}
-function readFrames(socket, decode, on, bad) {
-  let buf = Buffer.alloc(0);
-  socket.on("data", (chunk) => {
-    buf = buf.length ? Buffer.concat([buf, chunk]) : chunk;
-    while (buf.length >= 4) {
-      const n2 = buf.readUInt32BE(0);
-      if (n2 > FRAME_LIMIT) {
-        bad(`a frame of ${n2} bytes`);
-        socket.destroy();
-        return;
-      }
-      if (buf.length < 4 + n2) break;
-      const body = buf.subarray(4, 4 + n2);
-      buf = buf.subarray(4 + n2);
-      let f2;
-      try {
-        f2 = decode(body);
-      } catch (e) {
-        bad(`a frame that does not decode: ${e.message}`);
-        socket.destroy();
-        return;
-      }
-      on(f2);
-      if (socket.destroyed) return;
-    }
-  });
-}
-var decodePi = (b2) => fromBinary(PiFrameSchema, b2);
-function chooseVersion(min, max, ourMin = LOCAL_MIN_VERSION, ourMax = LOCAL_MAX_VERSION) {
-  const v2 = Math.min(max, ourMax);
-  return v2 >= Math.max(min, ourMin) ? v2 : void 0;
-}
-
-// extension/src/pircd/server.ts
+import { join as join11 } from "node:path";
 var PING_MS = 15e3;
 var MISSED_PINGS = 3;
 var TOUCH_MS = 1e4;
@@ -14688,7 +20756,7 @@ var Pircd = class {
     this.me = { ...id, socket: o2.paths.socket, version: o2.version };
     this.identity = folderIdentity(o2.accountDir);
     privateDir(o2.paths.stateDir, o2.uid);
-    this.instanceId = keptInstance(join8(o2.paths.stateDir, INSTANCE_FILE));
+    this.instanceId = keptInstance(join11(o2.paths.stateDir, INSTANCE_FILE));
   }
   o;
   server;
@@ -14712,7 +20780,7 @@ var Pircd = class {
    * live pircd has it.
    */
   async start() {
-    const pidPath = join8(this.o.paths.stateDir, PID_FILE);
+    const pidPath = join11(this.o.paths.stateDir, PID_FILE);
     if (this.o.service && !await this.standDown(pidPath)) {
       this.log("the pircd running did not stand down; the service starts this again");
       this.o.exit(75);
@@ -14770,16 +20838,16 @@ var Pircd = class {
       if (e.code !== "ENOENT") throw e;
     }
     const server = createServer((s2) => this.accept(s2));
-    await new Promise((resolve2, reject) => {
-      server.once("error", reject);
+    await new Promise((resolve2, reject2) => {
+      server.once("error", reject2);
       server.listen(this.o.paths.socket, () => {
-        server.off("error", reject);
+        server.off("error", reject2);
         resolve2();
       });
     });
     server.on("error", (e) => this.log(`socket: ${e.message}`));
     this.server = server;
-    this.inode = statSync3(this.o.paths.socket).ino;
+    this.inode = statSync7(this.o.paths.socket).ino;
   }
   // Node removes a Unix socket's path whenever its server closes, even if
   // another socket is there by then: close it only if the path is still
@@ -14790,7 +20858,7 @@ var Pircd = class {
     this.server = void 0;
     let ours = true;
     try {
-      ours = statSync3(this.o.paths.socket).ino === this.inode;
+      ours = statSync7(this.o.paths.socket).ino === this.inode;
     } catch {
       ours = true;
     }
@@ -14813,6 +20881,7 @@ var Pircd = class {
       clearTimeout(hello);
       this.pis.delete(pi);
       if (pi.carried) this.carry?.remove(pi.carried);
+      if (pi.adapter) this.carry?.model.adapterClosed(pi.adapter);
       if (pi.version !== void 0) this.log(`pi ${pi.instanceId} left (${this.connected()} connected)`);
       this.armIdle();
     });
@@ -14824,20 +20893,25 @@ var Pircd = class {
     const k2 = f2.kind;
     if (pi.version === void 0) {
       if (k2.case !== "hello") return void pi.socket.destroy();
-      const v2 = chooseVersion(k2.value.minVersion, k2.value.maxVersion);
+      const max = this.o.model === false ? LOCAL_LEGACY_MAX_VERSION : LOCAL_MAX_VERSION;
+      const v2 = chooseVersion(k2.value.minVersion, k2.value.maxVersion, LOCAL_MIN_VERSION, max);
       if (v2 === void 0) {
         const older = k2.value.maxVersion < LOCAL_MIN_VERSION;
-        this.send(pi, { case: "refused", value: { minVersion: LOCAL_MIN_VERSION, maxVersion: LOCAL_MAX_VERSION, reason: older ? "this pi's PiRC is older than pircd's: /reload it" : "pircd is older than this pi's PiRC: /pirc pircd restart" } });
+        this.send(pi, { case: "refused", value: { minVersion: LOCAL_MIN_VERSION, maxVersion: max, reason: older ? "this pi's PiRC is older than pircd's: /reload it" : "pircd is older than this pi's PiRC: /pirc pircd restart" } });
         pi.socket.end();
         return;
       }
       pi.version = v2;
       pi.instanceId = k2.value.instanceId;
-      this.send(pi, { case: "welcome", value: { version: v2, accountId: this.o.account.accountId, signingKey: this.o.account.signingKey, pircdVersion: this.o.version, instanceId: this.instanceId, pid: process.pid } });
+      this.send(pi, { case: "welcome", value: { version: v2, accountId: this.o.account?.accountId ?? new Uint8Array(), signingKey: this.o.account?.signingKey ?? new Uint8Array(), pircdVersion: this.o.version, instanceId: this.instanceId, pid: process.pid, minor: v2 >= 4 ? MODEL_MINOR : 0 } });
       this.log(`pi ${pi.instanceId} (PiRC ${k2.value.extensionVersion}, pid ${k2.value.pid}) connected at version ${v2} (${this.connected()} connected)`);
       if (v2 >= 2 && this.carry && pi.instanceId) {
-        pi.carried = { instanceId: pi.instanceId, send: (kind) => this.send(pi, kind), sessions: /* @__PURE__ */ new Map(), at: 0 };
+        pi.carried = { instanceId: pi.instanceId, version: v2, send: (kind) => this.send(pi, kind), sessions: /* @__PURE__ */ new Map(), at: 0 };
         this.carry.add(pi.carried);
+      }
+      if (v2 >= 4 && this.carry && pi.instanceId) {
+        pi.adapter = { instance: pi.instanceId, version: v2, send: (kind) => this.send(pi, kind) };
+        this.carry.model.adapterConnected(pi.adapter);
       }
       return;
     }
@@ -14856,6 +20930,17 @@ var Pircd = class {
       case "broadcast":
       case "reply":
         if (pi.carried) this.carry?.frame(pi.carried, f2);
+        return;
+      case "manifest":
+      case "snapshot":
+      case "events":
+      case "commandReply":
+      case "historyPage":
+      case "pastSessionsReply":
+        if (pi.adapter) this.carry?.model.adapterFrame(pi.adapter, f2);
+        return;
+      case "keptReplies":
+        if (pi.adapter) this.carry?.keep(k2.value.replies);
         return;
       case "report": {
         const r2 = k2.value;
@@ -14906,9 +20991,11 @@ var Pircd = class {
       if (folderIdentity(this.o.accountDir) !== this.identity) {
         return hasAccount(this.o.accountDir) ? this.stop(1 /* RECONNECT */, "this computer joined another account", this.o.service ? 75 : 0) : this.stop(2 /* STOP */, "this computer left its account", 0);
       }
+      const moved = this.o.moved?.();
+      if (moved) return this.stop(1 /* RECONNECT */, moved, 0);
       this.o.everyCheck?.();
       if (this.o.updated()) return this.stop(1 /* RECONNECT */, "a different PiRC was installed", 75);
-      const pidPath = join8(this.o.paths.stateDir, PID_FILE);
+      const pidPath = join11(this.o.paths.stateDir, PID_FILE);
       const r2 = readRecord(pidPath);
       if (!r2 || r2.pid !== this.me.pid || r2.start !== this.me.start) {
         if (r2 && r2.pid && alive(r2, this.sys)) return this.stop(1 /* RECONNECT */, `another pircd (${r2.pid}) took over`, 0, false);
@@ -14918,7 +21005,7 @@ var Pircd = class {
         }
       }
       try {
-        const s2 = statSync3(this.o.paths.socket);
+        const s2 = statSync7(this.o.paths.socket);
         if (s2.ino !== this.inode) {
           this.log("another socket is at pircd's path; binding again");
           void this.rebind();
@@ -14956,7 +21043,7 @@ var Pircd = class {
       pi.socket.end();
     }
     if (own) {
-      removeRecordOf(join8(this.o.paths.stateDir, PID_FILE), this.me);
+      removeRecordOf(join11(this.o.paths.stateDir, PID_FILE), this.me);
       this.closeServer();
     } else {
       this.server?.unref();
@@ -14965,24 +21052,24 @@ var Pircd = class {
     setTimeout(() => this.o.exit(code), 200).unref();
   }
 };
-function keptInstance(path) {
+function keptInstance(path2) {
   try {
-    const v3 = readFileSync6(path, "utf8").trim();
+    const v3 = readFileSync10(path2, "utf8").trim();
     if (/^[0-9a-f]{16}$/.test(v3)) return v3;
   } catch {
   }
-  const v2 = randomBytes4(8).toString("hex");
-  writeFileSync6(path, v2 + "\n", { mode: 384 });
+  const v2 = randomBytes7(8).toString("hex");
+  writeFileSync9(path2, v2 + "\n", { mode: 384 });
   return v2;
 }
 function fileLog(stateDir) {
-  const path = join8(stateDir, LOG_FILE);
+  const path2 = join11(stateDir, LOG_FILE);
   return (line) => {
     try {
-      if (statSync3(path).size > LOG_LIMIT) renameSync5(path, `${path}.1`);
+      if (statSync7(path2).size > LOG_LIMIT) renameSync9(path2, `${path2}.1`);
     } catch {
     }
-    appendFileSync(path, line + "\n", { mode: 384 });
+    appendFileSync2(path2, line + "\n", { mode: 384 });
   };
 }
 
@@ -14992,15 +21079,21 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.5.3-dev+146f99d3473f" : "dev";
+var VERSION = true ? "0.7.1-test.39" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
   const settings = pircdSettings(config);
-  const uid = userInfo3().uid;
+  const uid = userInfo4().uid;
   const paths = pircdPaths(config, settings);
   privateDir(paths.stateDir, uid);
   const log = fileLog(paths.stateDir);
+  try {
+    if (settings.model) handOver(buildsDir(paths.stateDir), (line) => log(`${(/* @__PURE__ */ new Date()).toISOString()} ${line}`));
+  } catch (e) {
+    if (e instanceof HandedOver) return;
+    throw e;
+  }
   const fail = (e) => {
     log(`${(/* @__PURE__ */ new Date()).toISOString()} pircd failed: ${e?.stack ?? String(e)}`);
     process.exit(1);
@@ -15016,8 +21109,8 @@ function main() {
   if (service) {
     const look = async () => {
       const source = pircdSettings(config).service?.source ?? "";
-      const latest = await latestOnNpm(source);
-      newer = latest !== void 0 && newerRelease(latest, VERSION) ? latest : "";
+      const latest2 = await latestOnNpm(source);
+      newer = latest2 !== void 0 && newerRelease(latest2, VERSION) ? latest2 : "";
     };
     void look();
     setInterval(() => void look(), RELEASE_CHECK_MS).unref();
@@ -15063,20 +21156,48 @@ function main() {
     })();
   };
   const dir = accountDir(config);
+  if (!hasAccount(dir) && selfHostedPircd(loadConfig())) {
+    const host2 = loadConfig();
+    const pircd2 = new Pircd({
+      paths,
+      version: VERSION,
+      idleMs: settings.idleMs,
+      accountDir: dir,
+      enabled: () => pircdSettings(config).enabled,
+      moved: () => {
+        if (hasAccount(dir)) return "this computer joined a hosted account";
+        const now = loadConfig();
+        if (!selfHostedPircd(now)) return "the session model or the self-hosted relay was turned off";
+        if (now.relay !== host2.relay) return "host.json names another relay";
+        return void 0;
+      },
+      updated: updatedCheck(buildsDir(paths.stateDir)),
+      uid,
+      log,
+      exit: (code) => process.exit(code),
+      service,
+      launcher: () => pircdSettings(config).launcher,
+      everyCheck,
+      carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: host2.label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, selfHosted: host2, removed: (at2) => saveRemoved(at2), readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
+    });
+    void pircd2.start().catch(fail);
+    return;
+  }
   if (!hasAccount(dir)) {
-    const host = loadConfig();
-    if (settings.launcher && host.relay && !host.relay.startsWith("pirc-e2e:") && !host.removed) return selfHosted(host, machineFor, stamp, everyCheck);
+    const host2 = loadConfig();
+    if (settings.launcher && host2.relay && !host2.relay.startsWith("pirc-e2e:") && !host2.removed) return selfHosted(host2, machineFor, stamp, everyCheck);
     log(`${(/* @__PURE__ */ new Date()).toISOString()} ${config} has joined no hosted account; exiting`);
     process.exit(0);
   }
   const info = readInfo(dir);
   const signingKey = signingKeyOf(readSecrets(dir).signing);
-  const updated = updatedCheck();
+  const updated = updatedCheck(buildsDir(paths.stateDir), settings.model);
   const pircd = new Pircd({
     paths,
     version: VERSION,
     idleMs: settings.idleMs,
     account: { accountId: info.accountId, signingKey },
+    model: settings.model,
     accountDir: dir,
     enabled: () => pircdSettings(config).enabled,
     updated,
@@ -15086,32 +21207,60 @@ function main() {
     service,
     launcher: () => pircdSettings(config).launcher,
     everyCheck,
-    carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: loadConfig().label, log: stamp, ended, machine: machineFor(instanceId) })
+    carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: loadConfig().label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, model: settings.model, readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
   });
   void pircd.start().catch(fail);
 }
-function updatedCheck() {
+function handOver(dir, log) {
   const entry = process.argv[1];
-  const built = statSync4(entry);
+  try {
+    publishBuild(dir, VERSION, entry);
+    pruneBuilds(dir, VERSION);
+  } catch (e) {
+    log(`builds: ${e.message}`);
+  }
+  const newer = newerInstalled(dir, VERSION);
+  if (!newer || sameFile(newer.file, entry)) return;
+  log(`pircd ${VERSION}: handing over to ${newer.version}, the newest installed`);
+  const args = [process.execPath, ...process.execArgv.filter((a2) => !a2.startsWith("--experimental-transform-types") && a2 !== "--no-warnings"), newer.file, ...process.argv.slice(2)];
+  const execve = process.execve;
+  if (execve) execve(process.execPath, args, process.env);
+  const child = spawn2(process.execPath, args.slice(1), { stdio: "inherit", env: process.env });
+  for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(sig, () => child.kill(sig));
+  child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+  throw new HandedOver();
+}
+var HandedOver = class extends Error {
+};
+function updatedCheck(dir, builds = true) {
+  const entry = process.argv[1];
+  const built = statSync8(entry);
+  let fromBuilds = false;
+  try {
+    fromBuilds = builds && realpathSync4(entry).startsWith(`${realpathSync4(dir)}/`);
+  } catch {
+  }
   return () => {
+    if (builds && newerInstalled(dir, VERSION)) return true;
+    if (fromBuilds && (!existsSync5(entry) || !vouched(dir, VERSION))) return true;
     try {
-      const now = statSync4(entry);
+      const now = statSync8(entry);
       return now.mtimeMs !== built.mtimeMs || now.size !== built.size;
     } catch {
       return false;
     }
   };
 }
-function selfHosted(host, machineFor, log, everyCheck) {
+function selfHosted(host2, machineFor, log, everyCheck) {
   const config = configPath();
   const paths = pircdPaths(config, pircdSettings(config));
   const instanceId = keptInstance(`${paths.stateDir}/${INSTANCE_FILE}`);
   const machine = machineFor(instanceId);
-  const s2 = new SelfHosted({ config: host, instanceId, version: VERSION, machine, log });
+  const s2 = new SelfHosted({ config: host2, instanceId, version: VERSION, machine, log });
   machine.onChange = () => s2.announce();
   s2.start();
-  log(`pircd ${VERSION}: the launcher on the self-hosted relay ${host.relay}, instance ${instanceId}`);
-  const updated = updatedCheck();
+  log(`pircd ${VERSION}: the launcher on the self-hosted relay ${host2.relay}, instance ${instanceId}`);
+  const updated = updatedCheck(buildsDir(paths.stateDir), false);
   let launch = JSON.stringify(pircdSettings(config).launch);
   const stop = (code, why) => {
     log(`stopping: ${why}`);
