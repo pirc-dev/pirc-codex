@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.43. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.54. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -3238,7 +3238,7 @@ var require_stream = __commonJS({
       };
       duplex._final = function(callback) {
         if (ws.readyState === ws.CONNECTING) {
-          ws.once("open", function open() {
+          ws.once("open", function open2() {
             duplex._final(callback);
           });
           return;
@@ -3259,7 +3259,7 @@ var require_stream = __commonJS({
       };
       duplex._write = function(chunk, encoding, callback) {
         if (ws.readyState === ws.CONNECTING) {
-          ws.once("open", function open() {
+          ws.once("open", function open2() {
             duplex._write(chunk, encoding, callback);
           });
           return;
@@ -7363,7 +7363,7 @@ function makeInt64Support() {
   const ok = typeof BigInt === "function" && typeof dv.getBigInt64 === "function" && typeof dv.getBigUint64 === "function" && typeof dv.setBigInt64 === "function" && typeof dv.setBigUint64 === "function" && (!!globalThis.Deno || !!globalThis.Bun || typeof process != "object" || typeof process.env != "object" || process.env.BUF_BIGINT_DISABLE !== "1");
   if (ok) {
     const MIN = BigInt("-9223372036854775808");
-    const MAX = BigInt("9223372036854775807");
+    const MAX2 = BigInt("9223372036854775807");
     const UMIN = BigInt("0");
     const UMAX = BigInt("18446744073709551615");
     return {
@@ -7371,7 +7371,7 @@ function makeInt64Support() {
       supported: true,
       parse(value) {
         const bi = typeof value == "bigint" ? value : BigInt(value);
-        if (bi > MAX || bi < MIN) {
+        if (bi > MAX2 || bi < MIN) {
           throw new Error(`invalid int64: ${value}`);
         }
         return bi;
@@ -8791,24 +8791,24 @@ function localMessageMapper(field) {
 function usesJsonRepresentation(field) {
   return field.message.typeName == "google.protobuf.Struct" && field.parent.typeName != "google.protobuf.Value";
 }
-function wktStructToReflect(json2) {
+function wktStructToReflect(json3) {
   const struct = {
     $typeName: "google.protobuf.Struct",
     fields: {}
   };
-  if (isObject(json2)) {
-    for (const k2 of Object.keys(json2)) {
-      setOwn(struct.fields, k2, wktValueToReflect(json2[k2]));
+  if (isObject(json3)) {
+    for (const k2 of Object.keys(json3)) {
+      setOwn(struct.fields, k2, wktValueToReflect(json3[k2]));
     }
   }
   return struct;
 }
 function wktStructToLocal(val) {
-  const json2 = {};
+  const json3 = {};
   for (const k2 of Object.keys(val.fields)) {
-    setOwn(json2, k2, wktValueToLocal(val.fields[k2]));
+    setOwn(json3, k2, wktValueToLocal(val.fields[k2]));
   }
-  return json2;
+  return json3;
 }
 function wktValueToLocal(val) {
   switch (val.kind.case) {
@@ -8823,31 +8823,31 @@ function wktValueToLocal(val) {
       return val.kind.value;
   }
 }
-function wktValueToReflect(json2) {
+function wktValueToReflect(json3) {
   const value = {
     $typeName: "google.protobuf.Value",
     kind: { case: void 0 }
   };
-  switch (typeof json2) {
+  switch (typeof json3) {
     case "number":
-      value.kind = { case: "numberValue", value: json2 };
+      value.kind = { case: "numberValue", value: json3 };
       break;
     case "string":
-      value.kind = { case: "stringValue", value: json2 };
+      value.kind = { case: "stringValue", value: json3 };
       break;
     case "boolean":
-      value.kind = { case: "boolValue", value: json2 };
+      value.kind = { case: "boolValue", value: json3 };
       break;
     case "object":
-      if (json2 === null) {
+      if (json3 === null) {
         value.kind = { case: "nullValue", value: NULL_VALUE };
-      } else if (Array.isArray(json2)) {
+      } else if (Array.isArray(json3)) {
         const listValue = {
           $typeName: "google.protobuf.ListValue",
           values: []
         };
-        if (Array.isArray(json2)) {
-          for (const e of json2) {
+        if (Array.isArray(json3)) {
+          for (const e of json3) {
             listValue.values.push(wktValueToReflect(e));
           }
         }
@@ -8858,7 +8858,7 @@ function wktValueToReflect(json2) {
       } else {
         value.kind = {
           case: "structValue",
-          value: wktStructToReflect(json2)
+          value: wktStructToReflect(json3)
         };
       }
       break;
@@ -9688,7 +9688,7 @@ function createFileRegistry(...args) {
         if (seen.has(protoFileName)) {
           continue;
         }
-        const dep = resolve2(protoFileName);
+        const dep = resolve3(protoFileName);
         if (!dep) {
           throw new Error(`Unable to resolve ${protoFileName}, imported by ${file.name}`);
         }
@@ -9702,7 +9702,7 @@ function createFileRegistry(...args) {
       return deps.concat(...deps.map(recurseDeps));
     };
     const input = args[0];
-    const resolve2 = args[1];
+    const resolve3 = args[1];
     const seen = /* @__PURE__ */ new Set();
     for (const file of [input, ...recurseDeps(input)].reverse()) {
       addFile(file, registry);
@@ -11760,14 +11760,14 @@ function compileMessage3(desc) {
     if (message.$typeName !== typeName && foreignField !== void 0) {
       throw new FieldError(foreignField, `cannot use ${foreignField} with message ${message.$typeName}`, "ForeignFieldError");
     }
-    const json2 = {};
+    const json3 = {};
     for (let i2 = 0; i2 < fieldWriters.length; i2++) {
-      fieldWriters[i2](opts, message, json2);
+      fieldWriters[i2](opts, message, json3);
     }
     if (opts.registry) {
-      writeExtensions(json2, opts, opts.registry, message, desc);
+      writeExtensions(json3, opts, opts.registry, message, desc);
     }
-    return json2;
+    return json3;
   };
   compiledWriters2.set(desc, compiledWriter3);
   for (const field of sortedFields) {
@@ -11777,11 +11777,11 @@ function compileMessage3(desc) {
   return compiledWriter3;
 }
 function writeOwnKeys(writeField2) {
-  return (opts, message, json2) => {
+  return (opts, message, json3) => {
     const tmp = /* @__PURE__ */ Object.create(null);
     writeField2(opts, message, tmp);
     for (const key2 of Object.keys(tmp)) {
-      setOwn(json2, key2, tmp[key2]);
+      setOwn(json3, key2, tmp[key2]);
     }
   };
 }
@@ -11830,10 +11830,10 @@ function compileField2(field) {
       const protoName = field.name;
       const jsonKey = field.jsonName;
       const localName = field.localName;
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = writeValue(opts, message[localName]);
         if (value !== void 0) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = value;
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = value;
         }
       };
     }
@@ -11846,19 +11846,19 @@ function compileSingularField2(field) {
   const localName = field.localName;
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (opts, message, json2) => {
+    return (opts, message, json3) => {
       const oneof = message[oneofLocalName];
       if (oneof.case === localName) {
-        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, oneof.value);
+        json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, oneof.value);
       }
     };
   }
   if (field.presence != IMPLICIT5) {
     const requiredError = field.presence == LEGACY_REQUIRED3 ? `cannot encode ${field} to JSON: required field not set` : void 0;
-    return (opts, message, json2) => {
+    return (opts, message, json3) => {
       const value = message[localName];
       if (value !== void 0 && Object.prototype.hasOwnProperty.call(message, localName)) {
-        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
       } else if (requiredError !== void 0) {
         throw new Error(requiredError);
       }
@@ -11866,48 +11866,48 @@ function compileSingularField2(field) {
   }
   if (field.fieldKind == "enum") {
     const zero = field.enum.values[0].number;
-    return (opts, message, json2) => {
+    return (opts, message, json3) => {
       const value = message[localName];
       if (value !== zero || opts.alwaysEmitImplicit) {
-        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
       }
     };
   }
   switch (field.scalar) {
     case ScalarType.BOOL:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (value !== false || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     case ScalarType.STRING:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (value !== "" || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     case ScalarType.BYTES:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (!(value instanceof Uint8Array) || value.byteLength > 0 || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     case ScalarType.DOUBLE:
     case ScalarType.FLOAT:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (!Object.is(value, 0) || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     default:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (value != 0 || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
   }
@@ -12086,7 +12086,7 @@ function errorScalarValue(field, value) {
   var _a2;
   return new Error(`cannot encode ${field} to JSON: ${(_a2 = checkField(field, value)) === null || _a2 === void 0 ? void 0 : _a2.message}`);
 }
-function writeExtensions(json2, opts, registry, message, desc) {
+function writeExtensions(json3, opts, registry, message, desc) {
   const unknown = message.$unknown;
   if (unknown === void 0) {
     return;
@@ -12105,7 +12105,7 @@ function writeExtensions(json2, opts, registry, message, desc) {
       const local = container[unsafeLocal];
       const jsonValue = compileFieldValue(field)(opts, local[field.localName]);
       if (jsonValue !== void 0) {
-        json2[extension2.jsonName] = jsonValue;
+        json3[extension2.jsonName] = jsonValue;
       }
     }
   }
@@ -12126,11 +12126,11 @@ function anyToJson(val, opts) {
   if (!desc || !message) {
     throw new Error(`cannot encode message ${val.$typeName} to JSON: "${val.typeUrl}" is not in the type registry`);
   }
-  const json2 = hasCustomJsonRepresentation(desc) ? {
+  const json3 = hasCustomJsonRepresentation(desc) ? {
     value: compiledWriter2(desc)(opts, message)
   } : compiledWriter2(desc)(opts, message);
-  json2["@type"] = val.typeUrl;
-  return json2;
+  json3["@type"] = val.typeUrl;
+  return json3;
 }
 function durationToJson(val) {
   const seconds = Number(val.seconds);
@@ -12166,13 +12166,13 @@ function fieldMaskToJson(val) {
   }).join(",");
 }
 function structToJson(val) {
-  const json2 = {};
+  const json3 = {};
   const keys = Object.keys(val.fields);
   for (let i2 = 0; i2 < keys.length; i2++) {
     const key2 = keys[i2];
-    setOwn(json2, key2, valueToJson(val.fields[key2]));
+    setOwn(json3, key2, valueToJson(val.fields[key2]));
   }
-  return json2;
+  return json3;
 }
 function valueToJson(val) {
   switch (val.kind.case) {
@@ -12228,14 +12228,14 @@ var IMPLICIT6 = 2;
 function makeReadContext2(options) {
   return Object.assign(Object.assign({ ignoreUnknownFields: false, recursionLimit: 100 }, options), { depth: 0 });
 }
-function fromJson(schema, json2, options) {
+function fromJson(schema, json3, options) {
   const message = create(schema);
-  readMessage(schema, message, json2, options);
+  readMessage(schema, message, json3, options);
   return message;
 }
-function readMessage(schema, message, json2, options) {
+function readMessage(schema, message, json3, options) {
   try {
-    compiledReader2(schema)(message, json2, makeReadContext2(options));
+    compiledReader2(schema)(message, json3, makeReadContext2(options));
   } catch (e) {
     if (isFieldError(e)) {
       throw new Error(`cannot decode ${e.field()} from JSON: ${e.message}`, {
@@ -12257,11 +12257,11 @@ function compileMessage4(desc) {
   const descString = String(desc);
   const readWkt = compileWkt2(desc);
   if (readWkt !== void 0) {
-    const compiled2 = (message, json2, ctx) => {
+    const compiled2 = (message, json3, ctx) => {
       if (++ctx.depth > ctx.recursionLimit) {
         throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
       }
-      readWkt(message, json2, ctx);
+      readWkt(message, json3, ctx);
       ctx.depth--;
     };
     compiledReaders2.set(desc, compiled2);
@@ -12269,20 +12269,20 @@ function compileMessage4(desc) {
   }
   const typeName = desc.typeName;
   const fieldsByJsonKey = /* @__PURE__ */ new Map();
-  const compiled = (message, json2, ctx) => {
+  const compiled = (message, json3, ctx) => {
     var _a2;
     if (++ctx.depth > ctx.recursionLimit) {
       throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
     }
-    if (json2 == null || Array.isArray(json2) || typeof json2 != "object") {
-      throw new Error(`cannot decode ${descString} from JSON: ${formatVal(json2)}`);
+    if (json3 == null || Array.isArray(json3) || typeof json3 != "object") {
+      throw new Error(`cannot decode ${descString} from JSON: ${formatVal(json3)}`);
     }
     const oneofSeen = /* @__PURE__ */ new Map();
     const fieldSeen = /* @__PURE__ */ new Set();
-    const jsonKeys = Object.keys(json2);
+    const jsonKeys = Object.keys(json3);
     for (let i2 = 0; i2 < jsonKeys.length; i2++) {
       const jsonKey = jsonKeys[i2];
-      const jsonValue = json2[jsonKey];
+      const jsonValue = json3[jsonKey];
       const entry = fieldsByJsonKey.get(jsonKey);
       if (entry !== void 0) {
         const field = entry.field;
@@ -12333,19 +12333,19 @@ function compileWkt2(desc) {
   }
   switch (desc.typeName) {
     case "google.protobuf.Any":
-      return (message, json2, ctx) => anyFromJson(message, json2, ctx);
+      return (message, json3, ctx) => anyFromJson(message, json3, ctx);
     case "google.protobuf.Timestamp":
-      return (message, json2) => timestampFromJson(message, json2);
+      return (message, json3) => timestampFromJson(message, json3);
     case "google.protobuf.Duration":
-      return (message, json2) => durationFromJson(message, json2);
+      return (message, json3) => durationFromJson(message, json3);
     case "google.protobuf.FieldMask":
-      return (message, json2) => fieldMaskFromJson(message, json2);
+      return (message, json3) => fieldMaskFromJson(message, json3);
     case "google.protobuf.Struct":
-      return (message, json2, ctx) => structFromJson(message, json2, ctx);
+      return (message, json3, ctx) => structFromJson(message, json3, ctx);
     case "google.protobuf.Value":
-      return (message, json2, ctx) => valueFromJson(message, json2, ctx);
+      return (message, json3, ctx) => valueFromJson(message, json3, ctx);
     case "google.protobuf.ListValue":
-      return (message, json2, ctx) => listValueFromJson(message, json2, ctx);
+      return (message, json3, ctx) => listValueFromJson(message, json3, ctx);
     default:
       if (isWrapperDesc(desc)) {
         const valueField = desc.fields[0];
@@ -12353,11 +12353,11 @@ function compileWkt2(desc) {
         const scalar = valueField.scalar;
         const longAsString = valueField.longAsString;
         const readScalar = compileScalarConverter(valueField);
-        return (message, json2) => {
-          if (json2 === null) {
+        return (message, json3) => {
+          if (json3 === null) {
             message[localName] = scalarZeroValue(scalar, longAsString);
           } else {
-            message[localName] = readScalar(json2);
+            message[localName] = readScalar(json3);
           }
         };
       }
@@ -12383,19 +12383,19 @@ function compileScalarFieldReader2(field) {
   const localName = field.localName;
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (message, json2) => {
+    return (message, json3) => {
       message[oneofLocalName] = {
         case: localName,
-        value: readScalar(json2)
+        value: readScalar(json3)
       };
     };
   }
   const clear = compileClear(field);
-  return (message, json2) => {
-    if (json2 === null) {
+  return (message, json3) => {
+    if (json3 === null) {
       clear(message);
     } else {
-      message[localName] = readScalar(json2);
+      message[localName] = readScalar(json3);
     }
   };
 }
@@ -12425,15 +12425,15 @@ function compileEnumFieldReader2(field) {
   const nullResets = field.enum.typeName != "google.protobuf.NullValue";
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (message, json2, ctx) => {
-      if (json2 === null && nullResets) {
+    return (message, json3, ctx) => {
+      if (json3 === null && nullResets) {
         const oneof = message[oneofLocalName];
         if (oneof.case === localName) {
           message[oneofLocalName] = { case: void 0 };
         }
         return;
       }
-      const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+      const value = readEnumValue(json3, ctx.ignoreUnknownFields);
       if (value === tokenIgnoredUnknownEnum) {
         return;
       }
@@ -12445,12 +12445,12 @@ function compileEnumFieldReader2(field) {
     };
   }
   const clear = compileClear(field);
-  return (message, json2, ctx) => {
-    if (json2 === null && nullResets) {
+  return (message, json3, ctx) => {
+    if (json3 === null && nullResets) {
       clear(message);
       return;
     }
-    const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+    const value = readEnumValue(json3, ctx.ignoreUnknownFields);
     if (value === tokenIgnoredUnknownEnum) {
       return;
     }
@@ -12468,42 +12468,42 @@ function compileMessageFieldReader2(field) {
   const nullResets = field.message.typeName != "google.protobuf.Value";
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (message, json2, ctx) => {
+    return (message, json3, ctx) => {
       const oneof = message[oneofLocalName];
-      if (json2 === null && nullResets) {
+      if (json3 === null && nullResets) {
         if (oneof.case === localName) {
           message[oneofLocalName] = { case: void 0 };
         }
         return;
       }
       const child = toMessage(oneof.case === localName ? oneof.value : void 0);
-      readChild(child, json2, ctx);
+      readChild(child, json3, ctx);
       message[oneofLocalName] = { case: localName, value: toLocal(child) };
     };
   }
-  return (message, json2, ctx) => {
-    if (json2 === null && nullResets) {
+  return (message, json3, ctx) => {
+    if (json3 === null && nullResets) {
       delete message[localName];
       return;
     }
     const child = toMessage(message[localName]);
-    readChild(child, json2, ctx);
+    readChild(child, json3, ctx);
     message[localName] = toLocal(child);
   };
 }
 function compileListFieldReader2(field) {
   const localName = field.localName;
   const readItem = compileListItemReader(field);
-  return (message, json2, ctx) => {
-    if (json2 === null) {
+  return (message, json3, ctx) => {
+    if (json3 === null) {
       return;
     }
-    if (!Array.isArray(json2)) {
-      throw new FieldError(field, "expected Array, got " + formatVal(json2));
+    if (!Array.isArray(json3)) {
+      throw new FieldError(field, "expected Array, got " + formatVal(json3));
     }
     const items = message[localName];
-    for (let i2 = 0; i2 < json2.length; i2++) {
-      const value = readItem(json2[i2], ctx, items.length);
+    for (let i2 = 0; i2 < json3.length; i2++) {
+      const value = readItem(json3[i2], ctx, items.length);
       if (value !== tokenIgnoredUnknownEnum) {
         items.push(value);
       }
@@ -12516,11 +12516,11 @@ function compileListItemReader(field) {
       const parseScalar = compileScalarParse(field);
       const checkValue = checkScalarValue(field.scalar);
       const toLocal = compileScalarToLocal(field);
-      return (json2, ctx, index2) => {
-        if (json2 === null) {
+      return (json3, ctx, index2) => {
+        if (json3 === null) {
           throw new FieldError(field, "list item must not be null");
         }
-        const value = parseScalar(json2);
+        const value = parseScalar(json3);
         const check = checkValue(value);
         if (check !== true) {
           throw new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
@@ -12532,11 +12532,11 @@ function compileListItemReader(field) {
       const readEnumValue = compileEnumConverter(field.enum);
       const checkEnum = compileEnumCheck(field.enum);
       const nullResets = field.enum.typeName != "google.protobuf.NullValue";
-      return (json2, ctx, index2) => {
-        if (json2 === null && nullResets) {
+      return (json3, ctx, index2) => {
+        if (json3 === null && nullResets) {
           throw new FieldError(field, "list item must not be null");
         }
-        const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+        const value = readEnumValue(json3, ctx.ignoreUnknownFields);
         if (value === tokenIgnoredUnknownEnum) {
           return value;
         }
@@ -12551,12 +12551,12 @@ function compileListItemReader(field) {
       const { toMessage, toLocal } = localMessageMapper(field);
       const readChild = compiledReader2(field.message);
       const nullResets = field.message.typeName != "google.protobuf.Value";
-      return (json2, ctx) => {
-        if (json2 === null && nullResets) {
+      return (json3, ctx) => {
+        if (json3 === null && nullResets) {
           throw new FieldError(field, "list item must not be null");
         }
         const child = toMessage(void 0);
-        readChild(child, json2, ctx);
+        readChild(child, json3, ctx);
         return toLocal(child);
       };
     }
@@ -12580,7 +12580,7 @@ function compileMapFieldReader2(field) {
     }
     case "enum": {
       const readEnumValue = compileEnumConverter(field.enum);
-      parseValue = (json2, ctx) => readEnumValue(json2, ctx.ignoreUnknownFields);
+      parseValue = (json3, ctx) => readEnumValue(json3, ctx.ignoreUnknownFields);
       checkValue = compileEnumCheck(field.enum);
       nullResets = field.enum.typeName != "google.protobuf.NullValue";
       break;
@@ -12589,27 +12589,27 @@ function compileMapFieldReader2(field) {
       const { toMessage, toLocal } = localMessageMapper(field);
       const readChild = compiledReader2(field.message);
       nullResets = field.message.typeName != "google.protobuf.Value";
-      parseValue = (json2, ctx) => {
+      parseValue = (json3, ctx) => {
         const child = toMessage(void 0);
-        readChild(child, json2, ctx);
+        readChild(child, json3, ctx);
         return toLocal(child);
       };
       break;
     }
   }
-  return (message, json2, ctx) => {
-    if (json2 === null) {
+  return (message, json3, ctx) => {
+    if (json3 === null) {
       return;
     }
-    if (typeof json2 != "object" || Array.isArray(json2)) {
-      throw new FieldError(field, "expected object, got " + formatVal(json2));
+    if (typeof json3 != "object" || Array.isArray(json3)) {
+      throw new FieldError(field, "expected object, got " + formatVal(json3));
     }
     const record = message[localName];
     const seen = /* @__PURE__ */ new Set();
-    const jsonMapKeys = Object.keys(json2);
+    const jsonMapKeys = Object.keys(json3);
     for (let i2 = 0; i2 < jsonMapKeys.length; i2++) {
       const jsonMapKey = jsonMapKeys[i2];
-      const jsonMapValue = json2[jsonMapKey];
+      const jsonMapValue = json3[jsonMapKey];
       const key2 = parseMapKey(jsonMapKey);
       if (seen.has(key2)) {
         throw new FieldError(field, `duplicate map key "${jsonMapKey}"`);
@@ -12646,18 +12646,18 @@ function compileEnumConverter(desc) {
   for (const value of desc.values) {
     numbers.set(value.name, value.number);
   }
-  return (json2, ignoreUnknownFields) => {
-    if (json2 === null) {
+  return (json3, ignoreUnknownFields) => {
+    if (json3 === null) {
       return zero;
     }
-    switch (typeof json2) {
+    switch (typeof json3) {
       case "number":
-        if (Number.isInteger(json2)) {
-          return json2;
+        if (Number.isInteger(json3)) {
+          return json3;
         }
         break;
       case "string": {
-        const number = numbers.get(json2);
+        const number = numbers.get(json3);
         if (number !== void 0) {
           return number;
         }
@@ -12667,7 +12667,7 @@ function compileEnumConverter(desc) {
         break;
       }
     }
-    throw new Error(`cannot decode ${desc} from JSON: ${formatVal(json2)}`);
+    throw new Error(`cannot decode ${desc} from JSON: ${formatVal(json3)}`);
   };
 }
 function compileEnumCheck(desc) {
@@ -12681,8 +12681,8 @@ function compileScalarConverter(field) {
   const parseScalar = compileScalarParse(field);
   const checkValue = checkScalarValue(field.scalar);
   const toLocal = compileScalarToLocal(field);
-  return (json2) => {
-    const value = parseScalar(json2);
+  return (json3) => {
+    const value = parseScalar(json3);
     const check = checkValue(value);
     if (check !== true) {
       throw new FieldError(field, reasonSingular(field, value, check));
@@ -12696,36 +12696,36 @@ function compileScalarParse(field) {
     // Either numbers or strings are accepted. Exponent notation is also accepted.
     case ScalarType.DOUBLE:
     case ScalarType.FLOAT:
-      return (json2) => {
-        if (json2 === "NaN")
+      return (json3) => {
+        if (json3 === "NaN")
           return NaN;
-        if (json2 === "Infinity")
+        if (json3 === "Infinity")
           return Number.POSITIVE_INFINITY;
-        if (json2 === "-Infinity")
+        if (json3 === "-Infinity")
           return Number.NEGATIVE_INFINITY;
-        if (typeof json2 == "number") {
-          if (Number.isNaN(json2)) {
+        if (typeof json3 == "number") {
+          if (Number.isNaN(json3)) {
             throw new FieldError(field, "unexpected NaN number");
           }
-          if (!Number.isFinite(json2)) {
+          if (!Number.isFinite(json3)) {
             throw new FieldError(field, "unexpected infinite number");
           }
-          return json2;
+          return json3;
         }
-        if (typeof json2 == "string") {
-          if (json2 === "") {
-            return json2;
+        if (typeof json3 == "string") {
+          if (json3 === "") {
+            return json3;
           }
-          if (json2.trim().length !== json2.length) {
-            return json2;
+          if (json3.trim().length !== json3.length) {
+            return json3;
           }
-          const float = Number(json2);
+          const float = Number(json3);
           if (!Number.isFinite(float)) {
-            return json2;
+            return json3;
           }
           return float;
         }
-        return json2;
+        return json3;
       };
     // int32, fixed32, uint32: JSON value will be a decimal number. Either numbers or strings are accepted.
     case ScalarType.INT32:
@@ -12737,24 +12737,24 @@ function compileScalarParse(field) {
     // bytes: JSON value will be the data encoded as a string using standard base64 encoding with paddings.
     // Either standard or URL-safe base64 encoding with/without paddings are accepted.
     case ScalarType.BYTES:
-      return (json2) => {
-        if (typeof json2 == "string") {
-          if (json2 === "") {
+      return (json3) => {
+        if (typeof json3 == "string") {
+          if (json3 === "") {
             return new Uint8Array(0);
           }
           try {
-            return base64Decode(json2);
+            return base64Decode(json3);
           } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
             throw new FieldError(field, message);
           }
         }
-        return json2;
+        return json3;
       };
     // int64, sfixed64, sint64, fixed64, uint64: The validation step accepts
     // string and number. string, bool: no conversion.
     default:
-      return (json2) => json2;
+      return (json3) => json3;
   }
 }
 function compileScalarToLocal(field) {
@@ -12805,31 +12805,31 @@ function compileMapKeyParse(type) {
       return (jsonString) => jsonString;
   }
 }
-function int32FromJson(json2) {
-  if (typeof json2 == "string") {
-    if (json2 === "") {
-      return json2;
+function int32FromJson(json3) {
+  if (typeof json3 == "string") {
+    if (json3 === "") {
+      return json3;
     }
-    if (json2.trim().length !== json2.length) {
-      return json2;
+    if (json3.trim().length !== json3.length) {
+      return json3;
     }
-    const num = Number(json2);
+    const num = Number(json3);
     if (Number.isNaN(num)) {
-      return json2;
+      return json3;
     }
     return num;
   }
-  return json2;
+  return json3;
 }
-function anyFromJson(any, json2, ctx) {
+function anyFromJson(any, json3, ctx) {
   var _a2;
-  if (json2 === null || Array.isArray(json2) || typeof json2 != "object") {
-    throw new Error(`cannot decode message ${any.$typeName} from JSON: expected object but got ${formatVal(json2)}`);
+  if (json3 === null || Array.isArray(json3) || typeof json3 != "object") {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: expected object but got ${formatVal(json3)}`);
   }
-  if (Object.keys(json2).length == 0) {
+  if (Object.keys(json3).length == 0) {
     return;
   }
-  const typeUrl = json2["@type"];
+  const typeUrl = json3["@type"];
   if (typeof typeUrl != "string" || typeUrl == "") {
     throw new Error(`cannot decode message ${any.$typeName} from JSON: "@type" is empty`);
   }
@@ -12842,24 +12842,24 @@ function anyFromJson(any, json2, ctx) {
     throw new Error(`cannot decode message ${any.$typeName} from JSON: ${typeUrl} is not in the type registry`);
   }
   const message = create(desc);
-  if (hasCustomJsonRepresentation(desc) && Object.prototype.hasOwnProperty.call(json2, "value")) {
-    compiledReader2(desc)(message, json2.value, ctx);
+  if (hasCustomJsonRepresentation(desc) && Object.prototype.hasOwnProperty.call(json3, "value")) {
+    compiledReader2(desc)(message, json3.value, ctx);
   } else {
     const copy = {};
-    for (const key2 of Object.keys(json2)) {
+    for (const key2 of Object.keys(json3)) {
       if (key2 !== "@type") {
-        setOwn(copy, key2, json2[key2]);
+        setOwn(copy, key2, json3[key2]);
       }
     }
     compiledReader2(desc)(message, copy, ctx);
   }
   anyPack(desc, message, any);
 }
-function timestampFromJson(timestamp, json2) {
-  if (typeof json2 !== "string") {
-    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: ${formatVal(json2)}`);
+function timestampFromJson(timestamp, json3) {
+  if (typeof json3 !== "string") {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: ${formatVal(json3)}`);
   }
-  const matches = json2.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
+  const matches = json3.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
   if (!matches) {
     throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: invalid RFC 3339 string`);
   }
@@ -12879,17 +12879,17 @@ function timestampFromJson(timestamp, json2) {
     timestamp.nanos = parseInt("1" + matches[7] + "0".repeat(9 - matches[7].length)) - 1e9;
   }
 }
-function durationFromJson(duration, json2) {
-  if (typeof json2 !== "string") {
-    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+function durationFromJson(duration, json3) {
+  if (typeof json3 !== "string") {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json3)}`);
   }
-  const match = json2.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
+  const match = json3.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
   if (match === null) {
-    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json3)}`);
   }
   const longSeconds = Number(match[1]);
   if (longSeconds > durationSecondsMax || longSeconds < durationSecondsMin) {
-    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json3)}`);
   }
   duration.seconds = protoInt64.parse(longSeconds);
   if (typeof match[2] !== "string") {
@@ -12901,72 +12901,72 @@ function durationFromJson(duration, json2) {
     duration.nanos = -duration.nanos;
   }
 }
-function fieldMaskFromJson(fieldMask, json2) {
-  if (typeof json2 !== "string") {
-    throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: ${formatVal(json2)}`);
+function fieldMaskFromJson(fieldMask, json3) {
+  if (typeof json3 !== "string") {
+    throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: ${formatVal(json3)}`);
   }
-  if (json2 === "") {
+  if (json3 === "") {
     return;
   }
-  fieldMask.paths = json2.split(",").map((path2) => {
+  fieldMask.paths = json3.split(",").map((path2) => {
     if (path2.includes("_")) {
       throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: path names must be lowerCamelCase`);
     }
     return protoSnakeCase(path2);
   });
 }
-function structFromJson(struct, json2, ctx) {
-  if (typeof json2 != "object" || json2 == null || Array.isArray(json2)) {
-    throw new Error(`cannot decode message ${struct.$typeName} from JSON ${formatVal(json2)}`);
+function structFromJson(struct, json3, ctx) {
+  if (typeof json3 != "object" || json3 == null || Array.isArray(json3)) {
+    throw new Error(`cannot decode message ${struct.$typeName} from JSON ${formatVal(json3)}`);
   }
-  const keys = Object.keys(json2);
+  const keys = Object.keys(json3);
   for (let i2 = 0; i2 < keys.length; i2++) {
     const key2 = keys[i2];
     const parsedValue = create(ValueSchema);
-    valueFromJson(parsedValue, json2[key2], ctx);
+    valueFromJson(parsedValue, json3[key2], ctx);
     setOwn(struct.fields, key2, parsedValue);
   }
 }
-function valueFromJson(value, json2, ctx) {
+function valueFromJson(value, json3, ctx) {
   if (++ctx.depth > ctx.recursionLimit) {
     throw new Error(`cannot decode ${value.$typeName} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
   }
-  switch (typeof json2) {
+  switch (typeof json3) {
     case "number":
-      value.kind = { case: "numberValue", value: json2 };
+      value.kind = { case: "numberValue", value: json3 };
       break;
     case "string":
-      value.kind = { case: "stringValue", value: json2 };
+      value.kind = { case: "stringValue", value: json3 };
       break;
     case "boolean":
-      value.kind = { case: "boolValue", value: json2 };
+      value.kind = { case: "boolValue", value: json3 };
       break;
     case "object":
-      if (json2 === null) {
+      if (json3 === null) {
         value.kind = { case: "nullValue", value: NullValue.NULL_VALUE };
-      } else if (Array.isArray(json2)) {
+      } else if (Array.isArray(json3)) {
         const listValue = create(ListValueSchema);
-        listValueFromJson(listValue, json2, ctx);
+        listValueFromJson(listValue, json3, ctx);
         value.kind = { case: "listValue", value: listValue };
       } else {
         const struct = create(StructSchema);
-        structFromJson(struct, json2, ctx);
+        structFromJson(struct, json3, ctx);
         value.kind = { case: "structValue", value: struct };
       }
       break;
     default:
-      throw new Error(`cannot decode message ${value.$typeName} from JSON ${formatVal(json2)}`);
+      throw new Error(`cannot decode message ${value.$typeName} from JSON ${formatVal(json3)}`);
   }
   ctx.depth--;
   return value;
 }
-function listValueFromJson(listValue, json2, ctx) {
-  if (!Array.isArray(json2)) {
-    throw new Error(`cannot decode message ${listValue.$typeName} from JSON ${formatVal(json2)}`);
+function listValueFromJson(listValue, json3, ctx) {
+  if (!Array.isArray(json3)) {
+    throw new Error(`cannot decode message ${listValue.$typeName} from JSON ${formatVal(json3)}`);
   }
-  for (let i2 = 0; i2 < json2.length; i2++) {
+  for (let i2 = 0; i2 < json3.length; i2++) {
     const value = create(ValueSchema);
-    valueFromJson(value, json2[i2], ctx);
+    valueFromJson(value, json3[i2], ctx);
     listValue.values.push(value);
   }
 }
@@ -13693,8 +13693,8 @@ function thisSystem(platform = process.platform) {
     return {
       startOf(pid) {
         try {
-          const stat = readFileSync2(`/proc/${pid}/stat`, "utf8");
-          const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+          const stat2 = readFileSync2(`/proc/${pid}/stat`, "utf8");
+          const fields = stat2.slice(stat2.lastIndexOf(")") + 2).split(" ");
           return fields[22 - 3];
         } catch {
           return void 0;
@@ -14473,7 +14473,7 @@ var file_pirc_v1alpha1_relay = /* @__PURE__ */ fileDesc("ChlwaXJjL3YxYWxwaGExL3J
 var FrameSchema2 = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_relay, 0);
 
 // protocol/gen/pirc/v1alpha1/session_pb.ts
-var file_pirc_v1alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjFhbHBoYTEi7wcKE1Nlc3Npb25Bbm5vdW5jZW1lbnQSDAoEbmFtZRgBIAEoCRILCgNjd2QYAiABKAkSEAoIaG9zdG5hbWUYAyABKAkSIwoFbW9kZWwYBCABKAsyFC5waXJjLnYxYWxwaGExLk1vZGVsEjQKDnRoaW5raW5nX2xldmVsGAUgASgOMhwucGlyYy52MWFscGhhMS5UaGlua2luZ0xldmVsEg8KB3dvcmtpbmcYBiABKAgSLgoKc3RhcnRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGwoTcmVwbGFjZXNfc2Vzc2lvbl9pZBgIIAEoCRIsCgZvcmlnaW4YCSABKA4yHC5waXJjLnYxYWxwaGExLlNlc3Npb25PcmlnaW4SEgoKcGlfdmVyc2lvbhgKIAEoCRIZChFleHRlbnNpb25fdmVyc2lvbhgLIAEoCRISCgpjb21wYWN0aW5nGAwgASgIEiMKBXBsYWNlGA0gASgLMhQucGlyYy52MWFscGhhMS5QbGFjZRIUCgxmaXJzdF9wcm9tcHQYDiABKAkSEAoIcmVxdWVzdHMYDyADKAkSEAoIbGF1bmNoZXIYECABKAkSEQoJbGF1bmNoX2lkGBEgASgJEioKCXF1ZXN0aW9ucxgSIAMoCzIXLnBpcmMudjFhbHBoYTEuUXVlc3Rpb24SJQoGbm90aWNlGBMgASgLMhUucGlyYy52MWFscGhhMS5Ob3RpY2USEQoEY29zdBgUIAEoAUgAiAEBEhsKDmNvbnRleHRfdG9rZW5zGBUgASgESAGIAQESFgoOY29udGV4dF93aW5kb3cYFiABKAQSFQoNc3RhcnRzX2FnZW50cxgXIAEoCBIWCg5sYXVuY2hlcl9sYWJlbBgYIAEoCRIcChRsYXVuY2hlcl9kZXNjcmlwdGlvbhgZIAEoCRIYChB1cGRhdGVfYXZhaWxhYmxlGBogASgJEhsKE25vdGlmaWNhdGlvbnNfbXV0ZWQYGyABKAgSHAoUbGF1bmNoZXJfdW5hdmFpbGFibGUYHCABKAkSNAoObGF0ZXN0X21lc3NhZ2UYHSABKAsyHC5waXJjLnYxYWxwaGExLkxhdGVzdE1lc3NhZ2USDgoGbW9kZWxzGB4gAygNEg4KBnBpbm5lZBgfIAEoARIOCgZoaWRkZW4YICABKAgSKwoHcmVhZF9hdBghIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIwoFZG9pbmcYIiABKAsyFC5waXJjLnYxYWxwaGExLkRvaW5nQgcKBV9jb3N0QhEKD19jb250ZXh0X3Rva2VucyJYCg1MYXRlc3RNZXNzYWdlEhEKCWZyb21fdXNlchgBIAEoCBIMCgR0ZXh0GAIgASgJEiYKAmF0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCImCgVEb2luZxIMCgRraW5kGAEgASgNEg8KB3N1bW1hcnkYAiABKAkiTwoGTm90aWNlEg4KBm51bWJlchgBIAEoBBInCgRraW5kGAIgASgOMhkucGlyYy52MWFscGhhMS5Ob3RpY2VLaW5kEgwKBHRleHQYAyABKAki+gEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEikKBGtpbmQYAiABKA4yGy5waXJjLnYxYWxwaGExLlF1ZXN0aW9uS2luZBINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg8KB29wdGlvbnMYBSADKAkSEwoLcGxhY2Vob2xkZXIYBiABKAkSEgoKYW5zd2VyYWJsZRgHIAEoCBIsCghhc2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoFaXRlbXMYCSADKAsyIC5waXJjLnYxYWxwaGExLlF1ZXN0aW9ubmFpcmVJdGVtIoABChFRdWVzdGlvbm5haXJlSXRlbRIOCgZoZWFkZXIYASABKAkSEAoIcXVlc3Rpb24YAiABKAkSMwoHb3B0aW9ucxgDIAMoCzIiLnBpcmMudjFhbHBoYTEuUXVlc3Rpb25uYWlyZU9wdGlvbhIUCgxtdWx0aV9zZWxlY3QYBCABKAgiOQoTUXVlc3Rpb25uYWlyZU9wdGlvbhINCgVsYWJlbBgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCSKtAQoFUGxhY2USDAoEa2luZBgBIAEoCRINCgVncm91cBgCIAEoCRIZCgxncm91cF9udW1iZXIYAyABKA1IAIgBARIOCgZ3aW5kb3cYBCABKAkSGgoNd2luZG93X251bWJlchgFIAEoDUgBiAEBEgwKBHBhbmUYBiABKAkSDwoHZGlzcGxheRgHIAEoCUIPCg1fZ3JvdXBfbnVtYmVyQhAKDl93aW5kb3dfbnVtYmVyIjMKBU1vZGVsEhAKCHByb3ZpZGVyGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkivA0KDlNlc3Npb25NZXNzYWdlEhIKCnJlcXVlc3RfaWQYMiABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MWFscGhhMS5Qcm9tcHRIABIlCgVhYm9ydBgCIAEoCzIULnBpcmMudjFhbHBoYTEuQWJvcnRIABI4Cg9oaXN0b3J5X3JlcXVlc3QYAyABKAsyHS5waXJjLnYxYWxwaGExLkhpc3RvcnlSZXF1ZXN0SAASMAoLbGlzdF9tb2RlbHMYBCABKAsyGS5waXJjLnYxYWxwaGExLkxpc3RNb2RlbHNIABIsCglzZXRfbW9kZWwYBSABKAsyFy5waXJjLnYxYWxwaGExLlNldE1vZGVsSAASPQoSc2V0X3RoaW5raW5nX2xldmVsGAYgASgLMh8ucGlyYy52MWFscGhhMS5TZXRUaGlua2luZ0xldmVsSAASKQoHY29tcGFjdBgHIAEoCzIWLnBpcmMudjFhbHBoYTEuQ29tcGFjdEgAEjAKC25ld19zZXNzaW9uGAggASgLMhkucGlyYy52MWFscGhhMS5OZXdTZXNzaW9uSAASJwoGcmVuYW1lGAkgASgLMhUucGlyYy52MWFscGhhMS5SZW5hbWVIABI0Cg1zdGF0c19yZXF1ZXN0GBEgASgLMhsucGlyYy52MWFscGhhMS5TdGF0c1JlcXVlc3RIABI0Cg1saXN0X2NvbW1hbmRzGBIgASgLMhsucGlyYy52MWFscGhhMS5MaXN0Q29tbWFuZHNIABIjCgRmb3JrGBMgASgLMhMucGlyYy52MWFscGhhMS5Gb3JrSAASJQoFY2xvbmUYFCABKAsyFC5waXJjLnYxYWxwaGExLkNsb25lSAASPQoSbGlzdF9wYXN0X3Nlc3Npb25zGBUgASgLMh8ucGlyYy52MWFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASJwoGcmVzdW1lGBYgASgLMhUucGlyYy52MWFscGhhMS5SZXN1bWVIABInCgZyZWxvYWQYGCABKAsyFS5waXJjLnYxYWxwaGExLlJlbG9hZEgAEjQKDW5hdmlnYXRlX3RyZWUYGSABKAsyGy5waXJjLnYxYWxwaGExLk5hdmlnYXRlVHJlZUgAEiwKCWxpc3RfdHJlZRgaIAEoCzIXLnBpcmMudjFhbHBoYTEuTGlzdFRyZWVIABIjCgRzdG9wGBwgASgLMhMucGlyYy52MWFscGhhMS5TdG9wSAASJwoGbGF1bmNoGB0gASgLMhUucGlyYy52MWFscGhhMS5MYXVuY2hIABInCgZhbnN3ZXIYHiABKAsyFS5waXJjLnYxYWxwaGExLkFuc3dlckgAEjoKEGF0dGFjaG1lbnRfY2h1bmsYHyABKAsyHi5waXJjLnYxYWxwaGExLkF0dGFjaG1lbnRDaHVua0gAEjIKDGNoZWNrX2ZvbGRlchggIAEoCzIaLnBpcmMudjFhbHBoYTEuQ2hlY2tGb2xkZXJIABIsCglzZXRfbXV0ZWQYISABKAsyFy5waXJjLnYxYWxwaGExLlNldE11dGVkSAASLgoKc2V0X3Bpbm5lZBgjIAEoCzIYLnBpcmMudjFhbHBoYTEuU2V0UGlubmVkSAASLgoKc2V0X2hpZGRlbhgkIAEoCzIYLnBpcmMudjFhbHBoYTEuU2V0SGlkZGVuSAASKgoIc2V0X3JlYWQYJSABKAsyFi5waXJjLnYxYWxwaGExLlNldFJlYWRIABIMCgJ2MhgiIAEoDEgAEiwKBWV2ZW50GAogASgLMhsucGlyYy52MWFscGhhMS5TZXNzaW9uRXZlbnRIABIpCgdoaXN0b3J5GAsgASgLMhYucGlyYy52MWFscGhhMS5IaXN0b3J5SAASKwoIYWNjZXB0ZWQYDCABKAsyFy5waXJjLnYxYWxwaGExLkFjY2VwdGVkSAASJQoFZXJyb3IYDSABKAsyFC5waXJjLnYxYWxwaGExLkVycm9ySAASJwoGbW9kZWxzGA4gASgLMhUucGlyYy52MWFscGhhMS5Nb2RlbHNIABIlCgVzdGF0cxgPIAEoCzIULnBpcmMudjFhbHBoYTEuU3RhdHNIABIrCghjb21tYW5kcxgQIAEoCzIXLnBpcmMudjFhbHBoYTEuQ29tbWFuZHNIABI0Cg1wYXN0X3Nlc3Npb25zGBcgASgLMhsucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbnNIABIjCgR0cmVlGBsgASgLMhMucGlyYy52MWFscGhhMS5UcmVlSABCBgoEYm9keSIgCgpMaXN0TW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkicQoGTW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkSKAoGbW9kZWxzGAIgAygLMhgucGlyYy52MWFscGhhMS5Nb2RlbEluZm8SKQoHY3VycmVudBgDIAEoCzIYLnBpcmMudjFhbHBoYTEuTW9kZWxJbmZvImsKCU1vZGVsSW5mbxIjCgVtb2RlbBgBIAEoCzIULnBpcmMudjFhbHBoYTEuTW9kZWwSEQoJcmVhc29uaW5nGAIgASgIEhYKDmNvbnRleHRfd2luZG93GAMgASgEEg4KBmltYWdlcxgEIAEoCCJDCghTZXRNb2RlbBISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBW1vZGVsGAIgASgLMhQucGlyYy52MWFscGhhMS5Nb2RlbCJTChBTZXRUaGlua2luZ0xldmVsEhIKCnJlcXVlc3RfaWQYASABKAkSKwoFbGV2ZWwYAiABKA4yHC5waXJjLnYxYWxwaGExLlRoaW5raW5nTGV2ZWwiMwoHQ29tcGFjdBISCgpyZXF1ZXN0X2lkGAEgASgJEhQKDGluc3RydWN0aW9ucxgCIAEoCSIgCgpOZXdTZXNzaW9uEhIKCnJlcXVlc3RfaWQYASABKAkiLAoERm9yaxISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJIhsKBUNsb25lEhIKCnJlcXVlc3RfaWQYASABKAkiOwoQTGlzdFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEhMKC2FsbF9mb2xkZXJzGAIgASgIImMKDFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbhIRCgl0cnVuY2F0ZWQYAyABKAgi2AEKC1Bhc3RTZXNzaW9uEgwKBHBhdGgYASABKAkSEgoKc2Vzc2lvbl9pZBgCIAEoCRILCgNjd2QYAyABKAkSDAoEbmFtZRgEIAEoCRIUCgxmaXJzdF9wcm9tcHQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLbW9kaWZpZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDW1lc3NhZ2VfY291bnQYCCABKA0iKgoGUmVzdW1lEhIKCnJlcXVlc3RfaWQYASABKAkSDAoEcGF0aBgCIAEoCSIcCgZSZWxvYWQSEgoKcmVxdWVzdF9pZBgBIAEoCSIaCgRTdG9wEhIKCnJlcXVlc3RfaWQYASABKAkiLwoLQ2hlY2tGb2xkZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRwYXRoGAIgASgJIi0KCFNldE11dGVkEhIKCnJlcXVlc3RfaWQYASABKAkSDQoFbXV0ZWQYAiABKAgiLwoJU2V0UGlubmVkEhIKCnJlcXVlc3RfaWQYASABKAkSDgoGcGlubmVkGAIgASgBIi8KCVNldEhpZGRlbhISCgpyZXF1ZXN0X2lkGAEgASgJEg4KBmhpZGRlbhgCIAEoCCJFCgdTZXRSZWFkEhIKCnJlcXVlc3RfaWQYASABKAkSJgoCYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjcKBkxhdW5jaBISCgpyZXF1ZXN0X2lkGAEgASgJEgsKA2N3ZBgCIAEoCRIMCgRuYW1lGAMgASgJItEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRITCgtxdWVzdGlvbl9pZBgCIAEoCRIQCgZvcHRpb24YAyABKA1IABITCgljb25maXJtZWQYBCABKAhIABIOCgR0ZXh0GAUgASgJSAASEwoJZGlzbWlzc2VkGAYgASgISAASOwoNcXVlc3Rpb25uYWlyZRgIIAEoCzIiLnBpcmMudjFhbHBoYTEuUXVlc3Rpb25uYWlyZUFuc3dlckgAEgwKBG5vdGUYByABKAlCBwoFdmFsdWUiSQoTUXVlc3Rpb25uYWlyZUFuc3dlchIyCgdyZXBsaWVzGAEgAygLMiEucGlyYy52MWFscGhhMS5RdWVzdGlvbm5haXJlUmVwbHkiQQoSUXVlc3Rpb25uYWlyZVJlcGx5Eg8KB29wdGlvbnMYASADKA0SDAoEdGV4dBgCIAEoCRIMCgRub3RlGAMgASgJIkcKDE5hdmlnYXRlVHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJEhEKCXN1bW1hcml6ZRgDIAEoCCIeCghMaXN0VHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJIlYKBFRyZWUSEgoKcmVxdWVzdF9pZBgBIAEoCRInCghicmFuY2hlcxgCIAMoCzIVLnBpcmMudjFhbHBoYTEuQnJhbmNoEhEKCXRydW5jYXRlZBgDIAEoCCKQAQoGQnJhbmNoEg8KB2xlYWZfaWQYASABKAkSDwoHY3VycmVudBgCIAEoCBIOCgZwcm9tcHQYAyABKAkSDAoEbGFzdBgEIAEoCRIvCgttb2RpZmllZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNbWVzc2FnZV9jb3VudBgGIAEoDSIqCgZSZW5hbWUSEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRuYW1lGAIgASgJIiIKDFN0YXRzUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJIogBCgVTdGF0cxISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBXRvdGFsGAIgASgLMhQucGlyYy52MWFscGhhMS5Vc2FnZRIbCg5jb250ZXh0X3Rva2VucxgDIAEoBEgAiAEBEhYKDmNvbnRleHRfd2luZG93GAQgASgEQhEKD19jb250ZXh0X3Rva2VucyIvCgxMaXN0Q29tbWFuZHMSEgoKcmVxdWVzdF9pZBgBIAEoCRILCgNhbGwYAiABKAgiTAoIQ29tbWFuZHMSEgoKcmVxdWVzdF9pZBgBIAEoCRIsCghjb21tYW5kcxgCIAMoCzIaLnBpcmMudjFhbHBoYTEuQ29tbWFuZEluZm8iyAEKC0NvbW1hbmRJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSLAoGc291cmNlGAMgASgOMhwucGlyYy52MWFscGhhMS5Db21tYW5kU291cmNlEhUKDWFyZ3VtZW50X2hpbnQYBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDgoGYWN0aW9uGAYgASgJEg0KBXRha2VzGAcgAygNEgwKBGtpbmQYCCABKA0SDwoHc2V0dGluZxgJIAEoCSKrAQoGUHJvbXB0EhIKCnJlcXVlc3RfaWQYASABKAkSDAoEdGV4dBgCIAEoCRIkCgZpbWFnZXMYAyADKAsyFC5waXJjLnYxYWxwaGExLkltYWdlEikKCGRlbGl2ZXJ5GAQgASgOMhcucGlyYy52MWFscGhhMS5EZWxpdmVyeRIuCgthdHRhY2htZW50cxgFIAMoCzIZLnBpcmMudjFhbHBoYTEuQXR0YWNobWVudCJHCgpBdHRhY2htZW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJbWltZV90eXBlGAMgASgJEgwKBHNpemUYBCABKAQiOwoPQXR0YWNobWVudENodW5rEgoKAmlkGAEgASgJEg4KBm9mZnNldBgCIAEoBBIMCgRkYXRhGAMgASgMIigKBUltYWdlEhEKCW1pbWVfdHlwZRgBIAEoCRIMCgRkYXRhGAIgASgMIhsKBUFib3J0EhIKCnJlcXVlc3RfaWQYASABKAkiSwoOSGlzdG9yeVJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoDRIWCg5hZnRlcl9lbnRyeV9pZBgDIAEoCSKzAQoHSGlzdG9yeRISCgpyZXF1ZXN0X2lkGAEgASgJEi4KBWl0ZW1zGAIgAygLMh8ucGlyYy52MWFscGhhMS5Db252ZXJzYXRpb25JdGVtEgsKA3NlcRgDIAEoBBIRCgl0cnVuY2F0ZWQYBCABKAgSEgoKZnJvbV9lbnRyeRgFIAEoCBIwCgxleHRlbnNpb25fdWkYBiABKAsyGi5waXJjLnYxYWxwaGExLkV4dGVuc2lvblVpIh4KCEFjY2VwdGVkEhIKCnJlcXVlc3RfaWQYASABKAkizgMKDFNlc3Npb25FdmVudBILCgNzZXEYASABKAQSJgoCYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KBGl0ZW0YAyABKAsyHy5waXJjLnYxYWxwaGExLkNvbnZlcnNhdGlvbkl0ZW1IABI4Cg9hc3Npc3RhbnRfZGVsdGEYBCABKAsyHS5waXJjLnYxYWxwaGExLkFzc2lzdGFudERlbHRhSAASNAoNdG9vbF9wcm9ncmVzcxgFIAEoCzIbLnBpcmMudjFhbHBoYTEuVG9vbFByb2dyZXNzSAASOAoPd29ya2luZ19jaGFuZ2VkGAYgASgLMh0ucGlyYy52MWFscGhhMS5Xb3JraW5nQ2hhbmdlZEgAEjoKDGFubm91bmNlbWVudBgHIAEoCzIiLnBpcmMudjFhbHBoYTEuU2Vzc2lvbkFubm91bmNlbWVudEgAEjYKDmJyYW5jaF9jaGFuZ2VkGAggASgLMhwucGlyYy52MWFscGhhMS5CcmFuY2hDaGFuZ2VkSAASMgoMZXh0ZW5zaW9uX3VpGAkgASgLMhoucGlyYy52MWFscGhhMS5FeHRlbnNpb25VaUgAQgYKBGJvZHkiXgoLRXh0ZW5zaW9uVWkSJgoHd2lkZ2V0cxgBIAMoCzIVLnBpcmMudjFhbHBoYTEuV2lkZ2V0EicKCHN0YXR1c2VzGAIgAygLMhUucGlyYy52MWFscGhhMS5TdGF0dXMiOgoGV2lkZ2V0EgsKA2tleRgBIAEoCRINCgVsaW5lcxgCIAMoCRIUCgxiZWxvd19lZGl0b3IYAyABKAgiIwoGU3RhdHVzEgsKA2tleRgBIAEoCRIMCgR0ZXh0GAIgASgJIpMEChBDb252ZXJzYXRpb25JdGVtEhAKCGVudHJ5X2lkGAEgASgJEg8KB3R1cm5faWQYAiABKAkSJgoCYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjIKDHVzZXJfbWVzc2FnZRgEIAEoCzIaLnBpcmMudjFhbHBoYTEuVXNlck1lc3NhZ2VIABI8ChFhc3Npc3RhbnRfbWVzc2FnZRgFIAEoCzIfLnBpcmMudjFhbHBoYTEuQXNzaXN0YW50TWVzc2FnZUgAEiwKCXRvb2xfY2FsbBgGIAEoCzIXLnBpcmMudjFhbHBoYTEuVG9vbENhbGxIABIwCgt0b29sX3Jlc3VsdBgHIAEoCzIZLnBpcmMudjFhbHBoYTEuVG9vbFJlc3VsdEgAEi8KCmNvbXBhY3Rpb24YCCABKAsyGS5waXJjLnYxYWxwaGExLkNvbXBhY3Rpb25IABI2Cg5icmFuY2hfc3VtbWFyeRgJIAEoCzIcLnBpcmMudjFhbHBoYTEuQnJhbmNoU3VtbWFyeUgAEjMKDG5vdGlmaWNhdGlvbhgKIAEoCzIbLnBpcmMudjFhbHBoYTEuTm90aWZpY2F0aW9uSAASPAoRZXh0ZW5zaW9uX21lc3NhZ2UYCyABKAsyHy5waXJjLnYxYWxwaGExLkV4dGVuc2lvbk1lc3NhZ2VIAEIGCgRib2R5IlQKEEV4dGVuc2lvbk1lc3NhZ2USDAoEdHlwZRgBIAEoCRIMCgR0ZXh0GAIgASgJEiQKBmltYWdlcxgDIAMoCzIULnBpcmMudjFhbHBoYTEuSW1hZ2UiWQoMTm90aWZpY2F0aW9uEgoKAmlkGAEgASgJEi8KBWxldmVsGAIgASgOMiAucGlyYy52MWFscGhhMS5Ob3RpZmljYXRpb25MZXZlbBIMCgR0ZXh0GAMgASgJIoUBCgtVc2VyTWVzc2FnZRIMCgR0ZXh0GAEgASgJEiQKBmltYWdlcxgCIAMoCzIULnBpcmMudjFhbHBoYTEuSW1hZ2USEgoKcmVxdWVzdF9pZBgDIAEoCRIuCgthdHRhY2htZW50cxgEIAMoCzIZLnBpcmMudjFhbHBoYTEuQXR0YWNobWVudCLlAQoQQXNzaXN0YW50TWVzc2FnZRISCgptZXNzYWdlX2lkGAEgASgJEiwKB2NvbnRlbnQYAiADKAsyGy5waXJjLnYxYWxwaGExLkNvbnRlbnRCbG9jaxIjCgV1c2FnZRgDIAEoCzIULnBpcmMudjFhbHBoYTEuVXNhZ2USLgoLc3RvcF9yZWFzb24YBCABKA4yGS5waXJjLnYxYWxwaGExLlN0b3BSZWFzb24SIwoFbW9kZWwYBSABKAsyFC5waXJjLnYxYWxwaGExLk1vZGVsEhUKDWVycm9yX21lc3NhZ2UYBiABKAkiOgoMQ29udGVudEJsb2NrEg4KBHRleHQYASABKAlIABISCgh0aGlua2luZxgCIAEoCUgAQgYKBGJvZHkieQoFVXNhZ2USFAoMaW5wdXRfdG9rZW5zGAEgASgEEhUKDW91dHB1dF90b2tlbnMYAiABKAQSGQoRY2FjaGVfcmVhZF90b2tlbnMYAyABKAQSGgoSY2FjaGVfd3JpdGVfdG9rZW5zGAQgASgEEgwKBGNvc3QYBSABKAEidgoOQXNzaXN0YW50RGVsdGESEgoKbWVzc2FnZV9pZBgBIAEoCRIPCgd0dXJuX2lkGAIgASgJEhMKC2Jsb2NrX2luZGV4GAMgASgNEg4KBHRleHQYBCABKAlIABISCgh0aGlua2luZxgFIAEoCUgAQgYKBGJvZHkiSwoIVG9vbENhbGwSFAoMdG9vbF9jYWxsX2lkGAEgASgJEhEKCXRvb2xfbmFtZRgCIAEoCRIWCg5hcmd1bWVudHNfanNvbhgDIAEoCSLGAQoKVG9vbFJlc3VsdBIUCgx0b29sX2NhbGxfaWQYASABKAkSEAoIaXNfZXJyb3IYAiABKAgSDAoEdGV4dBgDIAEoCRIYCgtkdXJhdGlvbl9tcxgEIAEoDUgAiAEBEhYKCWV4aXRfY29kZRgFIAEoBUgBiAEBEgwKBGRpZmYYBiABKAkSJAoGaW1hZ2VzGAcgAygLMhQucGlyYy52MWFscGhhMS5JbWFnZUIOCgxfZHVyYXRpb25fbXNCDAoKX2V4aXRfY29kZSJDCgxUb29sUHJvZ3Jlc3MSFAoMdG9vbF9jYWxsX2lkGAEgASgJEg8KB3R1cm5faWQYAiABKAkSDAoEdGV4dBgDIAEoCSIhCg5Xb3JraW5nQ2hhbmdlZBIPCgd3b3JraW5nGAEgASgIIjQKCkNvbXBhY3Rpb24SDwoHc3VtbWFyeRgBIAEoCRIVCg10b2tlbnNfYmVmb3JlGAIgASgEIiAKDUJyYW5jaFN1bW1hcnkSDwoHc3VtbWFyeRgBIAEoCSIgCg1CcmFuY2hDaGFuZ2VkEg8KB2xlYWZfaWQYASABKAkqdQoKTm90aWNlS2luZBIbChdOT1RJQ0VfS0lORF9VTlNQRUNJRklFRBAAEhgKFE5PVElDRV9LSU5EX0ZJTklTSEVEEAESFgoSTk9USUNFX0tJTkRfRkFJTEVEEAISGAoUTk9USUNFX0tJTkRfUVVFU1RJT04QAyrQAQoMUXVlc3Rpb25LaW5kEh0KGVFVRVNUSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIYChRRVUVTVElPTl9LSU5EX1NFTEVDVBABEhkKFVFVRVNUSU9OX0tJTkRfQ09ORklSTRACEhcKE1FVRVNUSU9OX0tJTkRfSU5QVVQQAxIYChRRVUVTVElPTl9LSU5EX0VESVRPUhAEEhgKFFFVRVNUSU9OX0tJTkRfQ1VTVE9NEAUSHwobUVVFU1RJT05fS0lORF9RVUVTVElPTk5BSVJFEAYqsgEKDVNlc3Npb25PcmlnaW4SHgoaU0VTU0lPTl9PUklHSU5fVU5TUEVDSUZJRUQQABIaChZTRVNTSU9OX09SSUdJTl9TVEFSVFVQEAESFgoSU0VTU0lPTl9PUklHSU5fTkVXEAISGQoVU0VTU0lPTl9PUklHSU5fUkVTVU1FEAMSFwoTU0VTU0lPTl9PUklHSU5fRk9SSxAEEhkKFVNFU1NJT05fT1JJR0lOX1JFTE9BRBAFKuEBCg1UaGlua2luZ0xldmVsEh4KGlRISU5LSU5HX0xFVkVMX1VOU1BFQ0lGSUVEEAASFgoSVEhJTktJTkdfTEVWRUxfT0ZGEAESGgoWVEhJTktJTkdfTEVWRUxfTUlOSU1BTBACEhYKElRISU5LSU5HX0xFVkVMX0xPVxADEhkKFVRISU5LSU5HX0xFVkVMX01FRElVTRAEEhcKE1RISU5LSU5HX0xFVkVMX0hJR0gQBRIYChRUSElOS0lOR19MRVZFTF9YSElHSBAGEhYKElRISU5LSU5HX0xFVkVMX01BWBAHKoIBCg1Db21tYW5kU291cmNlEh4KGkNPTU1BTkRfU09VUkNFX1VOU1BFQ0lGSUVEEAASHAoYQ09NTUFORF9TT1VSQ0VfRVhURU5TSU9OEAESGQoVQ09NTUFORF9TT1VSQ0VfUFJPTVBUEAISGAoUQ09NTUFORF9TT1VSQ0VfU0tJTEwQAypQCghEZWxpdmVyeRIYChRERUxJVkVSWV9VTlNQRUNJRklFRBAAEhIKDkRFTElWRVJZX1NURUVSEAESFgoSREVMSVZFUllfRk9MTE9XX1VQEAIqkgEKEU5vdGlmaWNhdGlvbkxldmVsEiIKHk5PVElGSUNBVElPTl9MRVZFTF9VTlNQRUNJRklFRBAAEhsKF05PVElGSUNBVElPTl9MRVZFTF9JTkZPEAESHgoaTk9USUZJQ0FUSU9OX0xFVkVMX1dBUk5JTkcQAhIcChhOT1RJRklDQVRJT05fTEVWRUxfRVJST1IQAyq7AQoKU3RvcFJlYXNvbhIbChdTVE9QX1JFQVNPTl9VTlNQRUNJRklFRBAAEhQKEFNUT1BfUkVBU09OX1NUT1AQARIWChJTVE9QX1JFQVNPTl9MRU5HVEgQAhIYChRTVE9QX1JFQVNPTl9UT09MX1VTRRADEhcKE1NUT1BfUkVBU09OX0FCT1JURUQQBBIVChFTVE9QX1JFQVNPTl9FUlJPUhAFEhgKFFNUT1BfUkVBU09OX0RFRkVSUkVEEAZCrQEKEWNvbS5waXJjLnYxYWxwaGExQgxTZXNzaW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MWFscGhhMTtwaXJjdjFhbHBoYTGiAgNQWFiqAg1QaXJjLlYxYWxwaGExygINUGlyY1xWMWFscGhhMeICGVBpcmNcVjFhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMWFscGhhMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_pirc_v1alpha1_common]);
+var file_pirc_v1alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjFhbHBoYTEi7wcKE1Nlc3Npb25Bbm5vdW5jZW1lbnQSDAoEbmFtZRgBIAEoCRILCgNjd2QYAiABKAkSEAoIaG9zdG5hbWUYAyABKAkSIwoFbW9kZWwYBCABKAsyFC5waXJjLnYxYWxwaGExLk1vZGVsEjQKDnRoaW5raW5nX2xldmVsGAUgASgOMhwucGlyYy52MWFscGhhMS5UaGlua2luZ0xldmVsEg8KB3dvcmtpbmcYBiABKAgSLgoKc3RhcnRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGwoTcmVwbGFjZXNfc2Vzc2lvbl9pZBgIIAEoCRIsCgZvcmlnaW4YCSABKA4yHC5waXJjLnYxYWxwaGExLlNlc3Npb25PcmlnaW4SEgoKcGlfdmVyc2lvbhgKIAEoCRIZChFleHRlbnNpb25fdmVyc2lvbhgLIAEoCRISCgpjb21wYWN0aW5nGAwgASgIEiMKBXBsYWNlGA0gASgLMhQucGlyYy52MWFscGhhMS5QbGFjZRIUCgxmaXJzdF9wcm9tcHQYDiABKAkSEAoIcmVxdWVzdHMYDyADKAkSEAoIbGF1bmNoZXIYECABKAkSEQoJbGF1bmNoX2lkGBEgASgJEioKCXF1ZXN0aW9ucxgSIAMoCzIXLnBpcmMudjFhbHBoYTEuUXVlc3Rpb24SJQoGbm90aWNlGBMgASgLMhUucGlyYy52MWFscGhhMS5Ob3RpY2USEQoEY29zdBgUIAEoAUgAiAEBEhsKDmNvbnRleHRfdG9rZW5zGBUgASgESAGIAQESFgoOY29udGV4dF93aW5kb3cYFiABKAQSFQoNc3RhcnRzX2FnZW50cxgXIAEoCBIWCg5sYXVuY2hlcl9sYWJlbBgYIAEoCRIcChRsYXVuY2hlcl9kZXNjcmlwdGlvbhgZIAEoCRIYChB1cGRhdGVfYXZhaWxhYmxlGBogASgJEhsKE25vdGlmaWNhdGlvbnNfbXV0ZWQYGyABKAgSHAoUbGF1bmNoZXJfdW5hdmFpbGFibGUYHCABKAkSNAoObGF0ZXN0X21lc3NhZ2UYHSABKAsyHC5waXJjLnYxYWxwaGExLkxhdGVzdE1lc3NhZ2USDgoGbW9kZWxzGB4gAygNEg4KBnBpbm5lZBgfIAEoARIOCgZoaWRkZW4YICABKAgSKwoHcmVhZF9hdBghIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIwoFZG9pbmcYIiABKAsyFC5waXJjLnYxYWxwaGExLkRvaW5nQgcKBV9jb3N0QhEKD19jb250ZXh0X3Rva2VucyJYCg1MYXRlc3RNZXNzYWdlEhEKCWZyb21fdXNlchgBIAEoCBIMCgR0ZXh0GAIgASgJEiYKAmF0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCImCgVEb2luZxIMCgRraW5kGAEgASgNEg8KB3N1bW1hcnkYAiABKAkiTwoGTm90aWNlEg4KBm51bWJlchgBIAEoBBInCgRraW5kGAIgASgOMhkucGlyYy52MWFscGhhMS5Ob3RpY2VLaW5kEgwKBHRleHQYAyABKAki+gEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEikKBGtpbmQYAiABKA4yGy5waXJjLnYxYWxwaGExLlF1ZXN0aW9uS2luZBINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg8KB29wdGlvbnMYBSADKAkSEwoLcGxhY2Vob2xkZXIYBiABKAkSEgoKYW5zd2VyYWJsZRgHIAEoCBIsCghhc2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoFaXRlbXMYCSADKAsyIC5waXJjLnYxYWxwaGExLlF1ZXN0aW9ubmFpcmVJdGVtIoABChFRdWVzdGlvbm5haXJlSXRlbRIOCgZoZWFkZXIYASABKAkSEAoIcXVlc3Rpb24YAiABKAkSMwoHb3B0aW9ucxgDIAMoCzIiLnBpcmMudjFhbHBoYTEuUXVlc3Rpb25uYWlyZU9wdGlvbhIUCgxtdWx0aV9zZWxlY3QYBCABKAgiOQoTUXVlc3Rpb25uYWlyZU9wdGlvbhINCgVsYWJlbBgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCSKtAQoFUGxhY2USDAoEa2luZBgBIAEoCRINCgVncm91cBgCIAEoCRIZCgxncm91cF9udW1iZXIYAyABKA1IAIgBARIOCgZ3aW5kb3cYBCABKAkSGgoNd2luZG93X251bWJlchgFIAEoDUgBiAEBEgwKBHBhbmUYBiABKAkSDwoHZGlzcGxheRgHIAEoCUIPCg1fZ3JvdXBfbnVtYmVyQhAKDl93aW5kb3dfbnVtYmVyIjMKBU1vZGVsEhAKCHByb3ZpZGVyGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkivA0KDlNlc3Npb25NZXNzYWdlEhIKCnJlcXVlc3RfaWQYMiABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MWFscGhhMS5Qcm9tcHRIABIlCgVhYm9ydBgCIAEoCzIULnBpcmMudjFhbHBoYTEuQWJvcnRIABI4Cg9oaXN0b3J5X3JlcXVlc3QYAyABKAsyHS5waXJjLnYxYWxwaGExLkhpc3RvcnlSZXF1ZXN0SAASMAoLbGlzdF9tb2RlbHMYBCABKAsyGS5waXJjLnYxYWxwaGExLkxpc3RNb2RlbHNIABIsCglzZXRfbW9kZWwYBSABKAsyFy5waXJjLnYxYWxwaGExLlNldE1vZGVsSAASPQoSc2V0X3RoaW5raW5nX2xldmVsGAYgASgLMh8ucGlyYy52MWFscGhhMS5TZXRUaGlua2luZ0xldmVsSAASKQoHY29tcGFjdBgHIAEoCzIWLnBpcmMudjFhbHBoYTEuQ29tcGFjdEgAEjAKC25ld19zZXNzaW9uGAggASgLMhkucGlyYy52MWFscGhhMS5OZXdTZXNzaW9uSAASJwoGcmVuYW1lGAkgASgLMhUucGlyYy52MWFscGhhMS5SZW5hbWVIABI0Cg1zdGF0c19yZXF1ZXN0GBEgASgLMhsucGlyYy52MWFscGhhMS5TdGF0c1JlcXVlc3RIABI0Cg1saXN0X2NvbW1hbmRzGBIgASgLMhsucGlyYy52MWFscGhhMS5MaXN0Q29tbWFuZHNIABIjCgRmb3JrGBMgASgLMhMucGlyYy52MWFscGhhMS5Gb3JrSAASJQoFY2xvbmUYFCABKAsyFC5waXJjLnYxYWxwaGExLkNsb25lSAASPQoSbGlzdF9wYXN0X3Nlc3Npb25zGBUgASgLMh8ucGlyYy52MWFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASJwoGcmVzdW1lGBYgASgLMhUucGlyYy52MWFscGhhMS5SZXN1bWVIABInCgZyZWxvYWQYGCABKAsyFS5waXJjLnYxYWxwaGExLlJlbG9hZEgAEjQKDW5hdmlnYXRlX3RyZWUYGSABKAsyGy5waXJjLnYxYWxwaGExLk5hdmlnYXRlVHJlZUgAEiwKCWxpc3RfdHJlZRgaIAEoCzIXLnBpcmMudjFhbHBoYTEuTGlzdFRyZWVIABIjCgRzdG9wGBwgASgLMhMucGlyYy52MWFscGhhMS5TdG9wSAASJwoGbGF1bmNoGB0gASgLMhUucGlyYy52MWFscGhhMS5MYXVuY2hIABInCgZhbnN3ZXIYHiABKAsyFS5waXJjLnYxYWxwaGExLkFuc3dlckgAEjoKEGF0dGFjaG1lbnRfY2h1bmsYHyABKAsyHi5waXJjLnYxYWxwaGExLkF0dGFjaG1lbnRDaHVua0gAEjIKDGNoZWNrX2ZvbGRlchggIAEoCzIaLnBpcmMudjFhbHBoYTEuQ2hlY2tGb2xkZXJIABIsCglzZXRfbXV0ZWQYISABKAsyFy5waXJjLnYxYWxwaGExLlNldE11dGVkSAASLgoKc2V0X3Bpbm5lZBgjIAEoCzIYLnBpcmMudjFhbHBoYTEuU2V0UGlubmVkSAASLgoKc2V0X2hpZGRlbhgkIAEoCzIYLnBpcmMudjFhbHBoYTEuU2V0SGlkZGVuSAASKgoIc2V0X3JlYWQYJSABKAsyFi5waXJjLnYxYWxwaGExLlNldFJlYWRIABIMCgJ2MhgiIAEoDEgAEiwKBWV2ZW50GAogASgLMhsucGlyYy52MWFscGhhMS5TZXNzaW9uRXZlbnRIABIpCgdoaXN0b3J5GAsgASgLMhYucGlyYy52MWFscGhhMS5IaXN0b3J5SAASKwoIYWNjZXB0ZWQYDCABKAsyFy5waXJjLnYxYWxwaGExLkFjY2VwdGVkSAASJQoFZXJyb3IYDSABKAsyFC5waXJjLnYxYWxwaGExLkVycm9ySAASJwoGbW9kZWxzGA4gASgLMhUucGlyYy52MWFscGhhMS5Nb2RlbHNIABIlCgVzdGF0cxgPIAEoCzIULnBpcmMudjFhbHBoYTEuU3RhdHNIABIrCghjb21tYW5kcxgQIAEoCzIXLnBpcmMudjFhbHBoYTEuQ29tbWFuZHNIABI0Cg1wYXN0X3Nlc3Npb25zGBcgASgLMhsucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbnNIABIjCgR0cmVlGBsgASgLMhMucGlyYy52MWFscGhhMS5UcmVlSABCBgoEYm9keSIgCgpMaXN0TW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkicQoGTW9kZWxzEhIKCnJlcXVlc3RfaWQYASABKAkSKAoGbW9kZWxzGAIgAygLMhgucGlyYy52MWFscGhhMS5Nb2RlbEluZm8SKQoHY3VycmVudBgDIAEoCzIYLnBpcmMudjFhbHBoYTEuTW9kZWxJbmZvImsKCU1vZGVsSW5mbxIjCgVtb2RlbBgBIAEoCzIULnBpcmMudjFhbHBoYTEuTW9kZWwSEQoJcmVhc29uaW5nGAIgASgIEhYKDmNvbnRleHRfd2luZG93GAMgASgEEg4KBmltYWdlcxgEIAEoCCJDCghTZXRNb2RlbBISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBW1vZGVsGAIgASgLMhQucGlyYy52MWFscGhhMS5Nb2RlbCJTChBTZXRUaGlua2luZ0xldmVsEhIKCnJlcXVlc3RfaWQYASABKAkSKwoFbGV2ZWwYAiABKA4yHC5waXJjLnYxYWxwaGExLlRoaW5raW5nTGV2ZWwiMwoHQ29tcGFjdBISCgpyZXF1ZXN0X2lkGAEgASgJEhQKDGluc3RydWN0aW9ucxgCIAEoCSIgCgpOZXdTZXNzaW9uEhIKCnJlcXVlc3RfaWQYASABKAkiLAoERm9yaxISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJIhsKBUNsb25lEhIKCnJlcXVlc3RfaWQYASABKAkiOwoQTGlzdFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEhMKC2FsbF9mb2xkZXJzGAIgASgIImMKDFBhc3RTZXNzaW9ucxISCgpyZXF1ZXN0X2lkGAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MWFscGhhMS5QYXN0U2Vzc2lvbhIRCgl0cnVuY2F0ZWQYAyABKAgi2AEKC1Bhc3RTZXNzaW9uEgwKBHBhdGgYASABKAkSEgoKc2Vzc2lvbl9pZBgCIAEoCRILCgNjd2QYAyABKAkSDAoEbmFtZRgEIAEoCRIUCgxmaXJzdF9wcm9tcHQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLbW9kaWZpZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDW1lc3NhZ2VfY291bnQYCCABKA0iKgoGUmVzdW1lEhIKCnJlcXVlc3RfaWQYASABKAkSDAoEcGF0aBgCIAEoCSIcCgZSZWxvYWQSEgoKcmVxdWVzdF9pZBgBIAEoCSIaCgRTdG9wEhIKCnJlcXVlc3RfaWQYASABKAkiLwoLQ2hlY2tGb2xkZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRwYXRoGAIgASgJIi0KCFNldE11dGVkEhIKCnJlcXVlc3RfaWQYASABKAkSDQoFbXV0ZWQYAiABKAgiLwoJU2V0UGlubmVkEhIKCnJlcXVlc3RfaWQYASABKAkSDgoGcGlubmVkGAIgASgBIi8KCVNldEhpZGRlbhISCgpyZXF1ZXN0X2lkGAEgASgJEg4KBmhpZGRlbhgCIAEoCCJFCgdTZXRSZWFkEhIKCnJlcXVlc3RfaWQYASABKAkSJgoCYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjcKBkxhdW5jaBISCgpyZXF1ZXN0X2lkGAEgASgJEgsKA2N3ZBgCIAEoCRIMCgRuYW1lGAMgASgJItEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRITCgtxdWVzdGlvbl9pZBgCIAEoCRIQCgZvcHRpb24YAyABKA1IABITCgljb25maXJtZWQYBCABKAhIABIOCgR0ZXh0GAUgASgJSAASEwoJZGlzbWlzc2VkGAYgASgISAASOwoNcXVlc3Rpb25uYWlyZRgIIAEoCzIiLnBpcmMudjFhbHBoYTEuUXVlc3Rpb25uYWlyZUFuc3dlckgAEgwKBG5vdGUYByABKAlCBwoFdmFsdWUiSQoTUXVlc3Rpb25uYWlyZUFuc3dlchIyCgdyZXBsaWVzGAEgAygLMiEucGlyYy52MWFscGhhMS5RdWVzdGlvbm5haXJlUmVwbHkiQQoSUXVlc3Rpb25uYWlyZVJlcGx5Eg8KB29wdGlvbnMYASADKA0SDAoEdGV4dBgCIAEoCRIMCgRub3RlGAMgASgJIkcKDE5hdmlnYXRlVHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJEhEKCXN1bW1hcml6ZRgDIAEoCCIeCghMaXN0VHJlZRISCgpyZXF1ZXN0X2lkGAEgASgJIlYKBFRyZWUSEgoKcmVxdWVzdF9pZBgBIAEoCRInCghicmFuY2hlcxgCIAMoCzIVLnBpcmMudjFhbHBoYTEuQnJhbmNoEhEKCXRydW5jYXRlZBgDIAEoCCKQAQoGQnJhbmNoEg8KB2xlYWZfaWQYASABKAkSDwoHY3VycmVudBgCIAEoCBIOCgZwcm9tcHQYAyABKAkSDAoEbGFzdBgEIAEoCRIvCgttb2RpZmllZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNbWVzc2FnZV9jb3VudBgGIAEoDSIqCgZSZW5hbWUSEgoKcmVxdWVzdF9pZBgBIAEoCRIMCgRuYW1lGAIgASgJIiIKDFN0YXRzUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJIogBCgVTdGF0cxISCgpyZXF1ZXN0X2lkGAEgASgJEiMKBXRvdGFsGAIgASgLMhQucGlyYy52MWFscGhhMS5Vc2FnZRIbCg5jb250ZXh0X3Rva2VucxgDIAEoBEgAiAEBEhYKDmNvbnRleHRfd2luZG93GAQgASgEQhEKD19jb250ZXh0X3Rva2VucyIvCgxMaXN0Q29tbWFuZHMSEgoKcmVxdWVzdF9pZBgBIAEoCRILCgNhbGwYAiABKAgiTAoIQ29tbWFuZHMSEgoKcmVxdWVzdF9pZBgBIAEoCRIsCghjb21tYW5kcxgCIAMoCzIaLnBpcmMudjFhbHBoYTEuQ29tbWFuZEluZm8iyAEKC0NvbW1hbmRJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSLAoGc291cmNlGAMgASgOMhwucGlyYy52MWFscGhhMS5Db21tYW5kU291cmNlEhUKDWFyZ3VtZW50X2hpbnQYBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDgoGYWN0aW9uGAYgASgJEg0KBXRha2VzGAcgAygNEgwKBGtpbmQYCCABKA0SDwoHc2V0dGluZxgJIAEoCSKrAQoGUHJvbXB0EhIKCnJlcXVlc3RfaWQYASABKAkSDAoEdGV4dBgCIAEoCRIkCgZpbWFnZXMYAyADKAsyFC5waXJjLnYxYWxwaGExLkltYWdlEikKCGRlbGl2ZXJ5GAQgASgOMhcucGlyYy52MWFscGhhMS5EZWxpdmVyeRIuCgthdHRhY2htZW50cxgFIAMoCzIZLnBpcmMudjFhbHBoYTEuQXR0YWNobWVudCJHCgpBdHRhY2htZW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJbWltZV90eXBlGAMgASgJEgwKBHNpemUYBCABKAQiOwoPQXR0YWNobWVudENodW5rEgoKAmlkGAEgASgJEg4KBm9mZnNldBgCIAEoBBIMCgRkYXRhGAMgASgMIigKBUltYWdlEhEKCW1pbWVfdHlwZRgBIAEoCRIMCgRkYXRhGAIgASgMIhsKBUFib3J0EhIKCnJlcXVlc3RfaWQYASABKAkiSwoOSGlzdG9yeVJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoDRIWCg5hZnRlcl9lbnRyeV9pZBgDIAEoCSKzAQoHSGlzdG9yeRISCgpyZXF1ZXN0X2lkGAEgASgJEi4KBWl0ZW1zGAIgAygLMh8ucGlyYy52MWFscGhhMS5Db252ZXJzYXRpb25JdGVtEgsKA3NlcRgDIAEoBBIRCgl0cnVuY2F0ZWQYBCABKAgSEgoKZnJvbV9lbnRyeRgFIAEoCBIwCgxleHRlbnNpb25fdWkYBiABKAsyGi5waXJjLnYxYWxwaGExLkV4dGVuc2lvblVpIiwKCEFjY2VwdGVkEhIKCnJlcXVlc3RfaWQYASABKAkSDAoEdGV4dBgCIAEoCSLOAwoMU2Vzc2lvbkV2ZW50EgsKA3NlcRgBIAEoBBImCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoEaXRlbRgDIAEoCzIfLnBpcmMudjFhbHBoYTEuQ29udmVyc2F0aW9uSXRlbUgAEjgKD2Fzc2lzdGFudF9kZWx0YRgEIAEoCzIdLnBpcmMudjFhbHBoYTEuQXNzaXN0YW50RGVsdGFIABI0Cg10b29sX3Byb2dyZXNzGAUgASgLMhsucGlyYy52MWFscGhhMS5Ub29sUHJvZ3Jlc3NIABI4Cg93b3JraW5nX2NoYW5nZWQYBiABKAsyHS5waXJjLnYxYWxwaGExLldvcmtpbmdDaGFuZ2VkSAASOgoMYW5ub3VuY2VtZW50GAcgASgLMiIucGlyYy52MWFscGhhMS5TZXNzaW9uQW5ub3VuY2VtZW50SAASNgoOYnJhbmNoX2NoYW5nZWQYCCABKAsyHC5waXJjLnYxYWxwaGExLkJyYW5jaENoYW5nZWRIABIyCgxleHRlbnNpb25fdWkYCSABKAsyGi5waXJjLnYxYWxwaGExLkV4dGVuc2lvblVpSABCBgoEYm9keSJeCgtFeHRlbnNpb25VaRImCgd3aWRnZXRzGAEgAygLMhUucGlyYy52MWFscGhhMS5XaWRnZXQSJwoIc3RhdHVzZXMYAiADKAsyFS5waXJjLnYxYWxwaGExLlN0YXR1cyI6CgZXaWRnZXQSCwoDa2V5GAEgASgJEg0KBWxpbmVzGAIgAygJEhQKDGJlbG93X2VkaXRvchgDIAEoCCIjCgZTdGF0dXMSCwoDa2V5GAEgASgJEgwKBHRleHQYAiABKAkikwQKEENvbnZlcnNhdGlvbkl0ZW0SEAoIZW50cnlfaWQYASABKAkSDwoHdHVybl9pZBgCIAEoCRImCgJhdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoMdXNlcl9tZXNzYWdlGAQgASgLMhoucGlyYy52MWFscGhhMS5Vc2VyTWVzc2FnZUgAEjwKEWFzc2lzdGFudF9tZXNzYWdlGAUgASgLMh8ucGlyYy52MWFscGhhMS5Bc3Npc3RhbnRNZXNzYWdlSAASLAoJdG9vbF9jYWxsGAYgASgLMhcucGlyYy52MWFscGhhMS5Ub29sQ2FsbEgAEjAKC3Rvb2xfcmVzdWx0GAcgASgLMhkucGlyYy52MWFscGhhMS5Ub29sUmVzdWx0SAASLwoKY29tcGFjdGlvbhgIIAEoCzIZLnBpcmMudjFhbHBoYTEuQ29tcGFjdGlvbkgAEjYKDmJyYW5jaF9zdW1tYXJ5GAkgASgLMhwucGlyYy52MWFscGhhMS5CcmFuY2hTdW1tYXJ5SAASMwoMbm90aWZpY2F0aW9uGAogASgLMhsucGlyYy52MWFscGhhMS5Ob3RpZmljYXRpb25IABI8ChFleHRlbnNpb25fbWVzc2FnZRgLIAEoCzIfLnBpcmMudjFhbHBoYTEuRXh0ZW5zaW9uTWVzc2FnZUgAQgYKBGJvZHkiVAoQRXh0ZW5zaW9uTWVzc2FnZRIMCgR0eXBlGAEgASgJEgwKBHRleHQYAiABKAkSJAoGaW1hZ2VzGAMgAygLMhQucGlyYy52MWFscGhhMS5JbWFnZSJZCgxOb3RpZmljYXRpb24SCgoCaWQYASABKAkSLwoFbGV2ZWwYAiABKA4yIC5waXJjLnYxYWxwaGExLk5vdGlmaWNhdGlvbkxldmVsEgwKBHRleHQYAyABKAkihQEKC1VzZXJNZXNzYWdlEgwKBHRleHQYASABKAkSJAoGaW1hZ2VzGAIgAygLMhQucGlyYy52MWFscGhhMS5JbWFnZRISCgpyZXF1ZXN0X2lkGAMgASgJEi4KC2F0dGFjaG1lbnRzGAQgAygLMhkucGlyYy52MWFscGhhMS5BdHRhY2htZW50IuUBChBBc3Npc3RhbnRNZXNzYWdlEhIKCm1lc3NhZ2VfaWQYASABKAkSLAoHY29udGVudBgCIAMoCzIbLnBpcmMudjFhbHBoYTEuQ29udGVudEJsb2NrEiMKBXVzYWdlGAMgASgLMhQucGlyYy52MWFscGhhMS5Vc2FnZRIuCgtzdG9wX3JlYXNvbhgEIAEoDjIZLnBpcmMudjFhbHBoYTEuU3RvcFJlYXNvbhIjCgVtb2RlbBgFIAEoCzIULnBpcmMudjFhbHBoYTEuTW9kZWwSFQoNZXJyb3JfbWVzc2FnZRgGIAEoCSI6CgxDb250ZW50QmxvY2sSDgoEdGV4dBgBIAEoCUgAEhIKCHRoaW5raW5nGAIgASgJSABCBgoEYm9keSJ5CgVVc2FnZRIUCgxpbnB1dF90b2tlbnMYASABKAQSFQoNb3V0cHV0X3Rva2VucxgCIAEoBBIZChFjYWNoZV9yZWFkX3Rva2VucxgDIAEoBBIaChJjYWNoZV93cml0ZV90b2tlbnMYBCABKAQSDAoEY29zdBgFIAEoASJ2Cg5Bc3Npc3RhbnREZWx0YRISCgptZXNzYWdlX2lkGAEgASgJEg8KB3R1cm5faWQYAiABKAkSEwoLYmxvY2tfaW5kZXgYAyABKA0SDgoEdGV4dBgEIAEoCUgAEhIKCHRoaW5raW5nGAUgASgJSABCBgoEYm9keSJLCghUb29sQ2FsbBIUCgx0b29sX2NhbGxfaWQYASABKAkSEQoJdG9vbF9uYW1lGAIgASgJEhYKDmFyZ3VtZW50c19qc29uGAMgASgJIsYBCgpUb29sUmVzdWx0EhQKDHRvb2xfY2FsbF9pZBgBIAEoCRIQCghpc19lcnJvchgCIAEoCBIMCgR0ZXh0GAMgASgJEhgKC2R1cmF0aW9uX21zGAQgASgNSACIAQESFgoJZXhpdF9jb2RlGAUgASgFSAGIAQESDAoEZGlmZhgGIAEoCRIkCgZpbWFnZXMYByADKAsyFC5waXJjLnYxYWxwaGExLkltYWdlQg4KDF9kdXJhdGlvbl9tc0IMCgpfZXhpdF9jb2RlIkMKDFRvb2xQcm9ncmVzcxIUCgx0b29sX2NhbGxfaWQYASABKAkSDwoHdHVybl9pZBgCIAEoCRIMCgR0ZXh0GAMgASgJIiEKDldvcmtpbmdDaGFuZ2VkEg8KB3dvcmtpbmcYASABKAgiNAoKQ29tcGFjdGlvbhIPCgdzdW1tYXJ5GAEgASgJEhUKDXRva2Vuc19iZWZvcmUYAiABKAQiIAoNQnJhbmNoU3VtbWFyeRIPCgdzdW1tYXJ5GAEgASgJIiAKDUJyYW5jaENoYW5nZWQSDwoHbGVhZl9pZBgBIAEoCSp1CgpOb3RpY2VLaW5kEhsKF05PVElDRV9LSU5EX1VOU1BFQ0lGSUVEEAASGAoUTk9USUNFX0tJTkRfRklOSVNIRUQQARIWChJOT1RJQ0VfS0lORF9GQUlMRUQQAhIYChROT1RJQ0VfS0lORF9RVUVTVElPThADKtABCgxRdWVzdGlvbktpbmQSHQoZUVVFU1RJT05fS0lORF9VTlNQRUNJRklFRBAAEhgKFFFVRVNUSU9OX0tJTkRfU0VMRUNUEAESGQoVUVVFU1RJT05fS0lORF9DT05GSVJNEAISFwoTUVVFU1RJT05fS0lORF9JTlBVVBADEhgKFFFVRVNUSU9OX0tJTkRfRURJVE9SEAQSGAoUUVVFU1RJT05fS0lORF9DVVNUT00QBRIfChtRVUVTVElPTl9LSU5EX1FVRVNUSU9OTkFJUkUQBiqyAQoNU2Vzc2lvbk9yaWdpbhIeChpTRVNTSU9OX09SSUdJTl9VTlNQRUNJRklFRBAAEhoKFlNFU1NJT05fT1JJR0lOX1NUQVJUVVAQARIWChJTRVNTSU9OX09SSUdJTl9ORVcQAhIZChVTRVNTSU9OX09SSUdJTl9SRVNVTUUQAxIXChNTRVNTSU9OX09SSUdJTl9GT1JLEAQSGQoVU0VTU0lPTl9PUklHSU5fUkVMT0FEEAUq4QEKDVRoaW5raW5nTGV2ZWwSHgoaVEhJTktJTkdfTEVWRUxfVU5TUEVDSUZJRUQQABIWChJUSElOS0lOR19MRVZFTF9PRkYQARIaChZUSElOS0lOR19MRVZFTF9NSU5JTUFMEAISFgoSVEhJTktJTkdfTEVWRUxfTE9XEAMSGQoVVEhJTktJTkdfTEVWRUxfTUVESVVNEAQSFwoTVEhJTktJTkdfTEVWRUxfSElHSBAFEhgKFFRISU5LSU5HX0xFVkVMX1hISUdIEAYSFgoSVEhJTktJTkdfTEVWRUxfTUFYEAcqggEKDUNvbW1hbmRTb3VyY2USHgoaQ09NTUFORF9TT1VSQ0VfVU5TUEVDSUZJRUQQABIcChhDT01NQU5EX1NPVVJDRV9FWFRFTlNJT04QARIZChVDT01NQU5EX1NPVVJDRV9QUk9NUFQQAhIYChRDT01NQU5EX1NPVVJDRV9TS0lMTBADKlAKCERlbGl2ZXJ5EhgKFERFTElWRVJZX1VOU1BFQ0lGSUVEEAASEgoOREVMSVZFUllfU1RFRVIQARIWChJERUxJVkVSWV9GT0xMT1dfVVAQAiqSAQoRTm90aWZpY2F0aW9uTGV2ZWwSIgoeTk9USUZJQ0FUSU9OX0xFVkVMX1VOU1BFQ0lGSUVEEAASGwoXTk9USUZJQ0FUSU9OX0xFVkVMX0lORk8QARIeChpOT1RJRklDQVRJT05fTEVWRUxfV0FSTklORxACEhwKGE5PVElGSUNBVElPTl9MRVZFTF9FUlJPUhADKrsBCgpTdG9wUmVhc29uEhsKF1NUT1BfUkVBU09OX1VOU1BFQ0lGSUVEEAASFAoQU1RPUF9SRUFTT05fU1RPUBABEhYKElNUT1BfUkVBU09OX0xFTkdUSBACEhgKFFNUT1BfUkVBU09OX1RPT0xfVVNFEAMSFwoTU1RPUF9SRUFTT05fQUJPUlRFRBAEEhUKEVNUT1BfUkVBU09OX0VSUk9SEAUSGAoUU1RPUF9SRUFTT05fREVGRVJSRUQQBkKtAQoRY29tLnBpcmMudjFhbHBoYTFCDFNlc3Npb25Qcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YxYWxwaGExO3BpcmN2MWFscGhhMaICA1BYWKoCDVBpcmMuVjFhbHBoYTHKAg1QaXJjXFYxYWxwaGEx4gIZUGlyY1xWMWFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYxYWxwaGExYgZwcm90bzM", [file_google_protobuf_timestamp, file_pirc_v1alpha1_common]);
 var SessionAnnouncementSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 0);
 var QuestionSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 4);
 var QuestionnaireItemSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 5);
@@ -14484,8 +14484,8 @@ var ConversationItemSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_sess
 function errorReply(requestId, code, message) {
   return create(SessionMessageSchema, { body: { case: "error", value: { requestId, code, message } } });
 }
-function accepted(requestId) {
-  return create(SessionMessageSchema, { body: { case: "accepted", value: { requestId } } });
+function accepted(requestId, text = "") {
+  return create(SessionMessageSchema, { body: { case: "accepted", value: { requestId, text } } });
 }
 function requestIdOf(body) {
   return body?.value?.requestId ?? "";
@@ -14748,23 +14748,25 @@ import { writeFileSync as writeFileSync4 } from "node:fs";
 import { join as join6 } from "node:path";
 
 // protocol/gen/pirc/v2alpha1/session_pb.ts
-var file_pirc_v2alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjJhbHBoYTEi6AQKDFNlc3Npb25TdGF0ZRIoCgRpbmZvGAEgASgLMhoucGlyYy52MmFscGhhMS5TZXNzaW9uSW5mbxIlCgdlbnRyaWVzGA8gAygLMhQucGlyYy52MmFscGhhMS5FbnRyeRIMCgRsZWFmGBAgASgJEkIKDGNoaWxkX2xlYXZlcxgRIAMoCzIsLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlLkNoaWxkTGVhdmVzRW50cnkSIQoEbGl2ZRgSIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZRIoCghyZXF1ZXN0cxgDIAMoCzIWLnBpcmMudjJhbHBoYTEuUmVxdWVzdBIpCghzZXR0aW5ncxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuU2V0dGluZ3MSIwoFcXVldWUYBSABKAsyFC5waXJjLnYyYWxwaGExLlF1ZXVlEicKB2FjdGlvbnMYBiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnMSJQoGcGFuZWxzGAcgASgLMhUucGlyYy52MmFscGhhMS5QYW5lbHMSJgoIY2hpbGRyZW4YCCADKAsyFC5waXJjLnYyYWxwaGExLkNoaWxkEikKCGNvbW1hbmRzGAkgASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kcxIjCgV1c2FnZRgKIAEoCzIULnBpcmMudjJhbHBoYTEuVXNhZ2UaMgoQQ2hpbGRMZWF2ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQICxAMSgQIDBANSgQIDRAOSgQIDhAPIscBCgRMaXZlEiUKB3JlcGxpZXMYASADKAsyFC5waXJjLnYyYWxwaGExLkVudHJ5Ei0KBXRvb2xzGAIgAygLMh4ucGlyYy52MmFscGhhMS5MaXZlLlRvb2xzRW50cnkSIgoFcGxhbnMYAyADKAsyEy5waXJjLnYyYWxwaGExLlBsYW4aRQoKVG9vbHNFbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5waXJjLnYyYWxwaGExLkxpdmVUb29sOgI4ASJ2CghMaXZlVG9vbBIOCgZzdGF0dXMYASABKA0SDgoGb3V0cHV0GAIgASgJEhIKCm91dHB1dF9jdXQYBiABKAgSEAoIY2hpbGRfaWQYAyABKAkSEwoLY2FuY2VsbGFibGUYBCABKAgSDwoHdHVybl9pZBgFIAEoCSLmBQoMU2Vzc2lvbkV2ZW50EioKBGluZm8YASABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvSAASKwoIYXBwZW5kZWQYESABKAsyFy5waXJjLnYyYWxwaGExLkFwcGVuZGVkSAASJQoFbW92ZWQYEiABKAsyFC5waXJjLnYyYWxwaGExLk1vdmVkSAASIwoEbGl2ZRgTIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZUgAEi4KCnJlcGx5X3RleHQYFCABKAsyGC5waXJjLnYyYWxwaGExLlJlcGx5VGV4dEgAEikKB3JlcXVlc3QYBiABKAsyFi5waXJjLnYyYWxwaGExLlJlcXVlc3RIABI2Cg5yZXF1ZXN0X2Nsb3NlZBgHIAEoCzIcLnBpcmMudjJhbHBoYTEuUmVxdWVzdENsb3NlZEgAEisKCHNldHRpbmdzGAggASgLMhcucGlyYy52MmFscGhhMS5TZXR0aW5nc0gAEiUKBXF1ZXVlGAkgASgLMhQucGlyYy52MmFscGhhMS5RdWV1ZUgAEikKB2FjdGlvbnMYCiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnNIABInCgZwYW5lbHMYCyABKAsyFS5waXJjLnYyYWxwaGExLlBhbmVsc0gAEiUKBWNoaWxkGAwgASgLMhQucGlyYy52MmFscGhhMS5DaGlsZEgAEjQKDWNoaWxkX3JlbW92ZWQYDSABKAsyGy5waXJjLnYyYWxwaGExLkNoaWxkUmVtb3ZlZEgAEisKCGNvbW1hbmRzGA4gASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kc0gAEiUKBXVzYWdlGA8gASgLMhQucGlyYy52MmFscGhhMS5Vc2FnZUgAEiUKBWVuZGVkGBAgASgLMhQucGlyYy52MmFscGhhMS5FbmRlZEgAQgYKBGJvZHlKBAgCEANKBAgDEARKBAgEEAVKBAgFEAYidAoIQXBwZW5kZWQSJQoHZW50cmllcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRIhCgRsaXZlGAQgASgLMhMucGlyYy52MmFscGhhMS5MaXZlIj4KBU1vdmVkEgwKBGxlYWYYASABKAkSEAoIY2hpbGRfaWQYAiABKAkSFQoNY29tcG9zZXJfdGV4dBgDIAEoCSJJCgRQYWdlEgwKBHVwdG8YASABKAkSJQoHZW50cmllcxgCIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbW9yZRgDIAEoCCJICglSZXBseVRleHQSEAoIcmVwbHlfaWQYASABKAkSDQoFYmxvY2sYAiABKA0SDAoEa2luZBgDIAEoDRIMCgR0ZXh0GAQgASgJIlkKDVJlcXVlc3RDbG9zZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdvdXRjb21lGAIgASgNEhMKC2Fuc3dlcmVkX2J5GAMgASgJEg4KBnJlYXNvbhgEIAEoCSIgCgxDaGlsZFJlbW92ZWQSEAoIY2hpbGRfaWQYASABKAkiPQoFRW5kZWQSDgoGcmVhc29uGAEgASgNEhMKC3JlcGxhY2VkX2J5GAIgASgJEg8KB21lc3NhZ2UYAyABKAkilwUKC1Nlc3Npb25JbmZvEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmVwbGFjZXMYAiABKAkSIwoFYWdlbnQYAyABKAsyFC5waXJjLnYyYWxwaGExLkFnZW50EgwKBG5hbWUYBCABKAkSDQoFdGl0bGUYBSABKAkSFAoMZmlyc3RfcHJvbXB0GAYgASgJEg4KBmZvbGRlchgHIAEoCRIPCgdydW5zX2F0GAggASgNEhIKCnN0YXJ0ZWRfYXQYCSABKAMSIwoFc3RhdGUYCiABKAsyFC5waXJjLnYyYWxwaGExLlN0YXRlEiUKBmxhdGVzdBgLIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF0ZXN0EhUKDW9wZW5fcmVxdWVzdHMYFCABKA0SEQoEY29zdBgVIAEoAUgAiAEBEhAKCGN1cnJlbmN5GBYgASgJEhcKD2NvbnRleHRfcGVyY2VudBgXIAEoDRITCgttb2RlbF9sYWJlbBgMIAEoCRIUCgxlZmZvcnRfbGFiZWwYDSABKAkSJQoGbm90aWNlGA4gASgLMhUucGlyYy52MmFscGhhMS5Ob3RpY2USEgoKZGVsaXZlcmllcxgPIAMoDRIXCg9oaXN0b3J5X3BhcnRpYWwYECABKAgSEQoJbGF1bmNoX2lkGBEgASgJEiMKBXBsYWNlGBIgASgLMhQucGlyYy52MmFscGhhMS5QbGFjZRINCgVtdXRlZBgTIAEoCBIPCgdwYXN0X2lkGBggASgJEg4KBnBpbm5lZBgZIAEoARIOCgZoaWRkZW4YGiABKAgSDwoHcmVhZF9hdBgbIAEoAxIjCgVkb2luZxgcIAEoCzIULnBpcmMudjJhbHBoYTEuRG9pbmdCBwoFX2Nvc3QiJgoFRG9pbmcSDAoEa2luZBgBIAEoDRIPCgdzdW1tYXJ5GAIgASgJIjAKBkxhdGVzdBIMCgRmcm9tGAEgASgNEgwKBHRleHQYAiABKAkSCgoCYXQYAyABKAMirQEKBVBsYWNlEgwKBGtpbmQYASABKAkSDQoFZ3JvdXAYAiABKAkSGQoMZ3JvdXBfbnVtYmVyGAMgASgNSACIAQESDgoGd2luZG93GAQgASgJEhoKDXdpbmRvd19udW1iZXIYBSABKA1IAYgBARIMCgRwYW5lGAYgASgJEg8KB2Rpc3BsYXkYByABKAlCDwoNX2dyb3VwX251bWJlckIQCg5fd2luZG93X251bWJlciJLCgVBZ2VudBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3ZlcnNpb24YAyABKAkSFwoPYWRhcHRlcl92ZXJzaW9uGAQgASgJInQKBVN0YXRlEg4KBnN0YXR1cxgBIAEoDRITCgt3YWl0aW5nX2ZvchgCIAEoDRIUCgx3YWl0aW5nX3RleHQYAyABKAkSEwoLc3RvcF9yZWFzb24YBCABKA0SDQoFZXJyb3IYBSABKAkSDAoEdHVybhgGIAEoCCI0CgZOb3RpY2USDgoGbnVtYmVyGAEgASgEEgwKBGtpbmQYAiABKA0SDAoEdGV4dBgDIAEoCSKBBAoFRW50cnkSCgoCaWQYASABKAkSDgoGcGFyZW50GAIgASgJEhAKCGNoaWxkX2lkGAMgASgJEgoKAmF0GAQgASgDEg8KB3R1cm5faWQYBSABKAkSDQoFdGl0bGUYBiABKAkSDAoEdGV4dBgHIAEoCRINCgVhc2lkZRgIIAEoCBILCgNjdXQYCSABKAgSKgoEdXNlchgKIAEoCzIaLnBpcmMudjJhbHBoYTEuVXNlck1lc3NhZ2VIABIsCgVhZ2VudBgLIAEoCzIbLnBpcmMudjJhbHBoYTEuQWdlbnRNZXNzYWdlSAASJwoEY2FsbBgMIAEoCzIXLnBpcmMudjJhbHBoYTEuVG9vbENhbGxIABIrCgZyZXN1bHQYDSABKAsyGS5waXJjLnYyYWxwaGExLlRvb2xSZXN1bHRIABItCgljb21wYWN0ZWQYDiABKAsyGC5waXJjLnYyYWxwaGExLkNvbXBhY3RlZEgAEjYKDmJyYW5jaF9zdW1tYXJ5GA8gASgLMhwucGlyYy52MmFscGhhMS5CcmFuY2hTdW1tYXJ5SAASLAoHY29tbWFuZBgQIAEoCzIZLnBpcmMudjJhbHBoYTEuQ29tbWFuZFJ1bkgAEicKBmN1c3RvbRgRIAEoCzIVLnBpcmMudjJhbHBoYTEuQ3VzdG9tSABCBgoEa2luZCKUAQoLVXNlck1lc3NhZ2USDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIMCgRmcm9tGAMgASgNEg4KBmNsaWVudBgEIAEoCRIQCghkZWxpdmVyeRgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiZwoKQXR0YWNobWVudBIMCgRuYW1lGAEgASgJEhIKCm1lZGlhX3R5cGUYAiABKAkSDAoEc2l6ZRgDIAEoBBILCgNyZWYYBCABKAkSDgoGaW5saW5lGAUgASgMEgwKBHBhdGgYBiABKAki7gEKDEFnZW50TWVzc2FnZRIxCgZibG9ja3MYASADKAsyIS5waXJjLnYyYWxwaGExLkFnZW50TWVzc2FnZS5CbG9jaxINCgVtb2RlbBgCIAEoCRITCgtzdG9wX3JlYXNvbhgDIAEoDRINCgVlcnJvchgEIAEoCRIoCgV1c2FnZRgFIAEoCzIZLnBpcmMudjJhbHBoYTEuVG9rZW5Vc2FnZRIpCgZpbWFnZXMYBiADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQaIwoFQmxvY2sSDAoEa2luZBgBIAEoDRIMCgR0ZXh0GAIgASgJInAKClRva2VuVXNhZ2USDQoFaW5wdXQYASABKAQSDgoGb3V0cHV0GAIgASgEEhIKCmNhY2hlX3JlYWQYAyABKAQSEwoLY2FjaGVfd3JpdGUYBCABKAQSEQoEY29zdBgFIAEoAUgAiAEBQgcKBV9jb3N0IrMBCghUb29sQ2FsbBIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKA0SDwoHc3VtbWFyeRgEIAEoCRINCgVpbnB1dBgFIAEoCRIRCglpbnB1dF9jdXQYBiABKAgSDQoFcGF0aHMYCiADKAkSEwoLZGVzY3JpcHRpb24YECABKAlKBAgDEARKBAgHEAhKBAgIEAlKBAgJEApKBAgLEAxKBAgMEA1KBAgNEA5KBAgOEA9KBAgPEBAi9QEKClRvb2xSZXN1bHQSDwoHY2FsbF9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKA0SDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgSKgoHY2hhbmdlcxgFIAMoCzIZLnBpcmMudjJhbHBoYTEuRmlsZUNoYW5nZRITCgtkdXJhdGlvbl9tcxgGIAEoAxIWCglleGl0X2NvZGUYByABKAVIAIgBARIpCgZpbWFnZXMYCCADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQSEAoIY2hpbGRfaWQYCSABKAlCDAoKX2V4aXRfY29kZSJ9CgpGaWxlQ2hhbmdlEgwKBHBhdGgYASABKAkSDAoEa2luZBgCIAEoDRIRCgltb3ZlX3BhdGgYAyABKAkSDQoFYWRkZWQYBCABKA0SDwoHcmVtb3ZlZBgFIAEoDRINCgVwYXRjaBgGIAEoCRIRCglwYXRjaF9jdXQYByABKAgihgEKBFBsYW4SDwoHcGxhbl9pZBgBIAEoCRInCgVzdGVwcxgCIAMoCzIYLnBpcmMudjJhbHBoYTEuUGxhbi5TdGVwEhAKCGRvY3VtZW50GAMgASgJEgwKBHBhdGgYBCABKAkaJAoEU3RlcBIMCgR0ZXh0GAEgASgJEg4KBnN0YXR1cxgCIAEoDSJuCglDb21wYWN0ZWQSDwoHc3VtbWFyeRgBIAEoCRIVCg10b2tlbnNfYmVmb3JlGAIgASgEEhQKDHRva2Vuc19hZnRlchgDIAEoBBIPCgd0cmlnZ2VyGAQgASgNEhIKCmZpcnN0X2tlcHQYBSABKAkiMQoNQnJhbmNoU3VtbWFyeRIPCgdzdW1tYXJ5GAEgASgJEg8KB2Zyb21faWQYAiABKAkiTAoKQ29tbWFuZFJ1bhIMCgRuYW1lGAEgASgJEgwKBGFyZ3MYAiABKAkSDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgiVAoGQ3VzdG9tEg0KBWxhYmVsGAEgASgJEhAKCG1hcmtkb3duGAIgASgJEikKBmltYWdlcxgDIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudCKDAwoHUmVxdWVzdBIKCgJpZBgBIAEoCRIQCghlbnRyeV9pZBgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRINCgV0aXRsZRgEIAEoCRIMCgR0ZXh0GAUgASgJEhIKCmV4cGlyZXNfYXQYBiABKAMSEAoIYmxvY2tpbmcYByABKAgSEwoLYXRfY29tcHV0ZXIYCCABKAgSEAoIcmV2aXNpb24YCSABKA0SLwoKcGVybWlzc2lvbhgKIAEoCzIZLnBpcmMudjJhbHBoYTEuUGVybWlzc2lvbkgAEiMKBGZvcm0YCyABKAsyEy5waXJjLnYyYWxwaGExLkZvcm1IABInCgZwaWNrZXIYDCABKAsyFS5waXJjLnYyYWxwaGExLlBpY2tlckgAEiUKA3VybBgNIAEoCzIWLnBpcmMudjJhbHBoYTEuT3BlblVybEgAEjAKC3BsYW5fcmV2aWV3GA4gASgLMhkucGlyYy52MmFscGhhMS5QbGFuUmV2aWV3SABCBgoEa2luZCKUAQoGT3B0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGtpbmQYBCABKA0SDAoEcnVsZRgFIAEoCRIOCgZlZmZlY3QYBiABKAkSEwoLYXRfY29tcHV0ZXIYCCABKAgSEwoLdGFrZXNfcmVwbHkYCSABKAhKBAgHEAgioQEKClBlcm1pc3Npb24SDwoHc3ViamVjdBgBIAEoDRIOCgZ0YXJnZXQYAiABKAkSDgoGZm9sZGVyGAMgASgJEioKB2NoYW5nZXMYBCADKAsyGS5waXJjLnYyYWxwaGExLkZpbGVDaGFuZ2USJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg4KBnJlYXNvbhgGIAEoCSLVAQoERm9ybRIvCglxdWVzdGlvbnMYASADKAsyHC5waXJjLnYyYWxwaGExLkZvcm0uUXVlc3Rpb24amwEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEg4KBmhlYWRlchgCIAEoCRIMCgR0ZXh0GAMgASgJEgwKBGtpbmQYBCABKA0SJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAYgASgIEg4KBnNlY3JldBgHIAEoCBIQCghyZXF1aXJlZBgIIAEoCCI/CgZQaWNrZXISJgoHZW50cmllcxgBIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAIgASgIIhYKB09wZW5VcmwSCwoDdXJsGAEgASgJImUKClBsYW5SZXZpZXcSDAoEcGxhbhgBIAEoCRIMCgRwYXRoGAIgASgJEiYKB29wdGlvbnMYAyADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhITCgt0YWtlc19yZXBseRgEIAEoCCI0CghTZXR0aW5ncxIoCghzZXR0aW5ncxgBIAMoCzIWLnBpcmMudjJhbHBoYTEuU2V0dGluZyK0AQoHU2V0dGluZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGNhdGVnb3J5GAMgASgNEg0KBXNjb3BlGAQgASgNEgwKBGtpbmQYBSABKA0SKwoGdmFsdWVzGAYgAygLMhsucGlyYy52MmFscGhhMS5TZXR0aW5nVmFsdWUSDwoHY3VycmVudBgHIAEoCRINCgVrbm93bhgIIAEoCBITCgthdF9jb21wdXRlchgJIAEoCCKcAQoMU2V0dGluZ1ZhbHVlEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBWdyb3VwGAQgASgJEhEKCXJlYXNvbmluZxgFIAEoCBIWCg5jb250ZXh0X3dpbmRvdxgGIAEoBBIOCgZpbWFnZXMYByABKAgSEgoKZm9yX21vZGVscxgIIAMoCSJFCgVRdWV1ZRIqCgdlbnRyaWVzGAEgAygLMhkucGlyYy52MmFscGhhMS5RdWV1ZUVudHJ5EhAKCGNvbXBsZXRlGAIgASgIIloKClF1ZXVlRW50cnkSCgoCaWQYASABKAkSDAoEdGV4dBgCIAEoCRIQCghkZWxpdmVyeRgDIAEoDRIQCghlZGl0YWJsZRgEIAEoCBIOCgZjbGllbnQYBSABKAkiMQoHQWN0aW9ucxImCgdhY3Rpb25zGAEgAygLMhUucGlyYy52MmFscGhhMS5BY3Rpb24idgoGQWN0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhEKCWF2YWlsYWJsZRgDIAEoCBIaChJ1bmF2YWlsYWJsZV9yZWFzb24YBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDQoFdGFrZXMYBiADKA0ihgEKBlBhbmVscxImCgd3aWRnZXRzGAEgAygLMhUucGlyYy52MmFscGhhMS5XaWRnZXQSJwoIc3RhdHVzZXMYAiADKAsyFS5waXJjLnYyYWxwaGExLlN0YXR1cxIrCgdub3RpY2VzGAMgAygLMhoucGlyYy52MmFscGhhMS5QYW5lbE5vdGljZSJICgtQYW5lbE5vdGljZRIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoDRINCgV0aXRsZRgDIAEoCRIMCgR0ZXh0GAQgASgJIjcKBldpZGdldBILCgNrZXkYASABKAkSDQoFbGluZXMYAiADKAkSEQoJcGxhY2VtZW50GAMgASgNIiMKBlN0YXR1cxILCgNrZXkYASABKAkSDAoEdGV4dBgCIAEoCSKcAgoFQ2hpbGQSCgoCaWQYASABKAkSEQoJcGFyZW50X2lkGAIgASgJEgwKBGtpbmQYAyABKA0SDQoFdGl0bGUYBCABKAkSDgoGZGV0YWlsGAUgASgJEiMKBXN0YXRlGAYgASgLMhQucGlyYy52MmFscGhhMS5TdGF0ZRINCgVtb2RlbBgHIAEoCRIQCghjYW5fc3RvcBgIIAEoCBITCgtjYW5fbWVzc2FnZRgJIAEoCBITCgtoYXNfZW50cmllcxgKIAEoCBISCgpvdXRwdXRfcmVmGAsgASgJEhMKC291dHB1dF9zaXplGA0gASgEEhEKBGNvc3QYDCABKAFIAIgBARISCgpzdGFydGVkX2F0GA4gASgDQgcKBV9jb3N0IjQKCENvbW1hbmRzEigKCGNvbW1hbmRzGAEgAygLMhYucGlyYy52MmFscGhhMS5Db21tYW5kIocBCgdDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSDAoEa2luZBgDIAEoDRIVCg1hcmd1bWVudF9oaW50GAQgASgJEhMKC2F0X2NvbXB1dGVyGAUgASgIEg4KBmFjdGlvbhgGIAEoCRIPCgdzZXR0aW5nGAcgASgJIuoCCgVVc2FnZRIWCg5jb250ZXh0X3Rva2VucxgBIAEoBBIWCg5jb250ZXh0X3dpbmRvdxgCIAEoBBIRCgRjb3N0GAMgASgBSACIAQESEAoIY3VycmVuY3kYBCABKAkSFQoNd2hvbGVfc2Vzc2lvbhgFIAEoCBIkCgZsaW1pdHMYBiADKAsyFC5waXJjLnYyYWxwaGExLkxpbWl0EhkKDGlucHV0X3Rva2VucxgHIAEoBEgBiAEBEhoKDW91dHB1dF90b2tlbnMYCCABKARIAogBARIeChFjYWNoZV9yZWFkX3Rva2VucxgJIAEoBEgDiAEBEh8KEmNhY2hlX3dyaXRlX3Rva2VucxgKIAEoBEgEiAEBQgcKBV9jb3N0Qg8KDV9pbnB1dF90b2tlbnNCEAoOX291dHB1dF90b2tlbnNCFAoSX2NhY2hlX3JlYWRfdG9rZW5zQhUKE19jYWNoZV93cml0ZV90b2tlbnMiUAoFTGltaXQSDgoGd2luZG93GAEgASgJEhQKDHVzZWRfcGVyY2VudBgCIAEoDRIRCglyZXNldHNfYXQYAyABKAMSDgoGc3RhdHVzGAQgASgNIvADCg5TZXNzaW9uQ29tbWFuZBIXCg9pZGVtcG90ZW5jeV9rZXkYFCABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MmFscGhhMS5Qcm9tcHRIABInCgZhbnN3ZXIYAiABKAsyFS5waXJjLnYyYWxwaGExLkFuc3dlckgAEjAKC3NldF9zZXR0aW5nGAMgASgLMhkucGlyYy52MmFscGhhMS5TZXRTZXR0aW5nSAASKgoGYWN0aW9uGAQgASgLMhgucGlyYy52MmFscGhhMS5SdW5BY3Rpb25IABIuCgplZGl0X3F1ZXVlGAUgASgLMhgucGlyYy52MmFscGhhMS5FZGl0UXVldWVIABIsCgVjaGlsZBgGIAEoCzIbLnBpcmMudjJhbHBoYTEuQ2hpbGRDb21tYW5kSAASKwoGZGV0YWlsGAcgASgLMhkucGlyYy52MmFscGhhMS5JdGVtRGV0YWlsSAASNAoNbGlzdF9icmFuY2hlcxgIIAEoCzIbLnBpcmMudjJhbHBoYTEuTGlzdEJyYW5jaGVzSAASJwoGdXBsb2FkGAkgASgLMhUucGlyYy52MmFscGhhMS5VcGxvYWRIABIjCgRyZWFkGAogASgLMhMucGlyYy52MmFscGhhMS5SZWFkSABCBgoEYm9keSISCgRSZWFkEgoKAmF0GAEgASgDInEKBlVwbG9hZBILCgNyZWYYASABKAkSDgoGb2Zmc2V0GAIgASgEEgwKBGRhdGEYAyABKAwSDAoEbGFzdBgEIAEoCBIMCgRzaXplGAUgASgEEgwKBG5hbWUYBiABKAkSEgoKbWVkaWFfdHlwZRgHIAEoCSJvCgZQcm9tcHQSDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIQCghkZWxpdmVyeRgDIAEoDRIPCgdjb21tYW5kGAUgASgJSgQIBBAFIqEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIRCglvcHRpb25faWQYAiABKAkSEAoIcmV2aXNpb24YCCABKA0SDQoFcmVwbHkYBCABKAkSKgoGZmllbGRzGAUgAygLMhoucGlyYy52MmFscGhhMS5GaWVsZEFuc3dlchIPCgdkaXNtaXNzGAYgASgIEgwKBG5vdGUYByABKAlKBAgDEAQiUgoLRmllbGRBbnN3ZXISEwoLcXVlc3Rpb25faWQYASABKAkSEgoKb3B0aW9uX2lkcxgCIAMoCRIMCgR0ZXh0GAMgASgJEgwKBG5vdGUYBCABKAkiJwoKU2V0U2V0dGluZxIKCgJpZBgBIAEoCRINCgV2YWx1ZRgCIAEoCSJnCglSdW5BY3Rpb24SCgoCaWQYASABKAkSEAoIZW50cnlfaWQYAiABKAkSDAoEdGV4dBgDIAEoCRILCgNyZWYYBCABKAkSEQoJc3VtbWFyaXplGAUgASgIEg4KBnBpbm5lZBgGIAEoASJfCglFZGl0UXVldWUSEAoIZW50cnlfaWQYASABKAkSDgoGY2hhbmdlGAIgASgNEgwKBHRleHQYAyABKAkSEAoIcG9zaXRpb24YBCABKA0SEAoIZGVsaXZlcnkYBSABKA0iPgoMQ2hpbGRDb21tYW5kEhAKCGNoaWxkX2lkGAEgASgJEg4KBmNoYW5nZRgCIAEoDRIMCgR0ZXh0GAMgASgJIkYKCkl0ZW1EZXRhaWwSCwoDcmVmGAEgASgJEgwKBHBhcnQYAiABKA0SDgoGb2Zmc2V0GAMgASgEEg0KBWluZGV4GAQgASgNIg4KDExpc3RCcmFuY2hlcyLIAQoMU2Vzc2lvblJlcGx5EisKCGFjY2VwdGVkGAEgASgLMhcucGlyYy52MmFscGhhMS5BY2NlcHRlZEgAEi0KCXJlamVjdGlvbhgCIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSAASJwoGZGV0YWlsGAMgASgLMhUucGlyYy52MmFscGhhMS5EZXRhaWxIABIrCghicmFuY2hlcxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuQnJhbmNoZXNIAEIGCgRib2R5IhwKCEFjY2VwdGVkEhAKCGVudHJ5X2lkGAEgASgJIioKCVJlamVjdGlvbhIMCgRjb2RlGAEgASgNEg8KB21lc3NhZ2UYAiABKAkiOAoGRGV0YWlsEgwKBGRhdGEYASABKAwSEgoKbWVkaWFfdHlwZRgCIAEoCRIMCgRtb3JlGAMgASgIIsEBCghCcmFuY2hlcxIwCghicmFuY2hlcxgBIAMoCzIeLnBpcmMudjJhbHBoYTEuQnJhbmNoZXMuQnJhbmNoEhEKCXRydW5jYXRlZBgCIAEoCBpwCgZCcmFuY2gSDwoHbGVhZl9pZBgBIAEoCRIPCgdjdXJyZW50GAIgASgIEg4KBnByb21wdBgDIAEoCRIOCgZsYXRlc3QYBCABKAkSEwoLbW9kaWZpZWRfYXQYBSABKAMSDwoHZW50cmllcxgGIAEoDUKtAQoRY29tLnBpcmMudjJhbHBoYTFCDFNlc3Npb25Qcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM");
+var file_pirc_v2alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjJhbHBoYTEi6AQKDFNlc3Npb25TdGF0ZRIoCgRpbmZvGAEgASgLMhoucGlyYy52MmFscGhhMS5TZXNzaW9uSW5mbxIlCgdlbnRyaWVzGA8gAygLMhQucGlyYy52MmFscGhhMS5FbnRyeRIMCgRsZWFmGBAgASgJEkIKDGNoaWxkX2xlYXZlcxgRIAMoCzIsLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlLkNoaWxkTGVhdmVzRW50cnkSIQoEbGl2ZRgSIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZRIoCghyZXF1ZXN0cxgDIAMoCzIWLnBpcmMudjJhbHBoYTEuUmVxdWVzdBIpCghzZXR0aW5ncxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuU2V0dGluZ3MSIwoFcXVldWUYBSABKAsyFC5waXJjLnYyYWxwaGExLlF1ZXVlEicKB2FjdGlvbnMYBiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnMSJQoGcGFuZWxzGAcgASgLMhUucGlyYy52MmFscGhhMS5QYW5lbHMSJgoIY2hpbGRyZW4YCCADKAsyFC5waXJjLnYyYWxwaGExLkNoaWxkEikKCGNvbW1hbmRzGAkgASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kcxIjCgV1c2FnZRgKIAEoCzIULnBpcmMudjJhbHBoYTEuVXNhZ2UaMgoQQ2hpbGRMZWF2ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQICxAMSgQIDBANSgQIDRAOSgQIDhAPIscBCgRMaXZlEiUKB3JlcGxpZXMYASADKAsyFC5waXJjLnYyYWxwaGExLkVudHJ5Ei0KBXRvb2xzGAIgAygLMh4ucGlyYy52MmFscGhhMS5MaXZlLlRvb2xzRW50cnkSIgoFcGxhbnMYAyADKAsyEy5waXJjLnYyYWxwaGExLlBsYW4aRQoKVG9vbHNFbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5waXJjLnYyYWxwaGExLkxpdmVUb29sOgI4ASJ2CghMaXZlVG9vbBIOCgZzdGF0dXMYASABKA0SDgoGb3V0cHV0GAIgASgJEhIKCm91dHB1dF9jdXQYBiABKAgSEAoIY2hpbGRfaWQYAyABKAkSEwoLY2FuY2VsbGFibGUYBCABKAgSDwoHdHVybl9pZBgFIAEoCSLmBQoMU2Vzc2lvbkV2ZW50EioKBGluZm8YASABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvSAASKwoIYXBwZW5kZWQYESABKAsyFy5waXJjLnYyYWxwaGExLkFwcGVuZGVkSAASJQoFbW92ZWQYEiABKAsyFC5waXJjLnYyYWxwaGExLk1vdmVkSAASIwoEbGl2ZRgTIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZUgAEi4KCnJlcGx5X3RleHQYFCABKAsyGC5waXJjLnYyYWxwaGExLlJlcGx5VGV4dEgAEikKB3JlcXVlc3QYBiABKAsyFi5waXJjLnYyYWxwaGExLlJlcXVlc3RIABI2Cg5yZXF1ZXN0X2Nsb3NlZBgHIAEoCzIcLnBpcmMudjJhbHBoYTEuUmVxdWVzdENsb3NlZEgAEisKCHNldHRpbmdzGAggASgLMhcucGlyYy52MmFscGhhMS5TZXR0aW5nc0gAEiUKBXF1ZXVlGAkgASgLMhQucGlyYy52MmFscGhhMS5RdWV1ZUgAEikKB2FjdGlvbnMYCiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnNIABInCgZwYW5lbHMYCyABKAsyFS5waXJjLnYyYWxwaGExLlBhbmVsc0gAEiUKBWNoaWxkGAwgASgLMhQucGlyYy52MmFscGhhMS5DaGlsZEgAEjQKDWNoaWxkX3JlbW92ZWQYDSABKAsyGy5waXJjLnYyYWxwaGExLkNoaWxkUmVtb3ZlZEgAEisKCGNvbW1hbmRzGA4gASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kc0gAEiUKBXVzYWdlGA8gASgLMhQucGlyYy52MmFscGhhMS5Vc2FnZUgAEiUKBWVuZGVkGBAgASgLMhQucGlyYy52MmFscGhhMS5FbmRlZEgAQgYKBGJvZHlKBAgCEANKBAgDEARKBAgEEAVKBAgFEAYidAoIQXBwZW5kZWQSJQoHZW50cmllcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRIhCgRsaXZlGAQgASgLMhMucGlyYy52MmFscGhhMS5MaXZlIj4KBU1vdmVkEgwKBGxlYWYYASABKAkSEAoIY2hpbGRfaWQYAiABKAkSFQoNY29tcG9zZXJfdGV4dBgDIAEoCSJJCgRQYWdlEgwKBHVwdG8YASABKAkSJQoHZW50cmllcxgCIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbW9yZRgDIAEoCCJICglSZXBseVRleHQSEAoIcmVwbHlfaWQYASABKAkSDQoFYmxvY2sYAiABKA0SDAoEa2luZBgDIAEoDRIMCgR0ZXh0GAQgASgJIlkKDVJlcXVlc3RDbG9zZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdvdXRjb21lGAIgASgNEhMKC2Fuc3dlcmVkX2J5GAMgASgJEg4KBnJlYXNvbhgEIAEoCSIgCgxDaGlsZFJlbW92ZWQSEAoIY2hpbGRfaWQYASABKAkiPQoFRW5kZWQSDgoGcmVhc29uGAEgASgNEhMKC3JlcGxhY2VkX2J5GAIgASgJEg8KB21lc3NhZ2UYAyABKAkilwUKC1Nlc3Npb25JbmZvEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmVwbGFjZXMYAiABKAkSIwoFYWdlbnQYAyABKAsyFC5waXJjLnYyYWxwaGExLkFnZW50EgwKBG5hbWUYBCABKAkSDQoFdGl0bGUYBSABKAkSFAoMZmlyc3RfcHJvbXB0GAYgASgJEg4KBmZvbGRlchgHIAEoCRIPCgdydW5zX2F0GAggASgNEhIKCnN0YXJ0ZWRfYXQYCSABKAMSIwoFc3RhdGUYCiABKAsyFC5waXJjLnYyYWxwaGExLlN0YXRlEiUKBmxhdGVzdBgLIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF0ZXN0EhUKDW9wZW5fcmVxdWVzdHMYFCABKA0SEQoEY29zdBgVIAEoAUgAiAEBEhAKCGN1cnJlbmN5GBYgASgJEhcKD2NvbnRleHRfcGVyY2VudBgXIAEoDRITCgttb2RlbF9sYWJlbBgMIAEoCRIUCgxlZmZvcnRfbGFiZWwYDSABKAkSJQoGbm90aWNlGA4gASgLMhUucGlyYy52MmFscGhhMS5Ob3RpY2USEgoKZGVsaXZlcmllcxgPIAMoDRIXCg9oaXN0b3J5X3BhcnRpYWwYECABKAgSEQoJbGF1bmNoX2lkGBEgASgJEiMKBXBsYWNlGBIgASgLMhQucGlyYy52MmFscGhhMS5QbGFjZRINCgVtdXRlZBgTIAEoCBIPCgdwYXN0X2lkGBggASgJEg4KBnBpbm5lZBgZIAEoARIOCgZoaWRkZW4YGiABKAgSDwoHcmVhZF9hdBgbIAEoAxIjCgVkb2luZxgcIAEoCzIULnBpcmMudjJhbHBoYTEuRG9pbmdCBwoFX2Nvc3QiJgoFRG9pbmcSDAoEa2luZBgBIAEoDRIPCgdzdW1tYXJ5GAIgASgJIjAKBkxhdGVzdBIMCgRmcm9tGAEgASgNEgwKBHRleHQYAiABKAkSCgoCYXQYAyABKAMirQEKBVBsYWNlEgwKBGtpbmQYASABKAkSDQoFZ3JvdXAYAiABKAkSGQoMZ3JvdXBfbnVtYmVyGAMgASgNSACIAQESDgoGd2luZG93GAQgASgJEhoKDXdpbmRvd19udW1iZXIYBSABKA1IAYgBARIMCgRwYW5lGAYgASgJEg8KB2Rpc3BsYXkYByABKAlCDwoNX2dyb3VwX251bWJlckIQCg5fd2luZG93X251bWJlciJLCgVBZ2VudBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3ZlcnNpb24YAyABKAkSFwoPYWRhcHRlcl92ZXJzaW9uGAQgASgJInQKBVN0YXRlEg4KBnN0YXR1cxgBIAEoDRITCgt3YWl0aW5nX2ZvchgCIAEoDRIUCgx3YWl0aW5nX3RleHQYAyABKAkSEwoLc3RvcF9yZWFzb24YBCABKA0SDQoFZXJyb3IYBSABKAkSDAoEdHVybhgGIAEoCCI0CgZOb3RpY2USDgoGbnVtYmVyGAEgASgEEgwKBGtpbmQYAiABKA0SDAoEdGV4dBgDIAEoCSKBBAoFRW50cnkSCgoCaWQYASABKAkSDgoGcGFyZW50GAIgASgJEhAKCGNoaWxkX2lkGAMgASgJEgoKAmF0GAQgASgDEg8KB3R1cm5faWQYBSABKAkSDQoFdGl0bGUYBiABKAkSDAoEdGV4dBgHIAEoCRINCgVhc2lkZRgIIAEoCBILCgNjdXQYCSABKAgSKgoEdXNlchgKIAEoCzIaLnBpcmMudjJhbHBoYTEuVXNlck1lc3NhZ2VIABIsCgVhZ2VudBgLIAEoCzIbLnBpcmMudjJhbHBoYTEuQWdlbnRNZXNzYWdlSAASJwoEY2FsbBgMIAEoCzIXLnBpcmMudjJhbHBoYTEuVG9vbENhbGxIABIrCgZyZXN1bHQYDSABKAsyGS5waXJjLnYyYWxwaGExLlRvb2xSZXN1bHRIABItCgljb21wYWN0ZWQYDiABKAsyGC5waXJjLnYyYWxwaGExLkNvbXBhY3RlZEgAEjYKDmJyYW5jaF9zdW1tYXJ5GA8gASgLMhwucGlyYy52MmFscGhhMS5CcmFuY2hTdW1tYXJ5SAASLAoHY29tbWFuZBgQIAEoCzIZLnBpcmMudjJhbHBoYTEuQ29tbWFuZFJ1bkgAEicKBmN1c3RvbRgRIAEoCzIVLnBpcmMudjJhbHBoYTEuQ3VzdG9tSABCBgoEa2luZCKUAQoLVXNlck1lc3NhZ2USDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIMCgRmcm9tGAMgASgNEg4KBmNsaWVudBgEIAEoCRIQCghkZWxpdmVyeRgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiZwoKQXR0YWNobWVudBIMCgRuYW1lGAEgASgJEhIKCm1lZGlhX3R5cGUYAiABKAkSDAoEc2l6ZRgDIAEoBBILCgNyZWYYBCABKAkSDgoGaW5saW5lGAUgASgMEgwKBHBhdGgYBiABKAki7gEKDEFnZW50TWVzc2FnZRIxCgZibG9ja3MYASADKAsyIS5waXJjLnYyYWxwaGExLkFnZW50TWVzc2FnZS5CbG9jaxINCgVtb2RlbBgCIAEoCRITCgtzdG9wX3JlYXNvbhgDIAEoDRINCgVlcnJvchgEIAEoCRIoCgV1c2FnZRgFIAEoCzIZLnBpcmMudjJhbHBoYTEuVG9rZW5Vc2FnZRIpCgZpbWFnZXMYBiADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQaIwoFQmxvY2sSDAoEa2luZBgBIAEoDRIMCgR0ZXh0GAIgASgJInAKClRva2VuVXNhZ2USDQoFaW5wdXQYASABKAQSDgoGb3V0cHV0GAIgASgEEhIKCmNhY2hlX3JlYWQYAyABKAQSEwoLY2FjaGVfd3JpdGUYBCABKAQSEQoEY29zdBgFIAEoAUgAiAEBQgcKBV9jb3N0IrMBCghUb29sQ2FsbBIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKA0SDwoHc3VtbWFyeRgEIAEoCRINCgVpbnB1dBgFIAEoCRIRCglpbnB1dF9jdXQYBiABKAgSDQoFcGF0aHMYCiADKAkSEwoLZGVzY3JpcHRpb24YECABKAlKBAgDEARKBAgHEAhKBAgIEAlKBAgJEApKBAgLEAxKBAgMEA1KBAgNEA5KBAgOEA9KBAgPEBAi9QEKClRvb2xSZXN1bHQSDwoHY2FsbF9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKA0SDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgSKgoHY2hhbmdlcxgFIAMoCzIZLnBpcmMudjJhbHBoYTEuRmlsZUNoYW5nZRITCgtkdXJhdGlvbl9tcxgGIAEoAxIWCglleGl0X2NvZGUYByABKAVIAIgBARIpCgZpbWFnZXMYCCADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQSEAoIY2hpbGRfaWQYCSABKAlCDAoKX2V4aXRfY29kZSJ9CgpGaWxlQ2hhbmdlEgwKBHBhdGgYASABKAkSDAoEa2luZBgCIAEoDRIRCgltb3ZlX3BhdGgYAyABKAkSDQoFYWRkZWQYBCABKA0SDwoHcmVtb3ZlZBgFIAEoDRINCgVwYXRjaBgGIAEoCRIRCglwYXRjaF9jdXQYByABKAgihgEKBFBsYW4SDwoHcGxhbl9pZBgBIAEoCRInCgVzdGVwcxgCIAMoCzIYLnBpcmMudjJhbHBoYTEuUGxhbi5TdGVwEhAKCGRvY3VtZW50GAMgASgJEgwKBHBhdGgYBCABKAkaJAoEU3RlcBIMCgR0ZXh0GAEgASgJEg4KBnN0YXR1cxgCIAEoDSJuCglDb21wYWN0ZWQSDwoHc3VtbWFyeRgBIAEoCRIVCg10b2tlbnNfYmVmb3JlGAIgASgEEhQKDHRva2Vuc19hZnRlchgDIAEoBBIPCgd0cmlnZ2VyGAQgASgNEhIKCmZpcnN0X2tlcHQYBSABKAkiMQoNQnJhbmNoU3VtbWFyeRIPCgdzdW1tYXJ5GAEgASgJEg8KB2Zyb21faWQYAiABKAkiTAoKQ29tbWFuZFJ1bhIMCgRuYW1lGAEgASgJEgwKBGFyZ3MYAiABKAkSDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgiVAoGQ3VzdG9tEg0KBWxhYmVsGAEgASgJEhAKCG1hcmtkb3duGAIgASgJEikKBmltYWdlcxgDIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudCKDAwoHUmVxdWVzdBIKCgJpZBgBIAEoCRIQCghlbnRyeV9pZBgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRINCgV0aXRsZRgEIAEoCRIMCgR0ZXh0GAUgASgJEhIKCmV4cGlyZXNfYXQYBiABKAMSEAoIYmxvY2tpbmcYByABKAgSEwoLYXRfY29tcHV0ZXIYCCABKAgSEAoIcmV2aXNpb24YCSABKA0SLwoKcGVybWlzc2lvbhgKIAEoCzIZLnBpcmMudjJhbHBoYTEuUGVybWlzc2lvbkgAEiMKBGZvcm0YCyABKAsyEy5waXJjLnYyYWxwaGExLkZvcm1IABInCgZwaWNrZXIYDCABKAsyFS5waXJjLnYyYWxwaGExLlBpY2tlckgAEiUKA3VybBgNIAEoCzIWLnBpcmMudjJhbHBoYTEuT3BlblVybEgAEjAKC3BsYW5fcmV2aWV3GA4gASgLMhkucGlyYy52MmFscGhhMS5QbGFuUmV2aWV3SABCBgoEa2luZCKUAQoGT3B0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGtpbmQYBCABKA0SDAoEcnVsZRgFIAEoCRIOCgZlZmZlY3QYBiABKAkSEwoLYXRfY29tcHV0ZXIYCCABKAgSEwoLdGFrZXNfcmVwbHkYCSABKAhKBAgHEAgioQEKClBlcm1pc3Npb24SDwoHc3ViamVjdBgBIAEoDRIOCgZ0YXJnZXQYAiABKAkSDgoGZm9sZGVyGAMgASgJEioKB2NoYW5nZXMYBCADKAsyGS5waXJjLnYyYWxwaGExLkZpbGVDaGFuZ2USJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg4KBnJlYXNvbhgGIAEoCSLVAQoERm9ybRIvCglxdWVzdGlvbnMYASADKAsyHC5waXJjLnYyYWxwaGExLkZvcm0uUXVlc3Rpb24amwEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEg4KBmhlYWRlchgCIAEoCRIMCgR0ZXh0GAMgASgJEgwKBGtpbmQYBCABKA0SJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAYgASgIEg4KBnNlY3JldBgHIAEoCBIQCghyZXF1aXJlZBgIIAEoCCI/CgZQaWNrZXISJgoHZW50cmllcxgBIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAIgASgIIhYKB09wZW5VcmwSCwoDdXJsGAEgASgJImUKClBsYW5SZXZpZXcSDAoEcGxhbhgBIAEoCRIMCgRwYXRoGAIgASgJEiYKB29wdGlvbnMYAyADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhITCgt0YWtlc19yZXBseRgEIAEoCCI0CghTZXR0aW5ncxIoCghzZXR0aW5ncxgBIAMoCzIWLnBpcmMudjJhbHBoYTEuU2V0dGluZyK0AQoHU2V0dGluZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGNhdGVnb3J5GAMgASgNEg0KBXNjb3BlGAQgASgNEgwKBGtpbmQYBSABKA0SKwoGdmFsdWVzGAYgAygLMhsucGlyYy52MmFscGhhMS5TZXR0aW5nVmFsdWUSDwoHY3VycmVudBgHIAEoCRINCgVrbm93bhgIIAEoCBITCgthdF9jb21wdXRlchgJIAEoCCKcAQoMU2V0dGluZ1ZhbHVlEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBWdyb3VwGAQgASgJEhEKCXJlYXNvbmluZxgFIAEoCBIWCg5jb250ZXh0X3dpbmRvdxgGIAEoBBIOCgZpbWFnZXMYByABKAgSEgoKZm9yX21vZGVscxgIIAMoCSJFCgVRdWV1ZRIqCgdlbnRyaWVzGAEgAygLMhkucGlyYy52MmFscGhhMS5RdWV1ZUVudHJ5EhAKCGNvbXBsZXRlGAIgASgIIloKClF1ZXVlRW50cnkSCgoCaWQYASABKAkSDAoEdGV4dBgCIAEoCRIQCghkZWxpdmVyeRgDIAEoDRIQCghlZGl0YWJsZRgEIAEoCBIOCgZjbGllbnQYBSABKAkiMQoHQWN0aW9ucxImCgdhY3Rpb25zGAEgAygLMhUucGlyYy52MmFscGhhMS5BY3Rpb24idgoGQWN0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhEKCWF2YWlsYWJsZRgDIAEoCBIaChJ1bmF2YWlsYWJsZV9yZWFzb24YBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDQoFdGFrZXMYBiADKA0ihgEKBlBhbmVscxImCgd3aWRnZXRzGAEgAygLMhUucGlyYy52MmFscGhhMS5XaWRnZXQSJwoIc3RhdHVzZXMYAiADKAsyFS5waXJjLnYyYWxwaGExLlN0YXR1cxIrCgdub3RpY2VzGAMgAygLMhoucGlyYy52MmFscGhhMS5QYW5lbE5vdGljZSJICgtQYW5lbE5vdGljZRIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoDRINCgV0aXRsZRgDIAEoCRIMCgR0ZXh0GAQgASgJIjcKBldpZGdldBILCgNrZXkYASABKAkSDQoFbGluZXMYAiADKAkSEQoJcGxhY2VtZW50GAMgASgNIiMKBlN0YXR1cxILCgNrZXkYASABKAkSDAoEdGV4dBgCIAEoCSKcAgoFQ2hpbGQSCgoCaWQYASABKAkSEQoJcGFyZW50X2lkGAIgASgJEgwKBGtpbmQYAyABKA0SDQoFdGl0bGUYBCABKAkSDgoGZGV0YWlsGAUgASgJEiMKBXN0YXRlGAYgASgLMhQucGlyYy52MmFscGhhMS5TdGF0ZRINCgVtb2RlbBgHIAEoCRIQCghjYW5fc3RvcBgIIAEoCBITCgtjYW5fbWVzc2FnZRgJIAEoCBITCgtoYXNfZW50cmllcxgKIAEoCBISCgpvdXRwdXRfcmVmGAsgASgJEhMKC291dHB1dF9zaXplGA0gASgEEhEKBGNvc3QYDCABKAFIAIgBARISCgpzdGFydGVkX2F0GA4gASgDQgcKBV9jb3N0IjQKCENvbW1hbmRzEigKCGNvbW1hbmRzGAEgAygLMhYucGlyYy52MmFscGhhMS5Db21tYW5kIocBCgdDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSDAoEa2luZBgDIAEoDRIVCg1hcmd1bWVudF9oaW50GAQgASgJEhMKC2F0X2NvbXB1dGVyGAUgASgIEg4KBmFjdGlvbhgGIAEoCRIPCgdzZXR0aW5nGAcgASgJIuoCCgVVc2FnZRIWCg5jb250ZXh0X3Rva2VucxgBIAEoBBIWCg5jb250ZXh0X3dpbmRvdxgCIAEoBBIRCgRjb3N0GAMgASgBSACIAQESEAoIY3VycmVuY3kYBCABKAkSFQoNd2hvbGVfc2Vzc2lvbhgFIAEoCBIkCgZsaW1pdHMYBiADKAsyFC5waXJjLnYyYWxwaGExLkxpbWl0EhkKDGlucHV0X3Rva2VucxgHIAEoBEgBiAEBEhoKDW91dHB1dF90b2tlbnMYCCABKARIAogBARIeChFjYWNoZV9yZWFkX3Rva2VucxgJIAEoBEgDiAEBEh8KEmNhY2hlX3dyaXRlX3Rva2VucxgKIAEoBEgEiAEBQgcKBV9jb3N0Qg8KDV9pbnB1dF90b2tlbnNCEAoOX291dHB1dF90b2tlbnNCFAoSX2NhY2hlX3JlYWRfdG9rZW5zQhUKE19jYWNoZV93cml0ZV90b2tlbnMiUAoFTGltaXQSDgoGd2luZG93GAEgASgJEhQKDHVzZWRfcGVyY2VudBgCIAEoDRIRCglyZXNldHNfYXQYAyABKAMSDgoGc3RhdHVzGAQgASgNIvADCg5TZXNzaW9uQ29tbWFuZBIXCg9pZGVtcG90ZW5jeV9rZXkYFCABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MmFscGhhMS5Qcm9tcHRIABInCgZhbnN3ZXIYAiABKAsyFS5waXJjLnYyYWxwaGExLkFuc3dlckgAEjAKC3NldF9zZXR0aW5nGAMgASgLMhkucGlyYy52MmFscGhhMS5TZXRTZXR0aW5nSAASKgoGYWN0aW9uGAQgASgLMhgucGlyYy52MmFscGhhMS5SdW5BY3Rpb25IABIuCgplZGl0X3F1ZXVlGAUgASgLMhgucGlyYy52MmFscGhhMS5FZGl0UXVldWVIABIsCgVjaGlsZBgGIAEoCzIbLnBpcmMudjJhbHBoYTEuQ2hpbGRDb21tYW5kSAASKwoGZGV0YWlsGAcgASgLMhkucGlyYy52MmFscGhhMS5JdGVtRGV0YWlsSAASNAoNbGlzdF9icmFuY2hlcxgIIAEoCzIbLnBpcmMudjJhbHBoYTEuTGlzdEJyYW5jaGVzSAASJwoGdXBsb2FkGAkgASgLMhUucGlyYy52MmFscGhhMS5VcGxvYWRIABIjCgRyZWFkGAogASgLMhMucGlyYy52MmFscGhhMS5SZWFkSABCBgoEYm9keSISCgRSZWFkEgoKAmF0GAEgASgDInEKBlVwbG9hZBILCgNyZWYYASABKAkSDgoGb2Zmc2V0GAIgASgEEgwKBGRhdGEYAyABKAwSDAoEbGFzdBgEIAEoCBIMCgRzaXplGAUgASgEEgwKBG5hbWUYBiABKAkSEgoKbWVkaWFfdHlwZRgHIAEoCSJvCgZQcm9tcHQSDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIQCghkZWxpdmVyeRgDIAEoDRIPCgdjb21tYW5kGAUgASgJSgQIBBAFIqEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIRCglvcHRpb25faWQYAiABKAkSEAoIcmV2aXNpb24YCCABKA0SDQoFcmVwbHkYBCABKAkSKgoGZmllbGRzGAUgAygLMhoucGlyYy52MmFscGhhMS5GaWVsZEFuc3dlchIPCgdkaXNtaXNzGAYgASgIEgwKBG5vdGUYByABKAlKBAgDEAQiUgoLRmllbGRBbnN3ZXISEwoLcXVlc3Rpb25faWQYASABKAkSEgoKb3B0aW9uX2lkcxgCIAMoCRIMCgR0ZXh0GAMgASgJEgwKBG5vdGUYBCABKAkiJwoKU2V0U2V0dGluZxIKCgJpZBgBIAEoCRINCgV2YWx1ZRgCIAEoCSJnCglSdW5BY3Rpb24SCgoCaWQYASABKAkSEAoIZW50cnlfaWQYAiABKAkSDAoEdGV4dBgDIAEoCRILCgNyZWYYBCABKAkSEQoJc3VtbWFyaXplGAUgASgIEg4KBnBpbm5lZBgGIAEoASJfCglFZGl0UXVldWUSEAoIZW50cnlfaWQYASABKAkSDgoGY2hhbmdlGAIgASgNEgwKBHRleHQYAyABKAkSEAoIcG9zaXRpb24YBCABKA0SEAoIZGVsaXZlcnkYBSABKA0iPgoMQ2hpbGRDb21tYW5kEhAKCGNoaWxkX2lkGAEgASgJEg4KBmNoYW5nZRgCIAEoDRIMCgR0ZXh0GAMgASgJIkYKCkl0ZW1EZXRhaWwSCwoDcmVmGAEgASgJEgwKBHBhcnQYAiABKA0SDgoGb2Zmc2V0GAMgASgEEg0KBWluZGV4GAQgASgNIg4KDExpc3RCcmFuY2hlcyLIAQoMU2Vzc2lvblJlcGx5EisKCGFjY2VwdGVkGAEgASgLMhcucGlyYy52MmFscGhhMS5BY2NlcHRlZEgAEi0KCXJlamVjdGlvbhgCIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSAASJwoGZGV0YWlsGAMgASgLMhUucGlyYy52MmFscGhhMS5EZXRhaWxIABIrCghicmFuY2hlcxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuQnJhbmNoZXNIAEIGCgRib2R5IioKCEFjY2VwdGVkEhAKCGVudHJ5X2lkGAEgASgJEgwKBHRleHQYAiABKAkiKgoJUmVqZWN0aW9uEgwKBGNvZGUYASABKA0SDwoHbWVzc2FnZRgCIAEoCSJbCgZEZXRhaWwSDAoEZGF0YRgBIAEoDBISCgptZWRpYV90eXBlGAIgASgJEgwKBG1vcmUYAyABKAgSDAoEc2l6ZRgEIAEoBBITCgttb2RpZmllZF9hdBgFIAEoAyLBAQoIQnJhbmNoZXMSMAoIYnJhbmNoZXMYASADKAsyHi5waXJjLnYyYWxwaGExLkJyYW5jaGVzLkJyYW5jaBIRCgl0cnVuY2F0ZWQYAiABKAgacAoGQnJhbmNoEg8KB2xlYWZfaWQYASABKAkSDwoHY3VycmVudBgCIAEoCBIOCgZwcm9tcHQYAyABKAkSDgoGbGF0ZXN0GAQgASgJEhMKC21vZGlmaWVkX2F0GAUgASgDEg8KB2VudHJpZXMYBiABKA1CrQEKEWNvbS5waXJjLnYyYWxwaGExQgxTZXNzaW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MmFscGhhMTtwaXJjdjJhbHBoYTGiAgNQWFiqAg1QaXJjLlYyYWxwaGExygINUGlyY1xWMmFscGhhMeICGVBpcmNcVjJhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMmFscGhhMWIGcHJvdG8z");
 var SessionStateSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 0);
 var LiveSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 1);
 var SessionEventSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 3);
 var SessionInfoSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 11);
 var DoingSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 12);
 var EntrySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 18);
+var CommandSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 51);
 var SessionCommandSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 54);
 var SessionReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 66);
 var RejectionSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 68);
 
 // protocol/gen/pirc/v2alpha1/computer_pb.ts
-var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIuwBCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgidgoJQWdlbnRJbmZvEiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIOCgZsYXVuY2gYAiABKAgSCwoDd2h5GAMgASgJEhUKDXBhc3Rfc2Vzc2lvbnMYBCABKAgSEAoIaGVhZGxlc3MYBSABKAgiJAoITGF1bmNoZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJCCgRQYXJ0EgwKBG5hbWUYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIOCgZzdGF0dXMYAyABKA0SCwoDd2h5GAQgASgJIvMCCg9Db21wdXRlclJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAUgASgJEicKBmxhdW5jaBgBIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF1bmNoSAASMgoMY2hlY2tfZm9sZGVyGAIgASgLMhoucGlyYy52MmFscGhhMS5DaGVja0ZvbGRlckgAEjgKDXBhc3Rfc2Vzc2lvbnMYAyABKAsyHy5waXJjLnYyYWxwaGExLkxpc3RQYXN0U2Vzc2lvbnNIABIrCgZyZXN1bWUYBCABKAsyGS5waXJjLnYyYWxwaGExLlJlc3VtZVBhc3RIABIpCgdyZXN0YXJ0GAYgASgLMhYucGlyYy52MmFscGhhMS5SZXN0YXJ0SAASIwoEbW92ZRgHIAEoCzITLnBpcmMudjJhbHBoYTEuTW92ZUgAEisKBmdyb3VwcxgIIAEoCzIZLnBpcmMudjJhbHBoYTEuTGlzdEdyb3Vwc0gAQgYKBGJvZHkiVwoGTGF1bmNoEg0KBWFnZW50GAEgASgJEg4KBmZvbGRlchgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIdCgtDaGVja0ZvbGRlchIOCgZmb2xkZXIYASABKAkiTgoQTGlzdFBhc3RTZXNzaW9ucxINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSCwoDbWF4GAMgASgNEg4KBmN1cnNvchgEIAEoCSJZCgxQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSLAoIc2Vzc2lvbnMYAiADKAsyGi5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uEgwKBG5leHQYAyABKAkinQEKC1Bhc3RTZXNzaW9uEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEg4KBmZvbGRlchgDIAEoCRIUCgxmaXJzdF9wcm9tcHQYBCABKAkSEgoKY3JlYXRlZF9hdBgFIAEoAxITCgttb2RpZmllZF9hdBgGIAEoAxIQCghtZXNzYWdlcxgHIAEoDRISCgpzZXNzaW9uX2lkGAggASgJIlkKClJlc3VtZVBhc3QSDQoFYWdlbnQYASABKAkSDAoEcGFzdBgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIsCgdSZXN0YXJ0EhAKCGluc3RhbmNlGAEgASgJEg8KB3Nlc3Npb24YAiABKAkiOAoETW92ZRIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJEg0KBWdyb3VwGAMgASgJIgwKCkxpc3RHcm91cHMiLgoGR3JvdXBzEiQKBmdyb3VwcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuR3JvdXAiTwoFR3JvdXASCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKBm51bWJlchgEIAEoDUgAiAEBQgkKB19udW1iZXIiowEKDUNvbXB1dGVyUmVwbHkSKwoIbGF1bmNoZWQYASABKAsyFy5waXJjLnYyYWxwaGExLkxhdW5jaGVkSAASNAoNcGFzdF9zZXNzaW9ucxgCIAEoCzIbLnBpcmMudjJhbHBoYTEuUGFzdFNlc3Npb25zSAASJwoGZ3JvdXBzGAMgASgLMhUucGlyYy52MmFscGhhMS5Hcm91cHNIAEIGCgRib2R5Ih0KCExhdW5jaGVkEhEKCWxhdW5jaF9pZBgBIAEoCUKuAQoRY29tLnBpcmMudjJhbHBoYTFCDUNvbXB1dGVyUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MmFscGhhMTtwaXJjdjJhbHBoYTGiAgNQWFiqAg1QaXJjLlYyYWxwaGExygINUGlyY1xWMmFscGhhMeICGVBpcmNcVjJhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMmFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_session]);
+var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIpsCCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgSLQoHcGVuZGluZxgKIAMoCzIcLnBpcmMudjJhbHBoYTEuUGVuZGluZ0xhdW5jaCKhAQoNUGVuZGluZ0xhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDgoGZm9sZGVyGAMgASgJEgwKBG5hbWUYBCABKAkSDQoFc3RhdGUYBSABKA0SDgoGc2NyZWVuGAYgASgJEhEKCW9wZW5lZF9hdBgHIAEoAxIRCglzY3JlZW5fYXQYCCABKAMSCwoDd2h5GAkgASgJInYKCUFnZW50SW5mbxIjCgVhZ2VudBgBIAEoCzIULnBpcmMudjJhbHBoYTEuQWdlbnQSDgoGbGF1bmNoGAIgASgIEgsKA3doeRgDIAEoCRIVCg1wYXN0X3Nlc3Npb25zGAQgASgIEhAKCGhlYWRsZXNzGAUgASgIIiQKCExhdW5jaGVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiQgoEUGFydBIMCgRuYW1lGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSDgoGc3RhdHVzGAMgASgNEgsKA3doeRgEIAEoCSLfAwoPQ29tcHV0ZXJSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgFIAEoCRInCgZsYXVuY2gYASABKAsyFS5waXJjLnYyYWxwaGExLkxhdW5jaEgAEjIKDGNoZWNrX2ZvbGRlchgCIAEoCzIaLnBpcmMudjJhbHBoYTEuQ2hlY2tGb2xkZXJIABI4Cg1wYXN0X3Nlc3Npb25zGAMgASgLMh8ucGlyYy52MmFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASKwoGcmVzdW1lGAQgASgLMhkucGlyYy52MmFscGhhMS5SZXN1bWVQYXN0SAASKQoHcmVzdGFydBgGIAEoCzIWLnBpcmMudjJhbHBoYTEuUmVzdGFydEgAEiMKBG1vdmUYByABKAsyEy5waXJjLnYyYWxwaGExLk1vdmVIABIrCgZncm91cHMYCCABKAsyGS5waXJjLnYyYWxwaGExLkxpc3RHcm91cHNIABI0Cg1hbnN3ZXJfbGF1bmNoGAkgASgLMhsucGlyYy52MmFscGhhMS5BbnN3ZXJMYXVuY2hIABI0Cg1mb3JnZXRfbGF1bmNoGAogASgLMhsucGlyYy52MmFscGhhMS5Gb3JnZXRMYXVuY2hIAEIGCgRib2R5IlcKBkxhdW5jaBINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiHQoLQ2hlY2tGb2xkZXISDgoGZm9sZGVyGAEgASgJIk4KEExpc3RQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSDgoGZm9sZGVyGAIgASgJEgsKA21heBgDIAEoDRIOCgZjdXJzb3IYBCABKAkiWQoMUGFzdFNlc3Npb25zEg0KBWFnZW50GAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbhIMCgRuZXh0GAMgASgJIp0BCgtQYXN0U2Vzc2lvbhIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIOCgZmb2xkZXIYAyABKAkSFAoMZmlyc3RfcHJvbXB0GAQgASgJEhIKCmNyZWF0ZWRfYXQYBSABKAMSEwoLbW9kaWZpZWRfYXQYBiABKAMSEAoIbWVzc2FnZXMYByABKA0SEgoKc2Vzc2lvbl9pZBgIIAEoCSJZCgpSZXN1bWVQYXN0Eg0KBWFnZW50GAEgASgJEgwKBHBhc3QYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiLAoHUmVzdGFydBIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJIjgKBE1vdmUSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCRINCgVncm91cBgDIAEoCSIMCgpMaXN0R3JvdXBzIi4KBkdyb3VwcxIkCgZncm91cHMYASADKAsyFC5waXJjLnYyYWxwaGExLkdyb3VwIk8KBUdyb3VwEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgZudW1iZXIYBCABKA1IAIgBAUIJCgdfbnVtYmVyIksKDEFuc3dlckxhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSCwoDa2V5GAIgASgNEgwKBHRleHQYAyABKAkSDQoFZW50ZXIYBCABKAgiIQoMRm9yZ2V0TGF1bmNoEhEKCWxhdW5jaF9pZBgBIAEoCSKjAQoNQ29tcHV0ZXJSZXBseRIrCghsYXVuY2hlZBgBIAEoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZWRIABI0Cg1wYXN0X3Nlc3Npb25zGAIgASgLMhsucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbnNIABInCgZncm91cHMYAyABKAsyFS5waXJjLnYyYWxwaGExLkdyb3Vwc0gAQgYKBGJvZHkiHQoITGF1bmNoZWQSEQoJbGF1bmNoX2lkGAEgASgJQq4BChFjb20ucGlyYy52MmFscGhhMUINQ29tcHV0ZXJQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_session]);
 var ComputerSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 0);
-var ComputerRequestSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 4);
-var PastSessionsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 8);
-var ComputerReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 16);
+var PendingLaunchSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 1);
+var ComputerRequestSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 5);
+var PastSessionsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 9);
+var ComputerReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 19);
 
 // protocol/gen/pirc/v2alpha1/channel_pb.ts
 var file_pirc_v2alpha1_channel = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL2NoYW5uZWwucHJvdG8SDXBpcmMudjJhbHBoYTEiZwoLQ2xpZW50RnJhbWUSKwoFaGVsbG8YASABKAsyGi5waXJjLnYyYWxwaGExLkNsaWVudEhlbGxvSAASIwoEc2VuZBgCIAEoCzITLnBpcmMudjJhbHBoYTEuU2VuZEgAQgYKBGJvZHkioQMKCUhvc3RGcmFtZRItCgd3ZWxjb21lGAEgASgLMhoucGlyYy52MmFscGhhMS5Ib3N0V2VsY29tZUgAEisKCGNvbXB1dGVyGAIgASgLMhcucGlyYy52MmFscGhhMS5Db21wdXRlckgAEi4KB3Nlc3Npb24YAyABKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25FbnRyeUgAEioKBGdvbmUYBCABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25Hb25lSAASJwoGbGlzdGVkGAUgASgLMhUucGlyYy52MmFscGhhMS5MaXN0ZWRIABIlCgVyZXBseRgGIAEoCzIULnBpcmMudjJhbHBoYTEuUmVwbHlIABIrCghzbmFwc2hvdBgHIAEoCzIXLnBpcmMudjJhbHBoYTEuU25hcHNob3RIABIpCgdjaGFuZ2VzGAggASgLMhYucGlyYy52MmFscGhhMS5DaGFuZ2VzSAASLAoJY2hpbGRfbG9nGAogASgLMhcucGlyYy52MmFscGhhMS5DaGlsZExvZ0gAQgYKBGJvZHkiLAoLQ2xpZW50SGVsbG8SDgoGbW9kZWxzGAEgAygNEg0KBW1pbm9yGAIgASgNImEKC0hvc3RXZWxjb21lEg0KBW1vZGVsGAEgASgNEg0KBWVwb2NoGAIgASgJEhUKDXBpcmNkX3ZlcnNpb24YAyABKAkSDQoFbWlub3IYBSABKA0SDgoGY2xpZW50GAQgASgJIi8KClNlc3Npb25SZWYSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCSJgCgxTZXNzaW9uRW50cnkSJgoDcmVmGAEgASgLMhkucGlyYy52MmFscGhhMS5TZXNzaW9uUmVmEigKBGluZm8YAiABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvInUKC1Nlc3Npb25Hb25lEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhIOCgZyZWFzb24YAiABKA0SLgoLcmVwbGFjZWRfYnkYAyABKAsyGS5waXJjLnYyYWxwaGExLlNlc3Npb25SZWYiCAoGTGlzdGVkIuICCgRTZW5kEhIKCmNsaWVudF9zZXEYASABKAQSJgoDcmVmGAIgASgLMhkucGlyYy52MmFscGhhMS5TZXNzaW9uUmVmEi0KCXN1YnNjcmliZRgDIAEoCzIYLnBpcmMudjJhbHBoYTEuU3Vic2NyaWJlSAASMQoLdW5zdWJzY3JpYmUYBCABKAsyGi5waXJjLnYyYWxwaGExLlVuc3Vic2NyaWJlSAASJQoFb2xkZXIYBSABKAsyFC5waXJjLnYyYWxwaGExLk9sZGVySAASJwoGZXhwYW5kGAYgASgLMhUucGlyYy52MmFscGhhMS5FeHBhbmRIABIwCgdjb21tYW5kGAcgASgLMh0ucGlyYy52MmFscGhhMS5TZXNzaW9uQ29tbWFuZEgAEjIKCGNvbXB1dGVyGAggASgLMh4ucGlyYy52MmFscGhhMS5Db21wdXRlclJlcXVlc3RIAEIGCgRib2R5IiYKCFBvc2l0aW9uEg0KBWVwb2NoGAEgASgJEgsKA3NlcRgCIAEoBCIyCglTdWJzY3JpYmUSJQoEZnJvbRgBIAEoCzIXLnBpcmMudjJhbHBoYTEuUG9zaXRpb24iDQoLVW5zdWJzY3JpYmUiPAoFT2xkZXISDQoFbGltaXQYAiABKA0SDAoEdXB0bxgGIAEoCUoECAEQAkoECAMQBEoECAQQBUoECAUQBiImCgZFeHBhbmQSEAoIY2hpbGRfaWQYASABKAkSCgoCb24YAiABKAgigAIKBVJlcGx5EhIKCmNsaWVudF9zZXEYASABKAQSIwoEZG9uZRgCIAEoCzITLnBpcmMudjJhbHBoYTEuRG9uZUgAEi4KB2NvbW1hbmQYAyABKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25SZXBseUgAEiQKBW9sZGVyGAQgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSAASMAoIY29tcHV0ZXIYBSABKAsyHC5waXJjLnYyYWxwaGExLkNvbXB1dGVyUmVwbHlIABIsCghyZWplY3RlZBgGIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSABCCAoGcmVzdWx0IgYKBERvbmUipAEKCFNuYXBzaG90EiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhINCgVlcG9jaBgCIAEoCRILCgNzZXEYAyABKAQSDgoGcmVhc29uGAQgASgNEioKBXN0YXRlGAUgASgLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uU3RhdGUSDAoEbW9yZRgHIAEoCEoECAYQB0oECAgQCSJrCgdDaGFuZ2VzEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhILCgNzZXEYAiABKAQSKwoGZXZlbnRzGAMgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQihgEKCENoaWxkTG9nEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhIQCghjaGlsZF9pZBgCIAEoCRILCgNzZXEYAyABKAQSJQoHZW50cmllcxgEIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgFIAEoCUKtAQoRY29tLnBpcmMudjJhbHBoYTFCDENoYW5uZWxQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
@@ -15572,6 +15574,124 @@ import { randomBytes as randomBytes2 } from "node:crypto";
 import { closeSync as closeSync3, mkdirSync as mkdirSync5, mkdtempSync, openSync as openSync3, readdirSync as readdirSync3, readFileSync as readFileSync4, rmSync as rmSync3, statfsSync, statSync as statSync2, writeSync as writeSync3 } from "node:fs";
 import { join as join5 } from "node:path";
 
+// extension/src/pircd/reading.ts
+import { constants } from "node:fs";
+import { open, stat } from "node:fs/promises";
+import { homedir as homedir2 } from "node:os";
+import { extname, isAbsolute, resolve as resolve2 } from "node:path";
+import { fileURLToPath } from "node:url";
+var FileRefused = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+  code;
+};
+var INVALID = 1;
+var GONE = 4;
+function filePath(ref, folder2, home = homedir2()) {
+  if (/^file:/i.test(ref)) {
+    try {
+      return fileURLToPath(ref);
+    } catch {
+      throw new FileRefused(INVALID, `not a file's address: ${ref}`);
+    }
+  }
+  if (ref === "~" || ref.startsWith("~/")) return resolve2(home, ref.slice(2));
+  if (isAbsolute(ref)) return ref;
+  if (!folder2) throw new FileRefused(INVALID, `${ref} names no folder, and the session has none`);
+  return resolve2(folder2, ref);
+}
+var LINE = /:\d+(?:[:-]\d+)?$/;
+var FLAGS = constants.O_RDONLY | constants.O_NONBLOCK | (constants.O_NOCTTY ?? 0);
+async function filePiece(ref, folder2, offset, max, home) {
+  if (!ref) throw new FileRefused(INVALID, "no file named");
+  const path2 = filePath(ref, folder2, home);
+  let named2 = path2;
+  let st2;
+  try {
+    st2 = await stat(path2);
+  } catch (e) {
+    const line = LINE.exec(path2);
+    if (!line || e.code !== "ENOENT") throw refusal(e, path2);
+    named2 = path2.slice(0, line.index);
+    try {
+      st2 = await stat(named2);
+    } catch (e2) {
+      throw refusal(e2, e2.code === "ENOENT" ? path2 : named2);
+    }
+  }
+  regular(st2, named2);
+  let fh;
+  try {
+    fh = await open(named2, FLAGS);
+  } catch (e) {
+    throw refusal(e, named2);
+  }
+  try {
+    const now = await fh.stat();
+    regular(now, named2);
+    const modifiedAt = Math.floor(now.mtimeMs);
+    const mediaType = mediaTypeOf(named2);
+    if (offset < 0) throw new FileRefused(INVALID, `no place ${offset} in ${named2}`);
+    if (now.size === 0) {
+      const all = await readUpTo(fh, 0, max);
+      return { data: all.subarray(Math.min(offset, all.length)), size: all.length, mediaType, more: false, modifiedAt };
+    }
+    const size = now.size;
+    if (offset >= size) return { data: new Uint8Array(0), size, mediaType, more: false, modifiedAt };
+    const data = await readUpTo(fh, offset, Math.min(max, size - offset));
+    return { data, size, mediaType, more: offset + data.length < size, modifiedAt };
+  } catch (e) {
+    throw refusal(e, named2);
+  } finally {
+    await fh.close().catch(() => {
+    });
+  }
+}
+function regular(st2, path2) {
+  if (st2.isDirectory()) throw new FileRefused(INVALID, `${path2} is a folder`);
+  if (!st2.isFile()) throw new FileRefused(INVALID, `${path2} is not a regular file`);
+}
+async function readUpTo(fh, at2, want) {
+  const data = new Uint8Array(want);
+  let got = 0;
+  while (got < want) {
+    const { bytesRead } = await fh.read(data, got, want - got, at2 + got);
+    if (bytesRead === 0) break;
+    got += bytesRead;
+  }
+  return got === want ? data : data.subarray(0, got);
+}
+function refusal(e, path2) {
+  if (e instanceof FileRefused) return e;
+  const code = e.code;
+  if (code === "ENOENT" || code === "ENOTDIR") return new FileRefused(GONE, `no such file: ${path2}`);
+  if (code === "EACCES" || code === "EPERM") return new FileRefused(INVALID, `the computer's user may not read ${path2}`);
+  if (code === "EISDIR") return new FileRefused(INVALID, `${path2} is a folder`);
+  return new FileRefused(INVALID, `${path2} could not be read: ${code ?? e.message}`);
+}
+var TYPES = {
+  ".md": "text/markdown",
+  ".markdown": "text/markdown",
+  ".txt": "text/plain",
+  ".log": "text/plain",
+  ".csv": "text/csv",
+  ".json": "application/json",
+  ".html": "text/html",
+  ".htm": "text/html",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".pdf": "application/pdf"
+};
+function mediaTypeOf(path2) {
+  return TYPES[extname(path2).toLowerCase()] ?? "application/octet-stream";
+}
+
 // protocol/gen/pirc/local/v1alpha1/local_pb.ts
 var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL3YxYWxwaGExL2xvY2FsLnByb3RvEhNwaXJjLmxvY2FsLnYxYWxwaGExIpwHCgdQaUZyYW1lEi0KBWhlbGxvGAEgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5QaUhlbGxvSAASKQoEcGluZxgCIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYAyABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABI0CgZzdGF0dXMYBCABKAsyIi5waXJjLmxvY2FsLnYxYWxwaGExLlN0YXR1c1JlcXVlc3RIABIxCghhbm5vdW5jZRgFIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuQW5ub3VuY2VIABI4CgxzZXNzaW9uX2dvbmUYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlNlc3Npb25Hb25lSAASMwoJYnJvYWRjYXN0GAcgASgLMh4ucGlyYy5sb2NhbC52MWFscGhhMS5Ccm9hZGNhc3RIABIrCgVyZXBseRgIIAEoCzIaLnBpcmMubG9jYWwudjFhbHBoYTEuUmVwbHlIABI+Cg9hY2NvdW50X2NoYW5nZWQYCSABKAsyIy5waXJjLmxvY2FsLnYxYWxwaGExLkFjY291bnRDaGFuZ2VkSAASMwoGcmVwb3J0GAogASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnRIABIxCghtYW5pZmVzdBgLIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuTWFuaWZlc3RIABIxCghzbmFwc2hvdBgMIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuU25hcHNob3RIABItCgZldmVudHMYDSABKAsyGy5waXJjLmxvY2FsLnYxYWxwaGExLkV2ZW50c0gAEjoKDWNvbW1hbmRfcmVwbHkYDiABKAsyIS5waXJjLmxvY2FsLnYxYWxwaGExLkNvbW1hbmRSZXBseUgAEjgKDGhpc3RvcnlfcGFnZRgPIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVBhZ2VIABJFChNwYXN0X3Nlc3Npb25zX3JlcGx5GBAgASgLMiYucGlyYy5sb2NhbC52MWFscGhhMS5QYXN0U2Vzc2lvbnNSZXBseUgAEjgKDGtlcHRfcmVwbGllcxgRIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuS2VwdFJlcGxpZXNIAEIGCgRraW5kIj4KC0tlcHRSZXBsaWVzEi8KB3JlcGxpZXMYASADKAsyHi5waXJjLmxvY2FsLnYxYWxwaGExLktlcHRSZXBseSJYCglLZXB0UmVwbHkSEgoKc2Vzc2lvbl9pZBgBIAEoCRISCgpjbGllbnRfa2V5GAIgASgMEhIKCnJlcXVlc3RfaWQYAyABKAkSDwoHbWVzc2FnZRgEIAEoDCLABQoKUGlyY2RGcmFtZRI0Cgd3ZWxjb21lGAEgASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFdlbGNvbWVIABIvCgdyZWZ1c2VkGAIgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5SZWZ1c2VkSAASKQoEcGluZxgDIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYBCABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABIpCgRzdG9wGAUgASgLMhkucGlyYy5sb2NhbC52MWFscGhhMS5TdG9wSAASMgoGc3RhdHVzGAYgASgLMiAucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFN0YXR1c0gAEjAKBXJlbGF5GAcgASgLMh8ucGlyYy5sb2NhbC52MWFscGhhMS5SZWxheVN0YXRlSAASLwoHcmVxdWVzdBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmVxdWVzdEgAEi0KBnB1c2hlZBgJIAEoCzIbLnBpcmMubG9jYWwudjFhbHBoYTEuUHVzaGVkSAASLwoHY29tbWFuZBgKIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuQ29tbWFuZEgAEkAKEHNuYXBzaG90X3JlcXVlc3QYCyABKAsyJC5waXJjLmxvY2FsLnYxYWxwaGExLlNuYXBzaG90UmVxdWVzdEgAEj4KD2hpc3RvcnlfcmVxdWVzdBgMIAEoCzIjLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVJlcXVlc3RIABJJChVwYXN0X3Nlc3Npb25zX3JlcXVlc3QYDSABKAsyKC5waXJjLmxvY2FsLnYxYWxwaGExLlBhc3RTZXNzaW9uc1JlcXVlc3RIAEIGCgRraW5kInAKB1BpSGVsbG8SEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SEwoLaW5zdGFuY2VfaWQYAyABKAkSGQoRZXh0ZW5zaW9uX3ZlcnNpb24YBCABKAkSCwoDcGlkGAUgASgNIpABCgxQaXJjZFdlbGNvbWUSDwoHdmVyc2lvbhgBIAEoDRISCgphY2NvdW50X2lkGAIgASgMEhMKC3NpZ25pbmdfa2V5GAMgASgMEhUKDXBpcmNkX3ZlcnNpb24YBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSCwoDcGlkGAYgASgNEg0KBW1pbm9yGAcgASgNIkMKB1JlZnVzZWQSEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SDgoGcmVhc29uGAMgASgJIhIKBFBpbmcSCgoCaWQYASABKAQiEgoEUG9uZxIKCgJpZBgBIAEoBCJHCgRTdG9wEi8KBnJlYXNvbhgBIAEoDjIfLnBpcmMubG9jYWwudjFhbHBoYTEuU3RvcFJlYXNvbhIOCgZkZXRhaWwYAiABKAkiDwoNU3RhdHVzUmVxdWVzdCJeCgtQaXJjZFN0YXR1cxIPCgd2ZXJzaW9uGAEgASgJEhIKCnN0YXJ0ZWRfbXMYAiABKAQSCwoDcGlzGAMgASgNEhAKCGNoYW5uZWxzGAQgASgNEgsKA3BpZBgFIAEoDSJECghBbm5vdW5jZRISCgpzZXNzaW9uX2lkGAEgASgJEhQKDGFubm91bmNlbWVudBgCIAEoDBIOCgZwdXNoZWQYAyABKAQiIQoLU2Vzc2lvbkdvbmUSEgoKc2Vzc2lvbl9pZBgBIAEoCSIwCglCcm9hZGNhc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgMIk4KB1JlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRISCgpjbGllbnRfa2V5GAMgASgMEg8KB21lc3NhZ2UYBCABKAwiJAoFUmVwbHkSCgoCaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCIQCg5BY2NvdW50Q2hhbmdlZCJ/CgpSZWxheVN0YXRlEiwKBG1vZGUYASABKA4yHi5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5TW9kZRINCgVzdGF0ZRgCIAEoCRIOCgZyZWFzb24YAyABKAkSDgoGb3JpZ2luGAQgASgJEhQKDGxpc3RfY291bnRlchgFIAEoBCIsCgZQdXNoZWQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIOCgZudW1iZXIYAiABKAQi5AIKDExhdW5jaFJlcG9ydBIrCgR0bXV4GAEgASgLMh0ucGlyYy5sb2NhbC52MWFscGhhMS5UbXV4UGFuZRItCgVoZXJkchgCIAEoCzIeLnBpcmMubG9jYWwudjFhbHBoYTEuSGVyZHJQYW5lEikKA3JleBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmV4UGFuZRIPCgdjb21tYW5kGAMgAygJEgwKBHBhdGgYBCABKAkSDQoFc2hlbGwYBSABKAkSNwoDZW52GAYgAygLMioucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnQuRW52RW50cnkSEwoLdG11eF90bXBkaXIYByABKAkSEgoKcmV4X3NlcnZlchgJIAEoCRIRCglhZ2VudF9waWQYCiABKA0aKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJJCghUbXV4UGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIPCgdzZXNzaW9uGAMgASgJEg4KBndpbmRvdxgEIAEoCSJdCgdSZXhQYW5lEg4KBnNlcnZlchgBIAEoCRINCgVibG9jaxgCIAEoCRISCgpzZXNzaW9uX2lkGAMgASgJEg8KB3Nlc3Npb24YBCABKAkSDgoGd2luZG93GAUgASgJIjwKCUhlcmRyUGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIRCgl3b3Jrc3BhY2UYAyABKAkinwIKCE1hbmlmZXN0EiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIWCg5sYXVuY2hfY29tbWFuZBgCIAMoCRJACgpsYXVuY2hfZW52GAMgAygLMiwucGlyYy5sb2NhbC52MWFscGhhMS5NYW5pZmVzdC5MYXVuY2hFbnZFbnRyeRIRCgluYW1lX2FyZ3MYBCADKAkSEwoLcmVzdW1lX2FyZ3MYBSADKAkSGQoRY2F0YWxvZ3VlX2NvbW1hbmQYBiADKAkSDQoFbWlub3IYCCABKA0SEAoIaGVhZGxlc3MYByABKAgaMAoOTGF1bmNoRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoIU25hcHNob3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIqCgVzdGF0ZRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlEg4KBnB1c2hlZBgDIAEoBBISCgpyZXF1ZXN0X2lkGAUgASgEEgwKBG1vcmUYBiABKAhKBAgEEAUiSQoGRXZlbnRzEhIKCnNlc3Npb25faWQYASABKAkSKwoGZXZlbnRzGAIgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQifQoHQ29tbWFuZBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJEhIKCmNsaWVudF9rZXkYAyABKAwSDgoGY2xpZW50GAQgASgJEi4KB2NvbW1hbmQYBSABKAsyHS5waXJjLnYyYWxwaGExLlNlc3Npb25Db21tYW5kIkYKDENvbW1hbmRSZXBseRIKCgJpZBgBIAEoBBIqCgVyZXBseRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlcGx5IjEKD1NuYXBzaG90UmVxdWVzdBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJImUKDkhpc3RvcnlSZXF1ZXN0EgoKAmlkGAEgASgEEhIKCnNlc3Npb25faWQYAiABKAkSDAoEdXB0bxgIIAEoCRINCgVsaW1pdBgEIAEoDUoECAMQBEoECAUQBkoECAYQB0oECAcQCCJOCgtIaXN0b3J5UGFnZRIKCgJpZBgBIAEoBBIhCgRwYWdlGAYgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSgQIAhADSgQIAxAESgQIBRAGIlAKE1Bhc3RTZXNzaW9uc1JlcXVlc3QSCgoCaWQYASABKAQSLQoEbGlzdBgCIAEoCzIfLnBpcmMudjJhbHBoYTEuTGlzdFBhc3RTZXNzaW9ucyKIAQoRUGFzdFNlc3Npb25zUmVwbHkSCgoCaWQYASABKAQSLwoIc2Vzc2lvbnMYAiABKAsyGy5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uc0gAEiwKCHJlamVjdGVkGAMgASgLMhgucGlyYy52MmFscGhhMS5SZWplY3Rpb25IAEIICgZyZXN1bHQqcgoKU3RvcFJlYXNvbhIbChdTVE9QX1JFQVNPTl9VTlNQRUNJRklFRBAAEhkKFVNUT1BfUkVBU09OX1JFQ09OTkVDVBABEhQKEFNUT1BfUkVBU09OX1NUT1AQAhIWChJTVE9QX1JFQVNPTl9ESVJFQ1QQAypWCglSZWxheU1vZGUSGgoWUkVMQVlfTU9ERV9VTlNQRUNJRklFRBAAEhYKElJFTEFZX01PREVfQ0FSUklFRBABEhUKEVJFTEFZX01PREVfRElSRUNUEAJC0QEKF2NvbS5waXJjLmxvY2FsLnYxYWxwaGExQgpMb2NhbFByb3RvUAFaPHBpcmMuZGV2L3JlbGF5L2ludGVybmFsL3BiL3BpcmMvbG9jYWwvdjFhbHBoYTE7bG9jYWx2MWFscGhhMaICA1BMWKoCE1BpcmMuTG9jYWwuVjFhbHBoYTHKAhNQaXJjXExvY2FsXFYxYWxwaGEx4gIfUGlyY1xMb2NhbFxWMWFscGhhMVxHUEJNZXRhZGF0YeoCFVBpcmM6OkxvY2FsOjpWMWFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
 var PiFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 0);
@@ -15583,7 +15703,7 @@ var ManifestSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local,
 var LOCAL_MIN_VERSION = 1;
 var LOCAL_MAX_VERSION = 5;
 var LOCAL_LEGACY_MAX_VERSION = 3;
-var MODEL_MINOR = 5;
+var MODEL_MINOR = 6;
 var FRAME_LIMIT = 32 * 1024 * 1024;
 function encodePircd(kind) {
   return frame(toBinary(PircdFrameSchema, create(PircdFrameSchema, { kind })));
@@ -15628,7 +15748,7 @@ function chooseVersion(min, max, ourMin = LOCAL_MIN_VERSION, ourMax = LOCAL_MAX_
 }
 
 // extension/src/attachments.ts
-import { closeSync as closeSync2, constants, copyFileSync, existsSync, linkSync as linkSync3, lstatSync as lstatSync2, mkdirSync as mkdirSync4, openSync as openSync2, readdirSync as readdirSync2, renameSync as renameSync4, rmSync as rmSync2, statSync, writeFileSync as writeFileSync3, writeSync as writeSync2 } from "node:fs";
+import { closeSync as closeSync2, constants as constants2, copyFileSync, existsSync, linkSync as linkSync3, lstatSync as lstatSync2, mkdirSync as mkdirSync4, openSync as openSync2, readdirSync as readdirSync2, renameSync as renameSync4, rmSync as rmSync2, statSync, writeFileSync as writeFileSync3, writeSync as writeSync2 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join as join4 } from "node:path";
 var ATTACHMENTS_MAX = 10 * 1024 * 1024;
@@ -15688,6 +15808,9 @@ var INLINE_MAX = 20 << 20;
 var UPLOAD_IDLE_MS2 = 15 * 6e4;
 var DISK_SPARE = 256 << 20;
 var LOCAL_FILES = 5;
+var FILE_PART = 6;
+var FILE_READS = 2;
+var FILE_READ_MS = 2e4;
 var UPLOADS_HELD = 64;
 var DOING_MS = 2e3;
 var DOING_CHARS = 200;
@@ -15699,9 +15822,10 @@ var CLOSED_KEPT = 256;
 var HISTORY_WAIT_MS = 1e4;
 var CATALOGUE_MS = 3e4;
 var ENDED_KEPT = 1024;
-var INVALID = 1;
+var INVALID2 = 1;
 var BUSY = 2;
-var GONE = 4;
+var TIMED_OUT = 3;
+var GONE2 = 4;
 var CONFLICT = 6;
 var TOO_MANY = 7;
 var NOT_OFFERED = 8;
@@ -15715,6 +15839,19 @@ var NEWER = 6;
 var NEWER_MS = 5e3;
 var EVENT_MINOR = {};
 var ENTRY_MINOR = {};
+var TEXT_ACTIONS = /* @__PURE__ */ new Set(["pi/session", "pi/export", "copy"]);
+var TEXT_MINOR = 6;
+function commandsFor(commands, minor) {
+  if (minor >= TEXT_MINOR || !commands.some((x2) => TEXT_ACTIONS.has(x2.action))) return commands;
+  return commands.map((x2) => {
+    if (!TEXT_ACTIONS.has(x2.action)) return x2;
+    const y2 = clone(CommandSchema, x2);
+    y2.action = "";
+    y2.setting = "";
+    y2.atComputer = true;
+    return y2;
+  });
+}
 function minorOf(e) {
   const b2 = e.body;
   let minor = EVENT_MINOR[b2.case ?? ""] ?? 0;
@@ -15772,6 +15909,8 @@ var ModelHost = class _ModelHost {
   // what an earlier one left.
   uploadTimer;
   uploadsSwept = false;
+  // Files being read now (file).
+  reading = 0;
   manifests = /* @__PURE__ */ new Map();
   past = /* @__PURE__ */ new Map();
   // Past-session lists waiting for an agent's catalogue to connect.
@@ -15791,8 +15930,8 @@ var ModelHost = class _ModelHost {
     const t2 = setTimeout(() => {
       this.confirming.delete(a2);
       if (this.adapters.get(a2.instance) !== a2) return;
-      const open = this.links.get(a2.instance);
-      for (const h2 of [...this.sessions.values()]) if (h2.instance === a2.instance && h2.adapter !== a2 && !open?.has(h2.adapter) && !this.coming(h2)) this.end(h2, 0, "");
+      const open2 = this.links.get(a2.instance);
+      for (const h2 of [...this.sessions.values()]) if (h2.instance === a2.instance && h2.adapter !== a2 && !open2?.has(h2.adapter) && !this.coming(h2)) this.end(h2, 0, "");
     }, ADAPTER_GRACE_MS);
     t2.unref?.();
     this.confirming.set(a2, t2);
@@ -15806,7 +15945,7 @@ var ModelHost = class _ModelHost {
     for (const [id, q2] of this.past) {
       if (q2.adapter !== a2) continue;
       this.past.delete(id);
-      q2.done(rejection(GONE, "the agent's adapter went before answering"));
+      q2.done(rejection(GONE2, "the agent's adapter went before answering"));
     }
     for (const [id, p2] of this.pending) {
       if (p2.adapter !== a2) continue;
@@ -15819,10 +15958,10 @@ var ModelHost = class _ModelHost {
       if (q2.done) q2.done(void 0);
       else if (q2.c) this.reject(q2.c, q2.clientSeq, q2.key, BUSY, "the session's agent is reconnecting: ask again in a moment");
     }
-    const open = this.links.get(a2.instance);
-    open?.delete(a2);
-    if (!open?.size) this.links.delete(a2.instance);
-    const other = open?.size ? [...open].at(-1) : void 0;
+    const open2 = this.links.get(a2.instance);
+    open2?.delete(a2);
+    if (!open2?.size) this.links.delete(a2.instance);
+    const other = open2?.size ? [...open2].at(-1) : void 0;
     if (other) {
       if (this.adapters.get(a2.instance) === a2) this.adapters.set(a2.instance, other);
       const t3 = setTimeout(() => {
@@ -15905,7 +16044,7 @@ var ModelHost = class _ModelHost {
         const page = k2.value.page ?? { $typeName: "pirc.v2alpha1.Page", upto: "", entries: [], more: false };
         if (q2.done) return q2.done(page.entries.length ? page : void 0);
         if (!q2.c) return;
-        if (!page.entries.length) return this.reject(q2.c, q2.clientSeq, q2.key, GONE, "the agent no longer has that entry");
+        if (!page.entries.length) return this.reject(q2.c, q2.clientSeq, q2.key, GONE2, "the agent no longer has that entry");
         return this.reply(q2.c, q2.clientSeq, q2.key, { case: "older", value: this.fit(page) });
       }
     }
@@ -16075,7 +16214,7 @@ var ModelHost = class _ModelHost {
     const gone = (id, p2) => {
       if (this.pending.get(id) !== p2) return;
       this.pending.delete(id);
-      this.settle(p2, create(SessionReplySchema, { body: { case: "rejection", value: rejection(GONE, "the session has ended") } }), false);
+      this.settle(p2, create(SessionReplySchema, { body: { case: "rejection", value: rejection(GONE2, "the session has ended") } }), false);
     };
     for (const [id, p2] of this.pending) {
       if (p2.held !== h2) continue;
@@ -16086,7 +16225,7 @@ var ModelHost = class _ModelHost {
       if (q2.key !== h2.key) continue;
       this.history.delete(id);
       if (q2.done) q2.done(void 0);
-      else if (q2.c) this.reject(q2.c, q2.clientSeq, q2.key, GONE, "the session has ended");
+      else if (q2.c) this.reject(q2.c, q2.clientSeq, q2.key, GONE2, "the session has ended");
     }
   }
   /**
@@ -16165,7 +16304,7 @@ var ModelHost = class _ModelHost {
         const w3 = this.cataloguing.get(list.agent);
         const at2 = w3?.findIndex((x2) => x2.timer === timer) ?? -1;
         if (at2 >= 0) w3.splice(at2, 1);
-        done(rejection(INVALID, `${list.agent}'s catalogue did not answer`));
+        done(rejection(INVALID2, `${list.agent}'s catalogue did not answer`));
       }, CATALOGUE_MS);
       timer.unref?.();
       const w2 = this.cataloguing.get(list.agent) ?? [];
@@ -16217,7 +16356,7 @@ var ModelHost = class _ModelHost {
       const now = this.sessions.get(h2.key);
       const r2 = c2.reasons.get(h2.key) ?? reason;
       c2.reasons.delete(h2.key);
-      return sub && now ? this.snapshotFrames(now, sub, r2) : [];
+      return sub && now ? this.snapshotFrames(now, sub, r2, c2.minor) : [];
     };
     if (c2.ch.sendWhole) c2.ch.sendWhole(h2.key, make);
     else for (const f2 of make()) c2.ch.sendV2(h2.key, f2);
@@ -16231,7 +16370,7 @@ var ModelHost = class _ModelHost {
       const x2 = this.sent(sub, w2);
       return x2 && minorOf(x2.event) > c2.minor;
     })) {
-      for (const f2 of this.changeFrames(h2, sub, numbered)) c2.ch.sendV2(h2.key, f2, true);
+      for (const f2 of this.changeFrames(h2, sub, numbered, c2.minor)) c2.ch.sendV2(h2.key, f2, true);
       return;
     }
     const whole = () => {
@@ -16248,7 +16387,7 @@ var ModelHost = class _ModelHost {
   }
   // Changes frames for numbered events: each frame's seq is its last
   // event's, the events a subscriber is not shown counted but left out.
-  changeFrames(h2, sub, numbered) {
+  changeFrames(h2, sub, numbered, minor) {
     const out = [];
     let events = [];
     let size = 0;
@@ -16265,7 +16404,8 @@ var ModelHost = class _ModelHost {
         continue;
       }
       if (events.length && size + x2.size > this.room()) flush();
-      events.push(x2.event);
+      const b2 = x2.event.body;
+      events.push(b2.case === "commands" && minor < TEXT_MINOR ? create(SessionEventSchema, { body: { case: "commands", value: { commands: commandsFor(b2.value.commands, minor) } } }) : x2.event);
       size += x2.size;
       seq = w2.seq;
     }
@@ -16274,9 +16414,10 @@ var ModelHost = class _ModelHost {
   }
   // The session whole for a subscriber, its expanded children's logs with
   // it, cut into parts when over a frame.
-  snapshotFrames(h2, sub, reason) {
+  snapshotFrames(h2, sub, reason, minor) {
     const ref = { instance: h2.instance, session: h2.session };
     const state = clone(SessionStateSchema, h2.state);
+    if (state.commands) state.commands.commands = commandsFor(state.commands.commands, minor);
     state.childLeaves = {};
     for (const id of sub.expanded) {
       if (id in h2.state.childLeaves) state.childLeaves[id] = h2.state.childLeaves[id];
@@ -16316,7 +16457,7 @@ var ModelHost = class _ModelHost {
     c2?.reasons.delete(key2);
     const sub = h2 && c2?.subs.get(h2.key);
     if (!h2 || !sub) return [];
-    return this.snapshotFrames(h2, sub, reason);
+    return this.snapshotFrames(h2, sub, reason, c2.minor);
   }
   reply(c2, clientSeq, key2, result) {
     c2.ch.sendV2(key2, host({ case: "reply", value: { clientSeq, result } }));
@@ -16361,19 +16502,19 @@ var ModelHost = class _ModelHost {
       c2.reasons.delete(key2);
       return this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
     }
-    if (!h2) return this.reject(c2, s2.clientSeq, key2, GONE, this.ended.has(key2) ? "the session has ended" : "no such session");
+    if (!h2) return this.reject(c2, s2.clientSeq, key2, GONE2, this.ended.has(key2) ? "the session has ended" : "no such session");
     switch (b2.case) {
       case "subscribe":
         return this.subscribe(c2, s2.clientSeq, h2, b2.value.from);
       case "expand": {
         const sub = c2.subs.get(key2);
-        if (!sub) return this.reject(c2, s2.clientSeq, key2, INVALID, "the session is not subscribed on this channel");
+        if (!sub) return this.reject(c2, s2.clientSeq, key2, INVALID2, "the session is not subscribed on this channel");
         if (!b2.value.on) {
           sub.expanded.delete(b2.value.childId);
           return this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
         }
         const childId = b2.value.childId;
-        if (!h2.state.children.some((x2) => x2.id === childId)) return this.reject(c2, s2.clientSeq, key2, INVALID, "no such child");
+        if (!h2.state.children.some((x2) => x2.id === childId)) return this.reject(c2, s2.clientSeq, key2, INVALID2, "no such child");
         sub.expanded.add(childId);
         this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
         const leaf = h2.state.childLeaves[childId] ?? "";
@@ -16383,7 +16524,7 @@ var ModelHost = class _ModelHost {
       }
       case "older": {
         const { upto, limit } = b2.value;
-        if (!upto || limit < 1) return this.reject(c2, s2.clientSeq, key2, INVALID, "an Older names the entry it lacks, and a limit");
+        if (!upto || limit < 1) return this.reject(c2, s2.clientSeq, key2, INVALID2, "an Older names the entry it lacks, and a limit");
         const held = pageFrom(h2.state, upto, limit);
         if (held) return this.reply(c2, s2.clientSeq, key2, { case: "older", value: this.fit(held) });
         if (!this.linked(h2)) return this.reject(c2, s2.clientSeq, key2, BUSY, "the session's agent is reconnecting: ask again in a moment");
@@ -16428,7 +16569,7 @@ var ModelHost = class _ModelHost {
    */
   sessionCommand(instance, session, cmd, from) {
     const h2 = this.sessions.get(keyOf2(instance, session));
-    if (!h2) return from.done(rejection(GONE, this.ended.has(keyOf2(instance, session)) ? "the session has ended" : "no such session"));
+    if (!h2) return from.done(rejection(GONE2, this.ended.has(keyOf2(instance, session)) ? "the session has ended" : "no such session"));
     this.run(h2, cmd, from);
   }
   run(h2, cmd, from) {
@@ -16478,13 +16619,14 @@ ${a2.ref}`);
     }
     if (b2.case === "upload") return this.upload(keyHex, dedupe, b2.value, from.done);
     if (b2.case === "read") return this.read(h2, b2.value.at, from.done);
+    if (b2.case === "detail" && b2.value.part === FILE_PART) return this.file(h2, b2.value.ref, b2.value.offset, from.done);
     if (!this.linked(h2)) return no(BUSY, "the session's agent is reconnecting: send it again in a moment");
     let answer;
     let uploads;
     if (b2.case === "answer") {
       const a2 = b2.value;
       const req = h2.state.requests.find((r2) => r2.id === a2.requestId);
-      if (!req) return no(h2.closed.has(a2.requestId) ? CONFLICT : INVALID, h2.closed.has(a2.requestId) ? "already answered" : "no such request");
+      if (!req) return no(h2.closed.has(a2.requestId) ? CONFLICT : INVALID2, h2.closed.has(a2.requestId) ? "already answered" : "no such request");
       if (req.atComputer) return no(NOT_OFFERED, "this request is answered at the computer");
       if (a2.revision !== req.revision) return no(CONFLICT, "the request changed: answer its new revision");
       if (h2.answering.has(a2.requestId)) return no(BUSY, "another answer is with the agent: send yours again if the request stays open");
@@ -16503,18 +16645,18 @@ ${a2.ref}`);
 ${att.ref}`;
         const u2 = this.uploads.get(k2);
         if (!u2) continue;
-        if (!u2.done) return no(INVALID, `the upload ${att.ref} is not whole yet`);
+        if (!u2.done) return no(INVALID2, `the upload ${att.ref} is not whole yet`);
         if (u2.prompting) return no(BUSY, `a prompt with the upload ${att.ref} is with the agent: send yours again once it is answered`);
         const file = join5(u2.dir, ".part");
         if (files && (!att.mediaType.startsWith("image/") || inline + u2.size > INLINE_MAX)) att.path = file;
         else {
           inline += u2.size;
-          if (inline > INLINE_MAX) return no(INVALID, `this agent's PiRC takes ${INLINE_MAX >> 20} MiB of attachments at most: update it for more`);
+          if (inline > INLINE_MAX) return no(INVALID2, `this agent's PiRC takes ${INLINE_MAX >> 20} MiB of attachments at most: update it for more`);
           try {
             att.inline = readFileSync4(file);
           } catch (e) {
             this.dropUpload(k2);
-            return no(INVALID, `the upload ${att.ref} is gone: send it again (${e instanceof Error ? e.message : String(e)})`);
+            return no(INVALID2, `the upload ${att.ref} is gone: send it again (${e instanceof Error ? e.message : String(e)})`);
           }
         }
         uploads.push(k2);
@@ -16559,7 +16701,7 @@ ${att.ref}`;
   read(h2, at2, done) {
     const reads = this.o.reads;
     if (!reads) return done(rejection(NOT_OFFERED, "this computer keeps no read marks"));
-    if (at2 < 1n) return done(rejection(INVALID, "a read mark is a message's time"));
+    if (at2 < 1n) return done(rejection(INVALID2, "a read mark is a message's time"));
     const key2 = _ModelHost.readKey(h2.session, h2.state.info);
     if (reads.set(key2, at2)) {
       for (const x2 of [...this.sessions.values()]) {
@@ -16570,6 +16712,32 @@ ${att.ref}`;
       }
     }
     done(create(SessionReplySchema, { body: { case: "accepted", value: {} } }));
+  }
+  // A piece of a file on the computer (ItemDetail part 6), read here for a
+  // session of any agent; not kept for a resend, as reading it again does
+  // no harm.
+  file(h2, ref, offset, done) {
+    if (this.reading >= FILE_READS) return done(rejection(BUSY, "the computer is reading other files"));
+    this.reading++;
+    let answered = false;
+    const answer = (r2) => {
+      if (answered) return;
+      answered = true;
+      clearTimeout(timer);
+      done(r2);
+    };
+    const timer = setTimeout(() => answer(rejection(TIMED_OUT, `${ref} took over ${FILE_READ_MS / 1e3} s to read: it may be only in the cloud, or on a disk that does not answer`)), FILE_READ_MS);
+    timer.unref?.();
+    let reading;
+    try {
+      reading = (this.o.filePiece ?? filePiece)(ref, h2.state.info?.folder ?? "", Number(offset), Math.max(32 * 1024, this.room() - 64 * 1024));
+    } catch (e) {
+      reading = Promise.reject(e);
+    }
+    reading.then(
+      (p2) => answer(create(SessionReplySchema, { body: { case: "detail", value: { data: p2.data, mediaType: p2.mediaType, more: p2.more, size: BigInt(p2.size), modifiedAt: BigInt(p2.modifiedAt) } } })),
+      (e) => answer(e instanceof FileRefused ? rejection(e.code, e.message) : rejection(INVALID2, `the file could not be read: ${e.message}`))
+    ).finally(() => this.reading--);
   }
   // A command's reply, to every send that waits on it; kept for a resend
   // when something ran (from the adapter, not a rejection).
@@ -16593,7 +16761,7 @@ ${att.ref}`;
   upload(keyHex, dedupe, u2, done) {
     const key2 = `${keyHex}
 ${u2.ref}`;
-    const bad = (why) => done(rejection(INVALID, why));
+    const bad = (why) => done(rejection(INVALID2, why));
     const accepted2 = () => {
       const reply = create(SessionReplySchema, { body: { case: "accepted", value: {} } });
       if (dedupe) this.replies.set(dedupe, { reply, at: this.now() });
@@ -16726,7 +16894,7 @@ ${u2.ref}`;
         if (out.$typeName === "pirc.v2alpha1.Rejection") return this.reply(c2, clientSeq, "", { case: "rejected", value: out });
         this.reply(c2, clientSeq, "", out.body.case ? { case: "computer", value: out } : { case: "done", value: {} });
       },
-      (e) => this.reject(c2, clientSeq, "", INVALID, e.message)
+      (e) => this.reject(c2, clientSeq, "", INVALID2, e.message)
     );
   }
 };
@@ -17066,8 +17234,8 @@ function details(a2) {
 
 // extension/src/launch.ts
 import { execFile } from "node:child_process";
-import { accessSync as accessSync2, constants as constants3, existsSync as existsSync2, statSync as statSync4 } from "node:fs";
-import { homedir as homedir2 } from "node:os";
+import { accessSync as accessSync2, constants as constants4, existsSync as existsSync2, statSync as statSync4 } from "node:fs";
+import { homedir as homedir3 } from "node:os";
 import { basename as basename2, join as join8 } from "node:path";
 
 // extension/src/place.ts
@@ -17336,14 +17504,14 @@ var RelayConnection = class {
 };
 
 // extension/src/rex.ts
-import { accessSync, constants as constants2, statSync as statSync3 } from "node:fs";
+import { accessSync, constants as constants3, statSync as statSync3 } from "node:fs";
 import { join as join7 } from "node:path";
 var REX_BACKGROUND = "pirc";
 function rexBin(env, find = onPath) {
   if (env.REX_BIN_DIR?.startsWith("/")) {
     const own = join7(env.REX_BIN_DIR, "rex");
     try {
-      accessSync(own, constants2.X_OK);
+      accessSync(own, constants3.X_OK);
       if (statSync3(own).isFile()) return own;
     } catch {
     }
@@ -17404,25 +17572,25 @@ async function rexStarted(run2, rex, env, server, block, wait) {
 
 // extension/src/place.ts
 function herdrSession(path2) {
-  const open = /* @__PURE__ */ new Set();
+  const open2 = /* @__PURE__ */ new Set();
   let n2 = 0;
   let closed = false;
   return {
     ask(method, params) {
       const id = `pirc-${++n2}`;
-      return new Promise((resolve2, reject2) => {
+      return new Promise((resolve3, reject2) => {
         if (closed) return reject2(new Error("herdr did not answer in time"));
         const socket = createConnection(path2);
-        open.add(socket);
+        open2.add(socket);
         let buf = "";
         let done = false;
         const finish = (err, result) => {
           if (done) return;
           done = true;
-          open.delete(socket);
+          open2.delete(socket);
           socket.destroy();
           if (err) reject2(err);
-          else resolve2(result);
+          else resolve3(result);
         };
         socket.setEncoding("utf8");
         socket.on("data", (d2) => {
@@ -17450,7 +17618,7 @@ function herdrSession(path2) {
     },
     close() {
       closed = true;
-      for (const s2 of open) s2.destroy();
+      for (const s2 of open2) s2.destroy();
     }
   };
 }
@@ -17461,11 +17629,11 @@ var STARTED_MS = 2e3;
 var LAUNCH_ENV = "PIRC_LAUNCH";
 function runsPi(command, env) {
   return new Promise(
-    (resolve2) => execFile(
+    (resolve3) => execFile(
       command[0],
       [...command.slice(1), "--version"],
       { env, timeout: LAUNCH_MS, encoding: "utf8" },
-      (err, _out, stderr) => resolve2(err ? (stderr.trim().split("\n")[0] || err.message).slice(0, 300) : void 0)
+      (err, _out, stderr) => resolve3(err ? (stderr.trim().split("\n")[0] || err.message).slice(0, 300) : void 0)
     )
   );
 }
@@ -17474,7 +17642,7 @@ function onPath(name, path2 = "") {
     if (!dir.startsWith("/")) continue;
     const file = join8(dir, name);
     try {
-      accessSync2(file, constants3.X_OK);
+      accessSync2(file, constants4.X_OK);
       if (statSync4(file).isFile()) return file;
     } catch {
     }
@@ -17503,7 +17671,7 @@ async function runnable(command, env = process.env, check = runsPi) {
   }
   throw new Error(`pi does not start here: ${why}`);
 }
-function launchFolder(cwd, home = homedir2()) {
+function launchFolder(cwd, home = homedir3()) {
   const given = cwd.trim();
   if (!given) return { problem: "no folder given" };
   const path2 = given === "~" ? home : given.startsWith("~/") ? join8(home, given.slice(2)) : given;
@@ -17523,8 +17691,8 @@ function launchName(name) {
 import { execFile as execFile2 } from "node:child_process";
 var RELEASE_CHECK_MS = 6 * 60 * 60 * 1e3;
 var DAY_MS = 24 * 60 * 60 * 1e3;
-var exec = (cmd, args, env = process.env) => new Promise((resolve2, reject2) => {
-  execFile2(cmd, args, { env, timeout: 12e4, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error(`${cmd} ${args[0] ?? ""}: ${(stderr || err.message).trim()}`)) : resolve2(out));
+var exec = (cmd, args, env = process.env) => new Promise((resolve3, reject2) => {
+  execFile2(cmd, args, { env, timeout: 12e4, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error(`${cmd} ${args[0] ?? ""}: ${(stderr || err.message).trim()}`)) : resolve3(out));
 });
 function newerRelease(latest2, loaded2) {
   const parse2 = (v2) => {
@@ -17575,8 +17743,9 @@ function parseLaunch(v2) {
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
 var runTool = (cmd, args, env) => new Promise(
-  (resolve2, reject2) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out))
+  (resolve3, reject2) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
 );
+var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
   constructor(o2 = {}) {
     this.o = o2;
@@ -17683,14 +17852,16 @@ var Launching = class {
     out.HOME = this.home;
     const lang = this.o.lang ?? process.env.LANG;
     if (lang) out.LANG = lang;
-    for (const [k2, v2] of Object.entries(r2.env)) if (/^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") out[k2] = v2;
+    for (const [k2, v2] of Object.entries(r2.env)) if (/^(PI|PIRC)_/.test(k2) && !NOT_PASSED.has(k2)) out[k2] = v2;
+    out.PIRC_CONFIG = this.o.config ?? configPath();
     if (r2.rexServer) out.REX_SERVER = r2.rexServer;
     out[LAUNCH_ENV] = launchId;
     return out;
   }
   /**
    * Opens a new pi, one launch at a time; resolves once it has opened, or
-   * rejects with why not, in words for the person.
+   * rejects with why not, in words for the person. The pane it opened,
+   * where it knows it.
    */
   launch(s2, r2, req) {
     const next = this.queue.then(() => this.launchNow(s2, r2, req));
@@ -17709,7 +17880,8 @@ var Launching = class {
       case "none":
         throw new Error(m2.why);
       case "command":
-        return this.command(s2, r2, { cwd: folder2.path, name: req.name, env });
+        await this.command(s2, r2, { cwd: folder2.path, name: req.name, env });
+        return void 0;
       case "rex-beside":
         return this.rexBeside(m2.rex, folder2.path, r2.command, env, req.name, r2);
       case "rex-background":
@@ -17741,6 +17913,7 @@ var Launching = class {
     if (!rex) throw new Error("Rex's command is not on the PATH of the pi in Rex");
     const block = await rexNewTab(run2, rex, e, at2.server, at2.block, { cwd, command, env, name });
     await rexStarted(run2, rex, e, at2.server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex, server: at2.server, block, env: e };
   }
   // A tab in the background session "pirc" on the Rex server that
   // answers, made if missing.
@@ -17753,6 +17926,7 @@ var Launching = class {
       this.o.log?.(`new agents open in Rex session ${REX_BACKGROUND}: Rex shows it among its sessions`);
     }
     await rexStarted(run2, rex, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex, server, block, env: e };
   }
   // A new window after the pi's, in its tmux session and server.
   async tmux(server, pane, cwd, command, env, name, r2) {
@@ -17761,8 +17935,9 @@ var Launching = class {
     const tmux = this.find("tmux", e.PATH) ?? "tmux";
     const window2 = (await run2(tmux, [...server, "display-message", "-p", "-t", pane, "#{window_id}"], e)).trim();
     if (!window2) throw new Error("tmux did not say which window pi is in");
-    const opened = (await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", "#{pane_id}", "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim();
-    await this.started(tmux, server, opened, e);
+    const opened = tmuxOpened(await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e));
+    await this.started(tmux, server, opened.pane, e);
+    return opened.pane ? { kind: "tmux", tmux, server, ...opened, env: e } : void 0;
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
@@ -17776,12 +17951,15 @@ var Launching = class {
     } catch {
       exists = false;
     }
-    const opened = exists ? (await run2(tmux, ["new-window", "-d", "-P", "-F", "#{pane_id}", "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim() : (await run2(tmux, ["new-session", "-d", "-P", "-F", "#{pane_id}", "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim();
+    const opened = tmuxOpened(
+      exists ? await run2(tmux, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e) : await run2(tmux, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)
+    );
     if (!this.toldBackground) {
       this.toldBackground = true;
       this.o.log?.(`new agents open in tmux session ${BACKGROUND_SESSION}: tmux attach -t ${BACKGROUND_SESSION} shows them`);
     }
-    await this.started(tmux, [], opened, e);
+    await this.started(tmux, [], opened.pane, e);
+    return opened.pane ? { kind: "tmux", tmux, server: [], ...opened, env: e } : void 0;
   }
   // A pi that does not start closes its window, or leaves it dead.
   async started(tmux, server, pane, e) {
@@ -17808,7 +17986,9 @@ var Launching = class {
       const { pane } = await h2.ask("pane.current", { caller_pane_id: at2.pane });
       const workspace = pane?.workspace_id || at2.workspace;
       if (!workspace) throw new Error("herdr did not say which workspace pi is in");
-      await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command, env } });
+      const made = await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command, env } });
+      const opened = herdrOpened(made);
+      return opened ? { kind: "herdr", socket: at2.socket, pane: opened } : void 0;
     } finally {
       clearTimeout(timer);
       h2.close();
@@ -17823,7 +18003,7 @@ var Launching = class {
     const spawn3 = this.o.spawn ?? spawnChild;
     const env = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.home };
     for (const k2 of ["USER", "LANG", "TMPDIR", "PIRC_CONFIG"]) if (process.env[k2]) env[k2] = process.env[k2];
-    return new Promise((resolve2, reject2) => {
+    return new Promise((resolve3, reject2) => {
       let child;
       try {
         child = spawn3(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
@@ -17839,7 +18019,7 @@ var Launching = class {
         clearTimeout(timer);
         child.stderr?.destroy();
         if (e) reject2(e);
-        else resolve2();
+        else resolve3();
       };
       child.stderr?.setEncoding("utf8");
       child.stderr?.on("data", (d2) => {
@@ -17865,6 +18045,15 @@ var Launching = class {
     });
   }
 };
+var TMUX_OPENED = "#{pane_id} #{pane_pid} #{pid}";
+function tmuxOpened(out) {
+  const [pane = "", ...who] = out.trim().split(" ");
+  return who.length === 2 ? { pane, who: who.join(" ") } : { pane };
+}
+function herdrOpened(result) {
+  const root = result.layout?.root;
+  return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
+}
 function signalGroup(child, sig) {
   try {
     if (child.pid) process.kill(-child.pid, sig);
@@ -17881,11 +18070,424 @@ function vars(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
 }
 var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
+function envReport(env, command = [], rex) {
+  const r2 = { command, path: env.PATH ?? "", shell: env.SHELL ?? "", env: {} };
+  for (const [k2, v2] of Object.entries(env)) if (v2 !== void 0 && /^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") r2.env[k2] = v2;
+  if (env.TMUX_TMPDIR) r2.tmuxTmpdir = env.TMUX_TMPDIR;
+  if (env.REX_SERVER) r2.rexServer = env.REX_SERVER;
+  if (rex) r2.rex = { server: rex.server, block: rex.block, sessionId: rex.sessionId, session: rex.session, window: rex.window };
+  else if (env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID) r2.herdr = { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" };
+  else if (env.TMUX && env.TMUX_PANE) r2.tmux = { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" };
+  return r2;
+}
 
 // extension/src/pircd/carry.ts
 import { spawn } from "node:child_process";
 import { randomBytes as randomBytes6 } from "node:crypto";
 import { hostname as hostname2, userInfo as userInfo3 } from "node:os";
+
+// extension/src/pane.ts
+var KEYS = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right", 7: "tab", 8: "backspace" };
+var SCREEN_LINES = 200;
+var SCREEN_CHARS = 16e3;
+var TEXT_MAX = 1e3;
+var REX_TAIL = 64 * 1024;
+var BLOB_READS = 64;
+var HERDR_MS = 5e3;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "fish", "ksh", "mksh", "tcsh", "csh", "nu", "elvish", "xonsh", "login"]);
+function isShell(name) {
+  if (!name) return false;
+  return SHELLS.has(name.replace(/^-/, "").split("/").pop());
+}
+var Refused = class extends Error {
+};
+var GONE3 = "the pane has gone";
+var AT_SHELL = "the agent is no longer running there: its terminal is back at a shell, where keys would run as commands";
+function typable(t2) {
+  return t2.length > 0 && t2.length <= TEXT_MAX && !/[\p{Cc}\p{Cf}]/u.test(t2);
+}
+function screenText(raw) {
+  const lines = raw.replace(/\r\n?/g, "\n").replace(new RegExp("[^\\P{Cc}\\n\\t]|\\p{Cf}", "gu"), "").split("\n").map((l2) => l2.trimEnd());
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  let out = lines.slice(-SCREEN_LINES).join("\n");
+  if (out.length > SCREEN_CHARS) out = out.slice(out.length - SCREEN_CHARS);
+  return out;
+}
+var NOT_THERE = /not.?found|no such|unknown pane|can't find|no server running|no current target|error connecting to/i;
+var BYTES = { enter: "\r", escape: "\x1B", up: "\x1B[A", down: "\x1B[B", left: "\x1B[D", right: "\x1B[C", tab: "	", backspace: "\x7F" };
+var TMUX = { enter: "Enter", escape: "Escape", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "BSpace" };
+var HERDR = { enter: "enter", escape: "esc", up: "up", down: "down", left: "left", right: "right", tab: "tab", backspace: "backspace" };
+function hexBytes(t2) {
+  return [...Buffer.from(t2, "utf8")].map((b2) => b2.toString(16).padStart(2, "0"));
+}
+function json2(out) {
+  return JSON.parse(out);
+}
+function paneOf(o2, run2) {
+  switch (o2.kind) {
+    case "rex":
+      return rexPane(o2, run2);
+    case "tmux":
+      return tmuxPane(o2, run2);
+    case "herdr":
+      return herdrPane2(o2);
+  }
+}
+function rexPane(o2, run2) {
+  const at2 = [...rexServer(o2.server)];
+  const call = async (method, args) => json2(await run2(o2.rex, [...at2, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
+  const process2 = () => call("process");
+  const write = async (data) => {
+    let p2;
+    try {
+      p2 = await process2();
+    } catch (e) {
+      throw NOT_THERE.test(e.message) ? new Refused(GONE3) : e;
+    }
+    if (p2.last_exit) throw new Refused("the agent has ended");
+    if (isShell(p2.foreground?.argv0 ?? p2.foreground?.name)) throw new Refused(AT_SHELL);
+    await run2(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
+  };
+  return {
+    async read() {
+      let text;
+      try {
+        const f2 = await call("format", { trim: true, max_bytes: REX_TAIL });
+        text = f2.content;
+        if (f2.id !== void 0 && f2.eof !== true && f2.total !== void 0 && f2.total > REX_TAIL) {
+          const parts = [];
+          let at3 = f2.total - REX_TAIL;
+          for (let n2 = 0; n2 < BLOB_READS && at3 < f2.total; n2++) {
+            const b2 = await call("blob_read", { id: f2.id, offset: at3, max_bytes: f2.total - at3 });
+            if (!b2.data) break;
+            parts.push(b2.data);
+            at3 += Buffer.byteLength(b2.data, "utf8");
+            if (b2.eof) break;
+          }
+          const tail = parts.join("");
+          text = tail.slice(tail.indexOf("\n") + 1);
+        }
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const p2 = await process2();
+      return { screen: screenText(text), ended: !!p2.last_exit };
+    },
+    key: (k2) => write(BYTES[k2]),
+    text: (t2, enter) => write(enter ? `${t2}\r` : t2)
+  };
+}
+function tmuxPane(o2, run2) {
+  const t2 = (args) => run2(o2.tmux, [...o2.server, ...args], o2.env);
+  const FORMAT = "#{pane_id} #{pane_pid} #{pid} #{pane_dead} #{pane_current_command}";
+  const state = async () => {
+    let out;
+    try {
+      out = (await t2(["display-message", "-p", "-t", o2.pane, FORMAT])).trim();
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const [id, panePid, serverPid, dead, ...command] = out.split(" ");
+    if (id !== o2.pane) return void 0;
+    return { id, who: `${panePid} ${serverPid}`, dead: dead === "1", command: command.join(" ") };
+  };
+  let was = o2.who;
+  const now = async () => {
+    const s2 = await state();
+    if (!s2) return void 0;
+    was ??= s2.who;
+    return s2.who === was ? s2 : void 0;
+  };
+  const ready = async () => {
+    const s2 = await now();
+    if (!s2) throw new Refused(GONE3);
+    if (s2.dead) throw new Refused("the agent has ended");
+    if (isShell(s2.command)) throw new Refused(AT_SHELL);
+  };
+  return {
+    async read() {
+      const s2 = await now();
+      if (!s2) return void 0;
+      const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
+      return { screen: screenText(screen), ended: s2.dead };
+    },
+    async key(k2) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, TMUX[k2]]);
+    },
+    async text(x2, enter) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, "-H", ...hexBytes(x2)]);
+      if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
+    }
+  };
+}
+function herdrPane2(o2) {
+  const ask = async (method, params) => {
+    const h2 = herdrSession(o2.socket);
+    const timer = setTimeout(() => h2.close(), HERDR_MS);
+    try {
+      return await h2.ask(method, params);
+    } finally {
+      clearTimeout(timer);
+      h2.close();
+    }
+  };
+  const terminal = async () => {
+    let r2;
+    try {
+      r2 = await ask("pane.get", { pane_id: o2.pane });
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const pane = r2.pane ?? r2;
+    return pane.pane_id === void 0 || pane.pane_id === o2.pane ? pane.terminal_id ?? "" : void 0;
+  };
+  let was = o2.terminal;
+  const same2 = async () => {
+    const is = await terminal();
+    if (is === void 0) return false;
+    was ??= is;
+    return is === was;
+  };
+  const ready = async () => {
+    if (!await same2()) throw new Refused(GONE3);
+    const r2 = await ask("pane.process_info", { pane_id: o2.pane });
+    const info = r2.process_info ?? r2;
+    const front = info.foreground_processes ?? [];
+    if (front.length && front.every((p2) => isShell(p2.argv0 ?? p2.name))) throw new Refused(AT_SHELL);
+  };
+  return {
+    async read() {
+      if (!await same2()) return void 0;
+      let r2;
+      try {
+        r2 = await ask("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const text = r2.read?.text ?? "";
+      return { screen: screenText(text), ended: false };
+    },
+    async key(k2) {
+      await ready();
+      await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR[k2]] });
+    },
+    async text(x2, enter) {
+      await ready();
+      await ask("pane.send_text", { pane_id: o2.pane, text: x2 });
+      if (enter) await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR.enter] });
+    }
+  };
+}
+
+// extension/src/pircd/pending.ts
+var WAIT_MS2 = 1e4;
+var READ_MS = 3e3;
+var GIVE_UP_MS = 15 * 6e4;
+var KEEP_MS = 60 * 6e4;
+var MAX = 32;
+var ANNOUNCED_MAX = 1024;
+var AFTER_KEYS_MS = 500;
+var WAITING = 1;
+var ENDED = 2;
+var GAVE_UP = 3;
+var PendingLaunches = class {
+  constructor(o2) {
+    this.o = o2;
+    this.now = o2.now ?? Date.now;
+    this.setTimer = o2.setTimer ?? ((fn, ms3) => setTimeout(fn, ms3).unref());
+    this.clearTimer = o2.clearTimer ?? ((t2) => clearTimeout(t2));
+  }
+  o;
+  launches = /* @__PURE__ */ new Map();
+  now;
+  setTimer;
+  clearTimer;
+  // Launch IDs a session has announced: once announced, a launch is done
+  // with, even when the session later drops its ID (a new conversation).
+  announcedIds = /* @__PURE__ */ new Set();
+  closed = false;
+  // Clients told of a screen's change, when last; and the telling put off.
+  toldAt = 0;
+  toldTimer;
+  /**
+   * A launch opened `pane` (undefined where the launcher gives none: its
+   * screen then cannot be read, `why`); watched until its session
+   * announces itself.
+   */
+  opened(launchId, asked, pane, why = "") {
+    if (!launchId || this.closed || this.launches.has(launchId) || this.isAnnounced(launchId)) return;
+    const e = { asked, pane, why: pane ? "" : why || "this launcher does not say which pane it opened", openedAt: this.now(), state: WAITING, screen: "", screenAt: 0, shown: false, reading: false, soon: false };
+    this.launches.set(launchId, e);
+    this.trim();
+    e.timer = this.setTimer(() => void this.tick(launchId), WAIT_MS2);
+  }
+  /** A session announced the launch's ID: its card goes at once, for good. */
+  announcedId(launchId) {
+    if (!launchId) return;
+    this.remember(launchId);
+    const e = this.launches.get(launchId);
+    if (!e) return;
+    this.stop(e);
+    this.launches.delete(launchId);
+    if (e.shown) this.o.changed();
+  }
+  remember(launchId) {
+    this.announcedIds.add(launchId);
+    if (this.announcedIds.size > ANNOUNCED_MAX) this.announcedIds.delete(this.announcedIds.values().next().value);
+  }
+  isAnnounced(launchId) {
+    if (this.announcedIds.has(launchId)) return true;
+    if (!this.o.announced(launchId)) return false;
+    this.remember(launchId);
+    return true;
+  }
+  /** The launches shown to clients, oldest first. */
+  list() {
+    const old = this.now() - KEEP_MS;
+    const out = [];
+    for (const [id, e] of this.launches) {
+      if (e.state !== WAITING && Math.max(e.screenAt, e.openedAt) < old) {
+        this.launches.delete(id);
+        continue;
+      }
+      if (!e.shown) continue;
+      out.push(create(PendingLaunchSchema, { launchId: id, agent: e.asked.agent, folder: e.asked.folder, name: e.asked.name, state: e.state, screen: e.screen, openedAt: BigInt(e.openedAt), screenAt: BigInt(e.screenAt), why: e.why }));
+    }
+    return out;
+  }
+  /** Keys for a waiting launch's pane; why not, in words for the person. */
+  async answer(launchId, a2) {
+    if (this.isAnnounced(launchId)) {
+      this.announcedId(launchId);
+      return "its session has started: answer it there";
+    }
+    const e = this.launches.get(launchId);
+    if (!e || !e.shown) return "no launch waits under that ID";
+    if (e.state !== WAITING) return e.state === ENDED ? "the agent has ended" : "PiRC stopped waiting for this launch";
+    if (!e.pane) return e.why;
+    try {
+      if (a2.key) await e.pane.key(a2.key);
+      else if (a2.text !== void 0) {
+        if (!typable(a2.text)) return "the text must be printable, without line breaks, at most 1,000 characters";
+        await e.pane.text(a2.text, !!a2.enter);
+      } else return "no key or text";
+    } catch (err) {
+      return `the keys were not sent: ${err.message}`;
+    }
+    if (e.reading) e.soon = true;
+    else this.again(launchId, AFTER_KEYS_MS);
+    return void 0;
+  }
+  /** A launch no longer shown. */
+  forget(launchId) {
+    const e = this.launches.get(launchId);
+    if (!e) return;
+    this.stop(e);
+    this.launches.delete(launchId);
+    if (e.shown) this.o.changed();
+  }
+  /** Every timer stopped, and none set again (pircd stopping). */
+  close() {
+    this.closed = true;
+    for (const e of this.launches.values()) this.stop(e);
+    if (this.toldTimer !== void 0) this.clearTimer(this.toldTimer);
+    this.toldTimer = void 0;
+  }
+  stop(e) {
+    if (e.timer !== void 0) this.clearTimer(e.timer);
+    e.timer = void 0;
+  }
+  again(launchId, ms3) {
+    const e = this.launches.get(launchId);
+    if (!e || e.state !== WAITING || this.closed) return;
+    this.stop(e);
+    e.timer = this.setTimer(() => void this.tick(launchId), ms3);
+  }
+  // Clients told that a screen changed: at most once per READ_MS, however
+  // many launches wait.
+  screenChanged() {
+    if (this.toldTimer !== void 0 || this.closed) return;
+    const wait = this.toldAt + READ_MS - this.now();
+    if (wait <= 0) {
+      this.toldAt = this.now();
+      this.o.changed();
+      return;
+    }
+    this.toldTimer = this.setTimer(() => {
+      this.toldTimer = void 0;
+      if (this.closed) return;
+      this.toldAt = this.now();
+      this.o.changed();
+    }, wait);
+  }
+  async tick(launchId) {
+    const e = this.launches.get(launchId);
+    if (!e || e.state !== WAITING || this.closed) return;
+    e.timer = void 0;
+    if (this.isAnnounced(launchId)) return this.announcedId(launchId);
+    if (e.reading) {
+      e.soon = true;
+      return;
+    }
+    let changed = !e.shown;
+    let screen = false;
+    e.shown = true;
+    if (e.pane) {
+      e.reading = true;
+      try {
+        const seen = await e.pane.read();
+        if (!seen) {
+          e.state = ENDED;
+        } else {
+          if (seen.screen !== e.screen) {
+            e.screen = seen.screen;
+            screen = true;
+          }
+          e.screenAt = this.now();
+          if (seen.ended) e.state = ENDED;
+        }
+      } catch (err) {
+        this.o.log?.(`launch ${launchId}: its pane was not read: ${err.message}`);
+      } finally {
+        e.reading = false;
+      }
+      if (this.launches.get(launchId) !== e || this.closed) return;
+      if (this.isAnnounced(launchId)) return this.announcedId(launchId);
+      if (e.state === ENDED) changed = true;
+    }
+    if (e.state === WAITING && this.now() - e.openedAt >= GIVE_UP_MS) {
+      e.state = GAVE_UP;
+      changed = true;
+    }
+    const soon = e.soon;
+    e.soon = false;
+    if (e.state === WAITING) this.again(launchId, soon ? AFTER_KEYS_MS : READ_MS);
+    else if (e.state === GAVE_UP || e.state === ENDED) this.o.log?.(`launch ${launchId}: ${e.state === ENDED ? "its agent ended before its session announced itself" : "no session announced itself; stopped watching its pane"}`);
+    if (changed) {
+      this.toldAt = this.now();
+      this.o.changed();
+    } else if (screen) this.screenChanged();
+  }
+  // The oldest launches no longer waiting go first, past the most kept.
+  trim() {
+    if (this.launches.size <= MAX) return;
+    for (const [id, e] of this.launches) {
+      if (this.launches.size <= MAX) return;
+      if (e.state !== WAITING) this.launches.delete(id);
+    }
+    for (const [id, e] of this.launches) {
+      if (this.launches.size <= MAX) return;
+      this.stop(e);
+      this.launches.delete(id);
+    }
+  }
+};
 
 // extension/src/pircd/builds.ts
 import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync3, mkdirSync as mkdirSync7, readdirSync as readdirSync4, readFileSync as readFileSync6, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync4, statSync as statSync5 } from "node:fs";
@@ -18077,6 +18679,7 @@ var ComputerService = class {
     const now = this.now();
     if (this.made && now - this.made.at < COMPUTER_KEPT_MS) return this.made.computer;
     const computer = computerOf(this.o, this.o.model.agents(), this.o.known?.() ?? []);
+    computer.pending = this.o.pending?.list() ?? [];
     this.made = { at: now, computer };
     return computer;
   }
@@ -18090,11 +18693,11 @@ var ComputerService = class {
     switch (b2.case) {
       case "checkFolder": {
         const f2 = this.o.folder(b2.value.folder);
-        return Promise.resolve("problem" in f2 ? reject(INVALID, f2.problem) : create(ComputerReplySchema));
+        return Promise.resolve("problem" in f2 ? reject(INVALID2, f2.problem) : create(ComputerReplySchema));
       }
       case "pastSessions": {
         const known = this.agent(b2.value.agent);
-        if (!known) return Promise.resolve(reject(INVALID, `no agent ${b2.value.agent} on this computer`));
+        if (!known) return Promise.resolve(reject(INVALID2, `no agent ${b2.value.agent} on this computer`));
         if (!known.pastSessions) return Promise.resolve(reject(NOT_OFFERED, `${b2.value.agent}'s past sessions are not listed here`));
         return this.o.model.pastSessions(b2.value).then((out) => {
           if (out.$typeName === "pirc.v2alpha1.Rejection") return out;
@@ -18108,8 +18711,22 @@ ${p2.id}`, p2.folder || b2.value.folder);
       case "resume": {
         const folder2 = this.folders.get(`${b2.value.agent}
 ${b2.value.past}`);
-        if (folder2 === void 0) return Promise.resolve(reject(INVALID, "list the agent's past sessions first: this one is not known here"));
+        if (folder2 === void 0) return Promise.resolve(reject(INVALID2, "list the agent's past sessions first: this one is not known here"));
         return this.once(client, r2.idempotencyKey, () => this.launch(b2.value.agent, folder2, b2.value.launcher, b2.value.name, b2.value.past, besideOf(as, b2.value.beside)));
+      }
+      case "answerLaunch":
+      case "forgetLaunch": {
+        const pending = this.o.pending;
+        if (!pending) return Promise.resolve(reject(NOT_OFFERED, "this computer's pircd does not start agents"));
+        if (b2.case === "forgetLaunch") {
+          pending.forget(b2.value.launchId);
+          return Promise.resolve(create(ComputerReplySchema));
+        }
+        const v2 = b2.value;
+        const key2 = KEYS[v2.key];
+        if (v2.key && !key2) return Promise.resolve(reject(INVALID2, `no key ${v2.key}`));
+        if (key2 && (v2.text || v2.enter)) return Promise.resolve(reject(INVALID2, "a key or text, not both"));
+        return this.once(client, r2.idempotencyKey, () => pending.answer(v2.launchId, key2 ? { key: key2 } : { text: v2.text, enter: v2.enter }).then((why) => why ? reject(INVALID2, why) : create(ComputerReplySchema)));
       }
       case "restart":
       case "move":
@@ -18124,31 +18741,30 @@ ${b2.value.past}`);
             const started = b2.case === "restart" ? (await moves.restart(v2.instance, v2.session, launchId), launchId) : await moves.move(v2.instance, v2.session, v2.group, launchId);
             return create(ComputerReplySchema, { body: { case: "launched", value: { launchId: started } } });
           } catch (e) {
-            return reject(INVALID, e.message);
+            return reject(INVALID2, e.message);
           }
         });
       }
     }
-    return Promise.resolve(reject(INVALID, "an empty request"));
+    return Promise.resolve(reject(INVALID2, "an empty request"));
   }
   agent(id) {
     return this.computer().agents.find((a2) => a2.agent?.id === id);
   }
   async launch(agent, folder2, launcher, name, resume, as) {
     const known = this.agent(agent);
-    if (!known) return reject(INVALID, `no agent ${agent} on this computer`);
+    if (!known) return reject(INVALID2, `no agent ${agent} on this computer`);
     if (!known.launch) return reject(NOT_OFFERED, known.why || `${agent} cannot be launched here`);
     const f2 = this.o.folder(folder2);
-    if ("problem" in f2) return reject(INVALID, f2.problem);
+    if ("problem" in f2) return reject(INVALID2, f2.problem);
     const c2 = this.computer();
-    const by = launcher || c2.launcher;
-    if (!known.headless && !c2.launchers.some((l2) => l2.id === by)) return reject(INVALID, `no launcher ${by} on this computer`);
+    if (!known.headless && launcher && !c2.launchers.some((l2) => l2.id === launcher)) return reject(INVALID2, `no launcher ${launcher} on this computer`);
     const launchId = as?.launchId || this.o.newLaunchId();
     const manifest = this.o.model.agents().find((m2) => m2.agent?.id === agent) ?? this.o.known?.().find((m2) => m2.agent?.id === agent);
     try {
-      await this.o.launch({ agent, folder: folder2, path: f2.path, launcher: known.headless ? "" : by, name, resume, launchId, manifest, beside: as?.beside });
+      await this.o.launch({ agent, folder: folder2, path: f2.path, launcher: known.headless ? "" : launcher, name, resume, launchId, manifest, beside: as?.beside });
     } catch (e) {
-      return reject(INVALID, e.message);
+      return reject(INVALID2, e.message);
     }
     return create(ComputerReplySchema, { body: { case: "launched", value: { launchId } } });
   }
@@ -18181,14 +18797,14 @@ ${key2}`;
 };
 
 // extension/src/pircd/known.ts
-import { accessSync as accessSync3, constants as constants4, mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync6, writeFileSync as writeFileSync6 } from "node:fs";
-import { dirname as dirname6, isAbsolute } from "node:path";
+import { accessSync as accessSync3, constants as constants5, mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { dirname as dirname6, isAbsolute as isAbsolute2 } from "node:path";
 var KNOWN_FILE = "agents.json";
 function present(part, i2) {
-  if (!isAbsolute(part)) return true;
+  if (!isAbsolute2(part)) return true;
   try {
     if (!statSync6(part).isFile()) return false;
-    accessSync3(part, i2 === 0 ? constants4.X_OK : constants4.R_OK);
+    accessSync3(part, i2 === 0 ? constants5.X_OK : constants5.R_OK);
     return true;
   } catch {
     return false;
@@ -18603,8 +19219,8 @@ var Derivation = class {
       place: info?.place ? { kind: info.place.kind, group: info.place.group, groupNumber: info.place.groupNumber, window: info.place.window, windowNumber: info.place.windowNumber, pane: info.place.pane, display: info.place.display } : void 0,
       firstPrompt: info?.firstPrompt ?? "",
       requests: this.requests(s2),
-      launcher: launcher?.id ?? "",
-      launcherLabel: launcher?.name ?? "",
+      launcher: c2.launcher,
+      launcherLabel: launcher?.name ?? c2.launcher,
       launchId: info?.launchId ?? "",
       questions: s2.requests.map(questionOf),
       notice: notice && NOTICE[notice.kind] ? { number: notice.number, kind: NOTICE[notice.kind], text: notice.text } : void 0,
@@ -18854,7 +19470,7 @@ var Derivation = class {
         body: { case: "tree", value: { requestId: id, truncated: b2.value.truncated, branches: b2.value.branches.map((x2) => ({ leafId: x2.leafId, current: x2.current, prompt: x2.prompt, last: x2.latest, modifiedAt: x2.modifiedAt ? ms2(x2.modifiedAt) : void 0, messageCount: x2.entries })) } }
       });
     }
-    return accepted(id);
+    return accepted(id, b2.case === "accepted" ? b2.value.text : "");
   }
 };
 function requestIdOf2(m2) {
@@ -18911,8 +19527,8 @@ ${session}`;
       const r2 = this.o.relocator.current(p2.r, shape);
       await this.o.relocator.keepPane(r2, shape);
       await this.stopFor(instance, session, p2.pid);
-      if (shape.how === "beside") await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId);
-      else await this.o.relocator.startInPlace(r2, shape, p2.start);
+      const opened = shape.how === "beside" ? await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId) : await this.o.relocator.startInPlace(r2, shape, p2.start);
+      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape.label }, opened);
       this.o.log(`restarted ${p2.agent} ${session} (${shape.how})`);
     });
   }
@@ -18933,7 +19549,8 @@ ${session}`;
       }
       const p2 = this.prepare(instance, session, launchId);
       await this.stopFor(instance, session, p2.pid);
-      await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
+      const opened = await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
+      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape?.label ?? "" }, opened);
       this.o.log(`moved ${session} to ${g2.kind} ${g2.name}, starting it again there`);
       return launchId;
     });
@@ -18969,12 +19586,12 @@ var QUIT_MS = 5e3;
 var TERM_MS = 5e3;
 var POLL_MS = 100;
 var PROMPT_MS = 300;
-var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "oksh", "yash"]);
-function isShell(name) {
-  return SHELLS.has(basename3(name.replace(/^-/, "")));
+var SHELLS2 = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "oksh", "yash"]);
+function isShell2(name) {
+  return SHELLS2.has(basename3(name.replace(/^-/, "")));
 }
 var runTool2 = (cmd, args, env) => new Promise(
-  (resolve2, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out))
+  (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
 );
 function quote(s2) {
   return /^[\w@%+=:,./-]+$/.test(s2) ? s2 : `'${s2.replaceAll("'", `'\\''`)}'`;
@@ -19121,7 +19738,7 @@ var Relocator = class {
     const viaShell = async (root) => {
       if (!root(parent.ppid)) return void 0;
       const p2 = await this.processOf(parent.ppid);
-      if (!p2 || !isShell(p2.name)) return void 0;
+      if (!p2 || !isShell2(p2.name)) return void 0;
       return /(^|\s)-[a-z]*c[a-z]*(\s|$)/.test(p2.args?.replace(/^\S+/, "") ?? "") ? "script" : "typed";
     };
     const howOf = (via, root) => via === "typed" ? "typed" : via === "script" || root ? "replaced" : "beside";
@@ -19184,15 +19801,18 @@ var Relocator = class {
     throw new Error("the agent did not stop");
   }
   // --- Restart --------------------------------------------------------------
-  /** Starts the agent again in its pane, as `shape` found it before it stopped. */
+  /** Starts the agent again in its pane, as `shape` found it before it stopped; the pane it runs in. */
   async startInPlace(r2, shape, s2) {
     const e = this.env(r2);
-    if (shape.how === "typed") return this.type(r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
+    if (shape.how === "typed") {
+      await this.type(r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
+      return this.paneOf(r2);
+    }
     if (shape.how === "replaced") {
       if (r2.tmux) {
         await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "respawn-pane", "-k", "-t", r2.tmux.pane, "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
         await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "set-option", "-p", "-u", "-t", r2.tmux.pane, "remain-on-exit"], e).catch(() => "");
-        return;
+        return this.paneOf(r2);
       }
       if (r2.rex) {
         const rex = this.rex(r2);
@@ -19200,23 +19820,34 @@ var Relocator = class {
         const w2 = await this.rexWindow({ ...r2, rex: { ...r2.rex, block } }, rex);
         const at2 = shape.alone ? ["--index", String(shape.index)] : ["--after", shape.window];
         if (w2) await this.run(rex, [...rexServer(r2.rex.server), "window", "move", w2.id, "-s", r2.rex.sessionId, ...at2], e).catch(() => "");
-        return;
+        return { kind: "rex", rex, server: r2.rex.server, block, env: e };
       }
       if (r2.herdr && shape.tab) {
         const root = { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env };
+        const opened = (made2) => {
+          const pane = herdrOpened(made2);
+          return pane ? { kind: "herdr", socket: r2.herdr.socket, pane } : void 0;
+        };
         if (shape.alone) {
-          const ok2 = await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).then(() => true, () => false);
-          if (ok2) return;
+          const made2 = await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).catch(() => void 0);
+          if (made2) return opened(made2);
         }
-        const ok = await this.herdrAsk(r2.herdr.socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).then(() => true, () => false);
-        if (ok) return;
-        const made = await this.herdrAsk(r2.herdr.socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
-        if (!made.tab?.tab_id) throw new Error("herdr made no workspace");
-        await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: made.tab.tab_id, tab_label: shape.label, focus: false, root });
-        return;
+        const made = await this.herdrAsk(r2.herdr.socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).catch(() => void 0);
+        if (made) return opened(made);
+        const ws = await this.herdrAsk(r2.herdr.socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
+        if (!ws.tab?.tab_id) throw new Error("herdr made no workspace");
+        return opened(await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: ws.tab.tab_id, tab_label: shape.label, focus: false, root }));
       }
     }
     throw new Error("beside");
+  }
+  // The agent's own pane, which it starts again in.
+  async paneOf(r2) {
+    const e = this.env(r2);
+    if (r2.tmux) return { kind: "tmux", tmux: this.tmux(r2), server: ["-S", r2.tmux.socket], pane: r2.tmux.pane, env: e };
+    if (r2.rex) return { kind: "rex", rex: this.rex(r2), server: r2.rex.server, block: r2.rex.block, env: e };
+    if (r2.herdr) return { kind: "herdr", socket: r2.herdr.socket, pane: await this.herdrPaneId(r2).catch(() => r2.herdr.pane) };
+    return void 0;
   }
   /** A pane whose program is the agent outlives it, for its program to be replaced (tmux). */
   async keepPane(r2, shape) {
@@ -19330,14 +19961,17 @@ var Relocator = class {
     const r2 = { ...base };
     const e = this.env(r2);
     if (g2.kind === "rex") {
-      await rexNewTab(this.run.bind(this), this.rex(r2), e, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
-      return;
+      const rex = this.rex(r2);
+      const block = await rexNewTab(this.run.bind(this), rex, e, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
+      return { kind: "rex", rex, server: g2.server, block, env: e };
     }
     if (g2.kind === "tmux") {
-      await this.run(this.tmux(r2), ["-S", g2.server, "new-window", "-d", "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
-      return;
+      const tmux = this.tmux(r2);
+      const opened = tmuxOpened(await this.run(tmux, ["-S", g2.server, "new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e));
+      return opened.pane ? { kind: "tmux", tmux, server: ["-S", g2.server], ...opened, env: e } : void 0;
     }
-    await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } });
+    const pane = herdrOpened(await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } }));
+    return pane ? { kind: "herdr", socket: g2.server, pane } : void 0;
   }
 };
 function vars2(env) {
@@ -19664,18 +20298,30 @@ var Carry = class {
         agentArgs: (a2) => (o2.agentArgs ?? agentArgs)(a2),
         env: (r2, id) => machine.startEnv(r2, id),
         beside: (r2, command, extra, folder2, name, id) => machine.launchAgent(r2, r2.rex ? "rex" : r2.herdr ? "herdr" : "tmux", command, extra, { cwd: folder2, name, launchId: id }),
+        opened: (id, asked, pane) => this.launches?.opened(id, asked, pane && paneOf(pane, runTool)),
         quit: (i2, s2) => this.quitSession(i2, s2),
+        log: o2.log
+      });
+    }
+    if (machine) {
+      this.launches = new PendingLaunches({
+        announced: (id) => this.announced(id),
+        changed: () => {
+          service.changed();
+          this.model.computerChanged();
+        },
         log: o2.log
       });
     }
     this.service = service = new ComputerService({
       moves: this.moves,
+      pending: this.launches,
       name: o2.computerName,
       hostname: hostname2(),
       pircdVersion: version,
       model: this.model,
       launchers: () => o2.machine?.launchers(path2()) ?? [],
-      launcher: () => o2.machine?.defaultLauncher(path2()) ?? "",
+      launcher: () => o2.machine?.defaultLauncher(this.newestReport()) ?? "",
       folder: (g2) => checkFolder(g2),
       launch: (l2) => this.launchAgent(l2),
       newLaunchId: () => randomBytes6(8).toString("hex"),
@@ -19709,6 +20355,7 @@ var Carry = class {
   origins = /* @__PURE__ */ new Map();
   // Restarting and moving agents, with pircd launching.
   moves;
+  launches;
   // Answers a pi kept for repeats before the model carried its sessions
   // (local.proto, KeptReplies), by session, client and request ID.
   kept = /* @__PURE__ */ new Map();
@@ -19759,6 +20406,7 @@ var Carry = class {
   }
   /** Lets go of the relay: logging out ends every session; otherwise the relay keeps them 10 seconds. */
   stop(logout) {
+    this.launches?.close();
     if (this.stopped) return;
     this.stopped = true;
     this.reads.flush();
@@ -19777,12 +20425,13 @@ var Carry = class {
     const a2 = this.model.state(instance, session)?.actions?.actions.find((x2) => x2.id === "quit");
     if (!a2?.available) return Promise.resolve(false);
     return new Promise(
-      (resolve2) => this.model.sessionCommand(instance, session, quitCommand(), { key: new Uint8Array(32), name: "pircd", done: (r2) => resolve2(r2.$typeName !== "pirc.v2alpha1.Rejection" && r2.body.case !== "rejection") })
+      (resolve3) => this.model.sessionCommand(instance, session, quitCommand(), { key: new Uint8Array(32), name: "pircd", done: (r2) => resolve3(r2.$typeName !== "pirc.v2alpha1.Rejection" && r2.body.case !== "rejection") })
     );
   }
   modelSession(e) {
     const key2 = `${e.instance}
 ${e.session}`;
+    if (e.kind !== "ended" && e.state.info?.launchId) this.launches?.announcedId(e.state.info.launchId);
     const carried = this.mode === 1 /* CARRIED */;
     if (e.kind === "new") {
       const d2 = new Derivation(e.instance, e.session, { computer: () => this.service.computer(), budget: () => this.hosted?.maxPayloadBytes ?? HOSTED_PAYLOAD_BYTES, v2: () => !(this.hosted instanceof SelfRelay) || this.hosted.v2On }, this.seqBase());
@@ -19974,6 +20623,10 @@ ${who}
   // An agent started by its manifest's recipe: a terminal agent through
   // the launcher, a headless one as pircd's own child.
   async launchAgent(l2) {
+    const opened = await this.launchOpening(l2);
+    if (opened !== "headless") this.launches?.opened(l2.launchId, { agent: l2.agent, folder: l2.path, name: l2.name }, opened && paneOf(opened, runTool), opened ? "" : "this launcher does not say which pane it opened, so its screen cannot be shown");
+  }
+  async launchOpening(l2) {
     const m2 = l2.manifest;
     if (!m2?.launchCommand.length) throw new Error(`${l2.agent} cannot be launched here`);
     const command = agentCommand(m2, l2, (this.o.agentArgs ?? agentArgs)(l2.agent));
@@ -19982,10 +20635,10 @@ ${who}
       const child = spawn(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
       child.on("error", (e) => this.o.log(`launch ${l2.launchId}: ${e.message}`));
       child.unref();
-      return;
+      return "headless";
     }
     if (!this.o.machine) throw new Error("this pircd does not launch");
-    await this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
+    return this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
   }
   // Runs an agent's catalogue to list its past sessions: false if no
   // adapter of it said how.
@@ -20045,6 +20698,7 @@ ${who}
         let pushed = k2.value.pushed;
         if (before && before.pushed > pushed) pushed = before.pushed;
         pi.sessions.set(k2.value.sessionId, { bytes: k2.value.announcement, announcement: a2, pushed });
+        if (a2.launchId) this.launches?.announcedId(a2.launchId);
         pi.at = ++this.seq;
         return this.announceOne(pi.instanceId, k2.value.sessionId);
       }
@@ -20301,13 +20955,13 @@ var BUILTINS = [
   { name: "tree", description: "Navigate session tree (switch branches)", action: "navigate" },
   { name: "thinking", description: "Set thinking level", argumentHint: "<level>", setting: "effort" },
   { name: "scoped-models", description: "Enable/disable models for Ctrl+P cycling" },
-  { name: "export", description: "Export session (HTML default, or specify path: .html/.jsonl)" },
+  { name: "export", description: "Export session (HTML default, or specify path: .html/.jsonl)", argumentHint: "<path>", action: "pi/export" },
   { name: "import", description: "Import a JSONL session, preserving its ID and working directory" },
   { name: "share", description: "Share session via a Radius artifact or a GitHub gist" },
   { name: "bug", description: "Report a bug to the Pi developers" },
-  { name: "copy", description: "Copy last agent message to clipboard" },
+  { name: "copy", description: "Copy last agent message to clipboard", action: "copy" },
   { name: "name", description: "Set session display name", argumentHint: "<name>", action: "rename" },
-  { name: "session", description: "Show session info and stats" },
+  { name: "session", description: "Show session info and stats", action: "pi/session" },
   { name: "changelog", description: "Show changelog entries" },
   { name: "hotkeys", description: "Show all keyboard shortcuts" },
   { name: "fork", description: "Create a new fork from a previous user message", action: "fork" },
@@ -20429,7 +21083,9 @@ var Machine = class {
   alone(newest) {
     if (newest) return { command: newest.command, path: newest.path, shell: newest.shell, env: newest.env, tmuxTmpdir: newest.tmuxTmpdir, rexServer: newest.rexServer };
     const s2 = this.o.service();
-    return { command: [], path: s2?.path ?? process.env.PATH ?? "", shell: s2?.env.SHELL ?? "", env: s2?.env ?? {}, tmuxTmpdir: s2?.env.TMUX_TMPDIR, rexServer: s2?.env.REX_SERVER };
+    if (s2) return { command: [], path: s2.path, shell: s2.env.SHELL ?? "", env: s2.env, tmuxTmpdir: s2.env.TMUX_TMPDIR, rexServer: s2.env.REX_SERVER };
+    const own = envReport(process.env);
+    return { command: [], path: own.path, shell: own.shell, env: own.env, tmuxTmpdir: own.tmuxTmpdir, rexServer: own.rexServer };
   }
   // As alone(), with the command that runs pi now when no pi has said it:
   // the launcher's saved one, looked at again (launch.ts, runnable).
@@ -20542,8 +21198,9 @@ var Machine = class {
   async launchAgent(newest, launcher, command, env, req) {
     const base = newest ?? this.alone(void 0);
     const setting2 = launcher === "rex" || launcher === "tmux" || launcher === "herdr" ? { kind: launcher } : this.o.setting();
-    await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
+    const opened = await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
     this.o.log(`launched ${req.launchId}: ${command[0]} in ${req.cwd}`);
+    return opened;
   }
   /** What a new agent gets on top of its terminal's environment (Launching.env). */
   startEnv(r2, launchId) {
@@ -20558,10 +21215,9 @@ var Machine = class {
     ];
     return all.filter((l2) => onPath(l2.id, path2));
   }
-  defaultLauncher(path2) {
-    const s2 = this.o.setting();
-    if ("kind" in s2 && (s2.kind === "rex" || s2.kind === "tmux" || s2.kind === "herdr")) return s2.kind;
-    return this.launchers(path2)[0]?.id ?? "";
+  /** The launcher a launch naming none would use, beside the newest pi reporting: the setting's, as it would decide. */
+  defaultLauncher(newest) {
+    return this.o.launching.describe(this.o.setting(), newest ?? this.alone(void 0)).name;
   }
   // A launch the pircd before this one began and did not answer: it
   // counts if its pi is announced in time.
@@ -20838,11 +21494,11 @@ var Pircd = class {
       if (e.code !== "ENOENT") throw e;
     }
     const server = createServer((s2) => this.accept(s2));
-    await new Promise((resolve2, reject2) => {
+    await new Promise((resolve3, reject2) => {
       server.once("error", reject2);
       server.listen(this.o.paths.socket, () => {
         server.off("error", reject2);
-        resolve2();
+        resolve3();
       });
     });
     server.on("error", (e) => this.log(`socket: ${e.message}`));
@@ -21079,7 +21735,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.7.1-test.43" : "dev";
+var VERSION = true ? "0.7.1-test.54" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
