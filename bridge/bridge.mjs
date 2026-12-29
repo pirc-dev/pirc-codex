@@ -3721,7 +3721,7 @@ var require_websocket_server = __commonJS({
 // extension/src/codex/bridge.ts
 import { spawn as spawn2 } from "node:child_process";
 import { mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync5, writeFileSync as writeFileSync7, rmSync as rmSync5, existsSync as existsSync7 } from "node:fs";
-import { homedir as homedir4, tmpdir as tmpdir3 } from "node:os";
+import { homedir as homedir7, tmpdir as tmpdir3 } from "node:os";
 import { dirname as dirname7, join as join11, resolve as resolve3, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8222,7 +8222,7 @@ var wrapper_default = import_websocket.default;
 // extension/src/agent/standin.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
 import { existsSync as existsSync6 } from "node:fs";
-import { userInfo as userInfo3 } from "node:os";
+import { homedir as homedir6 } from "node:os";
 
 // protocol/gen/pirc/v1alpha1/common_pb.ts
 var file_pirc_v1alpha1_common = /* @__PURE__ */ fileDesc("ChpwaXJjL3YxYWxwaGExL2NvbW1vbi5wcm90bxINcGlyYy52MWFscGhhMSJHCgpTZXNzaW9uUmVmEhAKCGhvc3Rfa2V5GAEgASgMEhIKCnNlc3Npb25faWQYAiABKAkSEwoLaW5zdGFuY2VfaWQYAyABKAkiVAoFRXJyb3ISJgoEY29kZRgBIAEoDjIYLnBpcmMudjFhbHBoYTEuRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSEgoKcmVxdWVzdF9pZBgDIAEoCSrTAwoJRXJyb3JDb2RlEhoKFkVSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIeChpFUlJPUl9DT0RFX1VOQVVUSEVOVElDQVRFRBABEiAKHEVSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQAhIiCh5FUlJPUl9DT0RFX1ZFUlNJT05fVU5TVVBQT1JURUQQAxIWChJFUlJPUl9DT0RFX0lOVkFMSUQQBBIYChRFUlJPUl9DT0RFX1RPT19MQVJHRRAFEiAKHEVSUk9SX0NPREVfU0VTU0lPTl9OT1RfRk9VTkQQBhIbChdFUlJPUl9DT0RFX1NFU1NJT05fR09ORRAHEhMKD0VSUk9SX0NPREVfQlVTWRAIEhYKEkVSUk9SX0NPREVfVElNRU9VVBAJEhwKGEVSUk9SX0NPREVfVE9LRU5fSU5WQUxJRBAKEhsKF0VSUk9SX0NPREVfUkFURV9MSU1JVEVEEAsSFwoTRVJST1JfQ09ERV9JTlRFUk5BTBAMEhgKFEVSUk9SX0NPREVfUElfRkFJTEVEEA0SHwobRVJST1JfQ09ERV9BUFBST1ZBTF9QRU5ESU5HEA4SFwoTRVJST1JfQ09ERV9DT05GTElDVBAPQqwBChFjb20ucGlyYy52MWFscGhhMUILQ29tbW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MWFscGhhMTtwaXJjdjFhbHBoYTGiAgNQWFiqAg1QaXJjLlYxYWxwaGExygINUGlyY1xWMWFscGhhMeICGVBpcmNcVjFhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMWFscGhhMWIGcHJvdG8z");
@@ -12453,25 +12453,24 @@ function clientByChannelKey(list, channelKey) {
 
 // extension/src/config.ts
 import { mkdirSync as mkdirSync3, readFileSync as readFileSync3, renameSync as renameSync3, writeFileSync as writeFileSync2 } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { homedir as homedir2, hostname } from "node:os";
 import { dirname as dirname3, join as join3 } from "node:path";
 
 // extension/src/pircd/files.ts
 import { execFileSync } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
 import { linkSync as linkSync2, lstatSync, mkdirSync as mkdirSync2, readFileSync as readFileSync2, realpathSync, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync } from "node:fs";
-import { userInfo } from "node:os";
+import { homedir } from "node:os";
 import { dirname as dirname2, join as join2, resolve } from "node:path";
 var SOCKET_NAME = "pircd.sock";
 var PID_FILE = "pircd.pid";
 var LOCK_FILE = "start.lock";
 var LOG_FILE = "pircd.log";
 function thisPlatform() {
-  const u2 = userInfo();
   return {
     platform: process.platform,
-    uid: u2.uid,
-    home: u2.homedir,
+    uid: process.getuid?.() ?? -1,
+    home: homedir(),
     darwinTemp: () => execFileSync("/usr/bin/getconf", ["DARWIN_USER_TEMP_DIR"], { encoding: "utf8" }).trim(),
     ownsDir: (path2, uid) => {
       try {
@@ -12653,7 +12652,7 @@ async function takeLock(path2, me2, o2 = {}) {
 
 // extension/src/config.ts
 function configDir() {
-  return join3(process.env.XDG_CONFIG_HOME || join3(homedir(), ".config"), "pirc");
+  return join3(process.env.XDG_CONFIG_HOME || join3(homedir2(), ".config"), "pirc");
 }
 function configPath() {
   return process.env.PIRC_CONFIG || defaultConfigPath();
@@ -14503,7 +14502,7 @@ function questionNotice(q2, number) {
 // extension/src/launch.ts
 import { execFile as execFile2 } from "node:child_process";
 import { accessSync as accessSync2, constants as constants3, existsSync as existsSync2, statSync as statSync3 } from "node:fs";
-import { homedir as homedir2 } from "node:os";
+import { homedir as homedir3 } from "node:os";
 import { basename as basename2, join as join6 } from "node:path";
 
 // extension/src/place.ts
@@ -15303,7 +15302,7 @@ function launchEnv(env, launchId) {
   out[LAUNCH_ENV] = launchId;
   return out;
 }
-function launchFolder(cwd, home = homedir2()) {
+function launchFolder(cwd, home = homedir3()) {
   const given = cwd.trim();
   if (!given) return { problem: "no folder given" };
   const path2 = given === "~" ? home : given.startsWith("~/") ? join6(home, given.slice(2)) : given;
@@ -15419,7 +15418,7 @@ var LauncherChoice = class {
 import { execFile as execFile3 } from "node:child_process";
 import { mkdirSync as mkdirSync6, mkdtempSync, rmSync as rmSync3, writeFileSync as writeFileSync5 } from "node:fs";
 import { basename as basename3, dirname as dirname5, isAbsolute, join as join7, resolve as resolve2 } from "node:path";
-import { homedir as homedir3, tmpdir as tmpdir2 } from "node:os";
+import { homedir as homedir4, tmpdir as tmpdir2 } from "node:os";
 function sessionInfo(sm, context) {
   const m2 = { total: 0, user: 0, assistant: 0, toolCalls: 0, toolResults: 0 };
   const t2 = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -15491,7 +15490,7 @@ function runPi(command, ms4 = EXPORT_MS) {
 async function exportSession(sm, path2, run2) {
   const cwd = sm.getCwd();
   const want = unquote(path2.trim());
-  const out = want ? want.startsWith("~/") ? join7(homedir3(), want.slice(2)) : isAbsolute(want) ? want : resolve2(cwd, want) : void 0;
+  const out = want ? want.startsWith("~/") ? join7(homedir4(), want.slice(2)) : isAbsolute(want) ? want : resolve2(cwd, want) : void 0;
   if (out?.endsWith(".jsonl")) {
     mkdirSync6(dirname5(out), { recursive: true });
     writeFileSync5(out, branchJsonl(sm));
@@ -17270,7 +17269,7 @@ var Subagents = class {
     }
     const held = this.kids.get(id);
     const status = str(d2.status);
-    if (status && status !== "running" && status !== "queued") return this.remove(id, tell);
+    if (status && status !== "running" && status !== "queued") return held?.kind === 1 && tell ? this.agentEnded(d2) : this.remove(id, tell);
     const k2 = {
       id,
       kind: 1,
@@ -17298,18 +17297,20 @@ var Subagents = class {
     const id = str(d2.id);
     if (this.owner.delete(id)) return;
     for (const [nested, task] of this.owner) if (task === id) this.owner.delete(nested);
-    const k2 = this.kids.get(id);
-    if (k2?.kind === 1) {
+    const held = this.kids.get(id);
+    const was = this.gone.get(id);
+    const k2 = held?.kind === 1 ? held : was;
+    if (k2) {
       this.gone.delete(id);
       this.gone.set(id, {
         id,
         title: str(d2.description) || k2.title,
         detail: str(d2.type) || k2.detail,
         outcome: outcomeOf(str(d2.status)),
-        error: str(d2.error),
-        result: str(d2.result),
+        error: str(d2.error) || was?.error || "",
+        result: str(d2.result) || was?.result || "",
         startedAt: ms(d2.startedAt) || k2.startedAt,
-        endedAt: ms(d2.completedAt) || Date.now(),
+        endedAt: ms(d2.completedAt) || was?.endedAt || Date.now(),
         model: k2.model,
         cost: costOf(d2.usage) ?? k2.cost,
         toolUses: typeof d2.toolUses === "number" ? d2.toolUses : k2.toolUses,
@@ -20986,7 +20987,7 @@ function details(a2) {
 
 // extension/src/launching.ts
 import { execFile as execFile4, spawn as spawnChild } from "node:child_process";
-import { userInfo as userInfo2 } from "node:os";
+import { homedir as homedir5 } from "node:os";
 var BACKGROUND_SESSION = "pirc";
 var COMMAND_TIMEOUT_MS = 5e3;
 var TMUX_MS = 5e3;
@@ -21015,7 +21016,7 @@ var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_A
 var Launching = class {
   constructor(o2 = {}) {
     this.o = o2;
-    this.home = o2.home ?? userInfo2().homedir;
+    this.home = o2.home ?? homedir5();
   }
   o;
   queue = Promise.resolve();
@@ -23916,7 +23917,7 @@ function standIn(agent, first) {
     let mode = 0 /* UNSPECIFIED */;
     const l2 = new PircdLink({
       paths: pircdPaths(config, pircdSettings(config)),
-      uid: userInfo3().uid,
+      uid: process.getuid?.() ?? -1,
       instanceId: host.instanceId,
       version: agent.version,
       expected: () => {
@@ -23934,8 +23935,8 @@ function standIn(agent, first) {
       ...agent.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
       // The model's settings reach the pircd it starts only with the model on.
       env: cleanEnv(process.env, !!agent.model && pircdSettings(config).model),
-      systemd: process.platform === "linux" && existsSync6(`/run/user/${userInfo3().uid}/systemd/private`),
-      cwd: userInfo3().homedir,
+      systemd: process.platform === "linux" && existsSync6(`/run/user/${process.getuid?.() ?? -1}/systemd/private`),
+      cwd: homedir6(),
       log: (line2) => host.log(line2),
       say: (text) => process.stderr.write(`pirc: ${text}
 `),
@@ -24075,6 +24076,61 @@ function standIn(agent, first) {
 
 // extension/src/codex/model.ts
 var EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"];
+var REPLY_START = "<send_user_message_question_reply>";
+var REPLY_END = "</send_user_message_question_reply>";
+function formQuestions(qs) {
+  return qs.map((q2, i2) => ({
+    id: `q${i2}`,
+    header: q2.header ?? "",
+    text: q2.question,
+    kind: q2.options?.length ? 4 : 1,
+    other: q2.isOther === true || !q2.options?.length,
+    secret: q2.isSecret === true,
+    required: true,
+    options: (q2.options ?? []).map((o2, j2) => opt(`o${j2}`, o2.label, 0, { description: o2.description ?? "" }))
+  }));
+}
+function questionItemId(itemId, n3) {
+  return JSON.stringify(["request_user_input_async", itemId, n3]);
+}
+function questionReply(answers) {
+  const field = (v2) => JSON.stringify(v2).replaceAll("$", "\\u0024").replaceAll("@", "\\u0040");
+  const entries = answers.map((a2) => {
+    let q2 = a2.question.replace(/[\r\n]/g, " ");
+    while (new TextEncoder().encode(q2).length > 512) q2 = [...q2].slice(0, -1).join("");
+    return `{"answer":${JSON.stringify(a2.answer)},"question":${field(q2)},"questionItemId":${field(questionItemId(a2.itemId, a2.n))}}`;
+  });
+  return `${REPLY_START}
+[${entries.join(",")}]
+${REPLY_END}`;
+}
+function repliesOf(text) {
+  const t2 = text.trim();
+  if (!t2.startsWith(REPLY_START) || !t2.endsWith(REPLY_END)) return void 0;
+  let parsed;
+  try {
+    parsed = JSON.parse(t2.slice(REPLY_START.length, -REPLY_END.length));
+  } catch {
+    return void 0;
+  }
+  const list = Array.isArray(parsed) ? parsed : [parsed];
+  const out = list.map((r2) => {
+    let id;
+    try {
+      id = JSON.parse(String(r2?.questionItemId ?? ""));
+    } catch {
+      id = void 0;
+    }
+    const [, itemId, n3] = Array.isArray(id) ? id : [];
+    return { itemId: typeof itemId === "string" ? itemId : "", n: typeof n3 === "number" ? n3 : -1, question: String(r2?.question ?? ""), answer: String(r2?.answer ?? "") };
+  });
+  return out.length ? out : void 0;
+}
+function shownReply(replies) {
+  return replies.map((r2) => `${r2.question.split("\n").map((l2) => `> ${l2}`).join("\n")}
+
+${r2.answer}`).join("\n\n");
+}
 var CodexSession = class {
   model;
   o;
@@ -24091,6 +24147,8 @@ var CodexSession = class {
   name = "";
   lastReply = "";
   noticeNumber;
+  // The plan this turn wrote (Codex's plan mode), to offer to carry out.
+  planned = "";
   // What Codex says while it tries a request again (a stream cut, a server
   // busy), shown as the terminal shows it until the turn moves on.
   retrying = "";
@@ -24186,8 +24244,38 @@ var CodexSession = class {
       this.turn = last.id;
       this.working = true;
     }
+    this.reask(t2.turns ?? []);
     this.state();
     this.actions();
+  }
+  // Codex's questions of the latest turn that no message has answered yet,
+  // asked again, as Codex's terminal keeps them.
+  reask(turns) {
+    const last = turns.at(-1);
+    if (!last || last.status === "failed" || last.status === "interrupted") return;
+    const answered = /* @__PURE__ */ new Set();
+    for (const item of last.items ?? []) {
+      if (item.type !== "userMessage") continue;
+      for (const r2 of repliesOf(this.userContent(item.content).text) ?? []) answered.add(`${r2.itemId} ${r2.n}`);
+    }
+    for (const item of last.items ?? []) {
+      if (item.type !== "agentMessage" || !Array.isArray(item.questions) || !item.questions.length) continue;
+      const open2 = item.questions.map((_2, n3) => n3).filter((n3) => !answered.has(`${item.id} ${n3}`));
+      if (open2.length) this.asked(String(item.id), item.questions, last.id, open2);
+    }
+    const plan = last.status === "completed" ? (last.items ?? []).filter((i2) => i2.type === "plan").at(-1) : void 0;
+    if (plan?.text && String(plan.text).trim()) this.offerPlan(last.id, String(plan.text).trim());
+  }
+  // Codex's terminal asks whether to carry out a plan its turn wrote, unless
+  // the turn left questions open.
+  offerPlan(turn, plan) {
+    if ([...this.pending.values()].some((q2) => q2.asked)) return;
+    const id = this.id(`p.${turn}`);
+    if (this.pending.has(id)) return;
+    this.pending.set(id, { rpcId: "", answers: /* @__PURE__ */ new Map(), plan: true });
+    const options = [opt("implement", "Yes, implement this plan", 1, { description: "Switch to Default and start coding" }), opt("stay", "No, stay in Plan mode", 4, { description: "Continue planning with the model" })];
+    this.model.request({ id, title: "Implement this plan?", blocking: true, kind: { case: "planReview", value: { plan: cutText(plan)[0], takesReply: true, options } } });
+    this.notify(5, "Codex's plan is ready");
   }
   history(turns) {
     const out = [];
@@ -24198,9 +24286,11 @@ var CodexSession = class {
         const id = () => this.id(`h${n3++}`);
         const at3 = BigInt(Math.max(0, Math.floor(Number(item.startedAtMs ?? item.completedAtMs ?? 0)) || 0));
         if (item.type === "userMessage") {
-          const { text, attachments } = this.userContent(item.content);
+          let { text, attachments } = this.userContent(item.content);
+          const replies = repliesOf(text);
+          if (replies) text = shownReply(replies);
           if (text || attachments.length) out.push({ id: id(), turnId, at: at3, ...this.cut(text, (x2) => ({ kind: { case: "user", value: { text: x2, attachments } } })) });
-        } else if (item.type === "agentMessage") {
+        } else if (item.type === "agentMessage" || item.type === "plan") {
           if (item.text) out.push({ id: id(), turnId, at: at3, ...this.cut(item.text, (x2) => ({ kind: { case: "agent", value: { blocks: [{ kind: 1, text: x2 }], stopReason: 1 } } })) });
         } else if (item.type === "reasoning") {
           const text = reasoningText(item);
@@ -24238,6 +24328,9 @@ var CodexSession = class {
       case "turn/started":
         this.turn = String(p2.turn?.id ?? "");
         this.turns++;
+        for (const q2 of this.pending.values()) if (q2.asked && q2.asked.turn !== this.turn) q2.asked.stale = true;
+        this.planned = "";
+        this.closePlans();
         this.stopped = false;
         this.failed = "";
         return this.setWorking(true);
@@ -24266,6 +24359,9 @@ var CodexSession = class {
       case "item/agentMessage/delta":
         this.retried();
         return this.delta(String(p2.itemId), 1, String(p2.delta ?? ""));
+      case "item/plan/delta":
+        this.retried();
+        return this.delta(String(p2.itemId), 1, String(p2.delta ?? ""));
       case "item/reasoning/summaryTextDelta":
         this.retried();
         return this.delta(String(p2.itemId), 2, String(p2.delta ?? ""));
@@ -24279,6 +24375,10 @@ var CodexSession = class {
       }
       case "thread/tokenUsage/updated":
         return this.usage(p2.tokenUsage ?? {});
+      case "turn/plan/updated": {
+        const steps = (p2.plan ?? []).map((x2) => ({ text: String(x2.step ?? ""), status: x2.status === "completed" ? 3 : x2.status === "inProgress" ? 2 : 1 }));
+        return this.model.setPlans(steps.length ? [{ planId: "codex", steps }] : []);
+      }
       case "thread/name/updated": {
         const name = String(p2.threadName ?? "");
         if (name && name !== this.name) {
@@ -24328,6 +24428,7 @@ var CodexSession = class {
     this.stopped = status === "interrupted";
     this.failed = status === "failed" ? turnError(t2) : "";
     this.stopping = false;
+    if (this.stopped || this.failed) this.withdrawAsked((a2) => a2.turn === String(t2.id ?? this.turn));
     const tools = this.model.state.live?.tools ?? {};
     const open2 = Object.keys(tools).filter((id) => this.model.entry(id) && !this.model.entry(`${id}:r`));
     const at3 = BigInt(this.now());
@@ -24339,6 +24440,8 @@ var CodexSession = class {
     if (this.failed) this.notify(2, `The turn failed: ${this.failed}`);
     else if (!this.stopped && this.lastReply) this.notify(1, this.lastReply);
     this.lastReply = "";
+    if (status === "completed" && this.planned) this.offerPlan(String(t2.id ?? this.turns), this.planned);
+    this.planned = "";
     this.turn = "";
     this.setWorking(false);
   }
@@ -24356,10 +24459,17 @@ var CodexSession = class {
       case "userMessage":
         return this.userMessage(item);
       case "agentMessage":
-        return this.replyDone(item.id, item.text ? [{ kind: 1, text: String(item.text) }] : [], 1);
+        this.replyDone(item.id, item.text ? [{ kind: 1, text: String(item.text) }] : [], 1);
+        if (Array.isArray(item.questions) && item.questions.length) this.asked(String(item.id), item.questions, this.turn);
+        return;
       case "reasoning": {
         const text = reasoningText(item);
         return this.replyDone(item.id, text ? [{ kind: 2, text }] : [], 2);
+      }
+      case "plan": {
+        const text = String(item.text ?? "").trim();
+        if (text) this.planned = text;
+        return this.replyDone(item.id, text ? [{ kind: 1, text }] : [], 1);
       }
       case "contextCompaction":
         this.model.write([{ id: this.id(`k.${item.id}`), at: BigInt(this.now()), title: "Compacted", kind: { case: "compacted", value: { trigger: 1 } } }]);
@@ -24449,7 +24559,13 @@ var CodexSession = class {
   }
   // A message to Codex: one sent from here carries who sent it.
   userMessage(item) {
-    const { text, attachments } = this.userContent(item.content);
+    let { text, attachments } = this.userContent(item.content);
+    const replies = repliesOf(text);
+    if (replies) {
+      this.answeredAsked(replies);
+      text = shownReply(replies);
+    }
+    this.withdrawAsked((a2) => !!a2.stale);
     if (!text && !attachments.length) return;
     const mine = this.sent.shift();
     const id = this.id(`u${this.userN++}`);
@@ -24627,29 +24743,65 @@ var CodexSession = class {
       blocking: true,
       kind: {
         case: "form",
-        value: {
-          questions: qs.map((q2, i2) => ({
-            id: `q${i2}`,
-            header: q2.header ?? "",
-            text: q2.question,
-            kind: q2.options?.length ? 4 : 1,
-            other: q2.isOther === true || !q2.options?.length,
-            secret: q2.isSecret === true,
-            required: true,
-            options: (q2.options ?? []).map((o2, j2) => opt(`o${j2}`, o2.label, 0, { description: o2.description ?? "" }))
-          }))
-        }
+        value: { questions: formQuestions(qs) }
       }
     });
     this.notify(3, first);
     this.state();
+  }
+  // Questions Codex asked in its reply (request_user_input_async): open
+  // until a message answers them, from here or from its terminal.
+  asked(itemId, all, turn, open2 = all.map((_2, n3) => n3)) {
+    const questions = open2.map((n3) => {
+      const q2 = all[n3] ?? {};
+      const options = Array.isArray(q2.options) ? q2.options.map((o2) => ({ label: String(o2), description: "" })) : null;
+      return { id: String(n3), header: "", question: String(q2.title ?? q2.question ?? ""), isOther: true, options };
+    });
+    const id = this.id(`q.${itemId}.${open2.join("-")}`);
+    if (this.pending.has(id)) return;
+    this.pending.set(id, { rpcId: "", answers: /* @__PURE__ */ new Map(), questions, asked: { itemId, turn, open: open2, all } });
+    const first = questions[0]?.question || "Codex has a question";
+    this.model.request({ id, title: first, blocking: true, kind: { case: "form", value: { questions: formQuestions(questions) } } });
+    this.notify(3, first);
+    this.state();
+  }
+  // Answers in a message, from here or from Codex's terminal: the questions
+  // they answer close; those of the same reply left unanswered stay open.
+  answeredAsked(replies) {
+    for (const [id, p2] of [...this.pending]) {
+      const a2 = p2.asked;
+      if (!a2) continue;
+      const left = a2.open.filter((n3) => !replies.some((r2) => r2.itemId === a2.itemId && r2.n === n3));
+      if (left.length === a2.open.length) continue;
+      this.pending.delete(id);
+      this.model.closeRequest(id, p2.answered !== void 0 ? ANSWERED : ANSWERED_OUTSIDE, p2.answered);
+      if (left.length) this.asked(a2.itemId, a2.all, a2.turn, left);
+    }
+    this.state();
+  }
+  closePlans() {
+    for (const [id, p2] of [...this.pending]) {
+      if (!p2.plan) continue;
+      this.pending.delete(id);
+      this.model.closeRequest(id, ANSWERED_OUTSIDE);
+    }
+  }
+  withdrawAsked(which) {
+    let any = false;
+    for (const [id, p2] of [...this.pending]) {
+      if (!p2.asked || !which(p2.asked)) continue;
+      this.pending.delete(id);
+      this.model.closeRequest(id, WITHDRAWN);
+      any = true;
+    }
+    if (any) this.state();
   }
   // The answer Codex takes for a client's.
   decide(r2, a2) {
     const p2 = this.pending.get(r2.id);
     if (!p2) throw new Refused(GONE, "that question is no longer open");
     if (p2.questions) {
-      if (a2.dismiss) return { pending: p2, result: { answers: {} }, stop: true };
+      if (a2.dismiss) return { pending: p2, result: { answers: {} }, stop: !p2.asked };
       const answers = {};
       p2.questions.forEach((q2, i2) => {
         const f2 = a2.fields.find((x2) => x2.questionId === `q${i2}`);
@@ -24709,8 +24861,52 @@ var CodexSession = class {
         }
       },
       answer: async (a2, r2, client) => {
+        const plan = this.pending.get(r2.id);
+        if (plan?.plan) {
+          const go = !a2.dismiss && a2.optionId === "implement";
+          const said = !a2.dismiss && !a2.optionId ? a2.reply.trim() : "";
+          if (!a2.dismiss && !go && a2.optionId !== "stay" && !said) throw new Refused(INVALID, "no such choice");
+          if (this.working) throw new Refused(BUSY, "Codex is working");
+          this.pending.delete(r2.id);
+          this.model.closeRequest(r2.id, a2.dismiss ? DISMISSED : ANSWERED, a2.dismiss ? "" : client);
+          this.state();
+          if (!go && !said) return;
+          const mine = { client, key: "", attachments: [] };
+          this.sent.push(mine);
+          const mode = go ? { collaborationMode: { mode: "default", settings: { model: this.current?.id ?? "", reasoning_effort: this.effort || null, developer_instructions: null } } } : {};
+          try {
+            await rpc("turn/start", { threadId: this.thread, input: [{ type: "text", text: go ? "Implement the plan." : said, text_elements: [] }], ...this.current ? { model: this.current.id } : {}, ...this.effort ? { effort: this.effort } : {}, ...mode });
+          } catch (e) {
+            this.sent = this.sent.filter((x2) => x2 !== mine);
+            throw e;
+          }
+          return;
+        }
         const { pending, result, stop } = this.decide(r2, a2);
         if (pending.answered !== void 0) throw new Refused(BUSY, "an answer to that is already on its way");
+        const asked = pending.asked;
+        if (asked) {
+          if (a2.dismiss) {
+            this.pending.delete(r2.id);
+            this.model.closeRequest(r2.id, DISMISSED, "");
+            return this.state();
+          }
+          const answers = result.answers;
+          const text = questionReply(pending.questions.map((q2) => ({ itemId: asked.itemId, n: Number(q2.id), question: q2.question, answer: answers[q2.id].answers[0] })));
+          const input = [{ type: "text", text, text_elements: [] }];
+          const mine = { client, key: "", attachments: [] };
+          pending.answered = client;
+          this.sent.push(mine);
+          try {
+            if (this.working && this.turn) await rpc("turn/steer", { threadId: this.thread, expectedTurnId: this.turn, input });
+            else await rpc("turn/start", { threadId: this.thread, input, ...this.current ? { model: this.current.id } : {}, ...this.effort ? { effort: this.effort } : {} });
+          } catch (e) {
+            pending.answered = void 0;
+            this.sent = this.sent.filter((x2) => x2 !== mine);
+            throw e;
+          }
+          return;
+        }
         pending.answered = a2.dismiss ? "" : client;
         if (stop) this.stopping = true;
         this.o.respond(pending.rpcId, result);
@@ -25185,9 +25381,9 @@ async function codexPlace(thread, folder2, l2 = look, said = () => []) {
 }
 
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.7.1-test.82" : "dev";
+var VERSION = true ? "0.7.1-test.88" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
-var CODEX_HOME = process.env.CODEX_HOME || join11(homedir4(), ".codex");
+var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
 var MARKS = join11(dirname7(configPath()), "codex-sessions");
 var marks = {
   read(id) {

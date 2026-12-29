@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.82. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.88. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -3723,7 +3723,6 @@ var require_websocket_server = __commonJS({
 // extension/src/pircd-cli.ts
 import { spawn as spawn3 } from "node:child_process";
 import { existsSync as existsSync6, realpathSync as realpathSync4, statSync as statSync10 } from "node:fs";
-import { userInfo as userInfo4 } from "node:os";
 
 // extension/src/account.ts
 import { createHash, createPrivateKey, createPublicKey, randomBytes, sign } from "node:crypto";
@@ -13620,25 +13619,24 @@ function clientByChannelKey(list, channelKey) {
 
 // extension/src/config.ts
 import { mkdirSync as mkdirSync3, readFileSync as readFileSync3, renameSync as renameSync3, writeFileSync as writeFileSync2 } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { homedir as homedir2, hostname } from "node:os";
 import { dirname as dirname3, join as join3 } from "node:path";
 
 // extension/src/pircd/files.ts
 import { execFileSync } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
 import { linkSync as linkSync2, lstatSync, mkdirSync as mkdirSync2, readFileSync as readFileSync2, realpathSync, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync } from "node:fs";
-import { userInfo } from "node:os";
+import { homedir } from "node:os";
 import { dirname as dirname2, join as join2, resolve } from "node:path";
 var SOCKET_NAME = "pircd.sock";
 var PID_FILE = "pircd.pid";
 var INSTANCE_FILE = "instance";
 var LOG_FILE = "pircd.log";
 function thisPlatform() {
-  const u2 = userInfo();
   return {
     platform: process.platform,
-    uid: u2.uid,
-    home: u2.homedir,
+    uid: process.getuid?.() ?? -1,
+    home: homedir(),
     darwinTemp: () => execFileSync("/usr/bin/getconf", ["DARWIN_USER_TEMP_DIR"], { encoding: "utf8" }).trim(),
     ownsDir: (path2, uid) => {
       try {
@@ -13820,7 +13818,7 @@ async function takeLock(path2, me2, o2 = {}) {
 
 // extension/src/config.ts
 function configDir() {
-  return join3(process.env.XDG_CONFIG_HOME || join3(homedir(), ".config"), "pirc");
+  return join3(process.env.XDG_CONFIG_HOME || join3(homedir2(), ".config"), "pirc");
 }
 function configPath() {
   return process.env.PIRC_CONFIG || defaultConfigPath();
@@ -15580,7 +15578,7 @@ import { join as join5 } from "node:path";
 // extension/src/pircd/reading.ts
 import { constants } from "node:fs";
 import { open, stat } from "node:fs/promises";
-import { homedir as homedir2 } from "node:os";
+import { homedir as homedir3 } from "node:os";
 import { extname, isAbsolute, resolve as resolve2 } from "node:path";
 import { fileURLToPath } from "node:url";
 var FileRefused = class extends Error {
@@ -15592,7 +15590,7 @@ var FileRefused = class extends Error {
 };
 var INVALID = 1;
 var GONE = 4;
-function filePath(ref, folder2, home = homedir2()) {
+function filePath(ref, folder2, home = homedir3()) {
   if (/^file:/i.test(ref)) {
     try {
       return fileURLToPath(ref);
@@ -17243,7 +17241,7 @@ function details(a2) {
 // extension/src/launch.ts
 import { execFile } from "node:child_process";
 import { accessSync as accessSync2, constants as constants4, existsSync as existsSync2, statSync as statSync4 } from "node:fs";
-import { homedir as homedir3 } from "node:os";
+import { homedir as homedir4 } from "node:os";
 import { basename as basename2, join as join8 } from "node:path";
 
 // extension/src/place.ts
@@ -17679,7 +17677,7 @@ async function runnable(command, env = process.env, check = runsPi) {
   }
   throw new Error(`pi does not start here: ${why}`);
 }
-function launchFolder(cwd, home = homedir3()) {
+function launchFolder(cwd, home = homedir4()) {
   const given = cwd.trim();
   if (!given) return { problem: "no folder given" };
   const path2 = given === "~" ? home : given.startsWith("~/") ? join8(home, given.slice(2)) : given;
@@ -17728,7 +17726,7 @@ async function latestOnNpm(source, get = fetch) {
 
 // extension/src/launching.ts
 import { execFile as execFile3, spawn as spawnChild } from "node:child_process";
-import { userInfo as userInfo2 } from "node:os";
+import { homedir as homedir5 } from "node:os";
 var BACKGROUND_SESSION = "pirc";
 var COMMAND_TIMEOUT_MS = 5e3;
 var TMUX_MS = 5e3;
@@ -17757,7 +17755,7 @@ var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_A
 var Launching = class {
   constructor(o2 = {}) {
     this.o = o2;
-    this.home = o2.home ?? userInfo2().homedir;
+    this.home = o2.home ?? homedir5();
   }
   o;
   queue = Promise.resolve();
@@ -18092,7 +18090,7 @@ function envReport(env, command = [], rex) {
 // extension/src/pircd/carry.ts
 import { spawn as spawn2 } from "node:child_process";
 import { randomBytes as randomBytes6 } from "node:crypto";
-import { hostname as hostname3, userInfo as userInfo3 } from "node:os";
+import { homedir as homedir9, hostname as hostname3 } from "node:os";
 
 // extension/src/pane.ts
 var KEYS = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right", 7: "tab", 8: "backspace" };
@@ -18951,10 +18949,10 @@ function page(all, list) {
 
 // extension/src/agy/past.ts
 import { statSync as statSync5 } from "node:fs";
-import { homedir as homedir4 } from "node:os";
+import { homedir as homedir6 } from "node:os";
 import { join as join10 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
-var agyHome = (env = process.env) => env.ANTIGRAVITY_CLI_HOME || join10(homedir4(), ".gemini", "antigravity-cli");
+var agyHome = (env = process.env) => env.ANTIGRAVITY_CLI_HOME || join10(homedir6(), ".gemini", "antigravity-cli");
 function timeOf(s2) {
   const t2 = Date.parse(s2.replace(" ", "T").replace(/(\.\d{3})\d+/, "$1"));
   return Number.isFinite(t2) ? t2 : 0;
@@ -18995,14 +18993,14 @@ async function agyPastSessions(list, home = agyHome(), skip = () => false) {
 // extension/src/pircd/agy-find.ts
 import { spawn } from "node:child_process";
 import { existsSync as existsSync4, readFileSync as readFileSync8, readlinkSync } from "node:fs";
-import { homedir as homedir6 } from "node:os";
+import { homedir as homedir8 } from "node:os";
 import { basename as basename3, join as join12 } from "node:path";
 
 // extension/src/agy/files.ts
 import { mkdirSync as mkdirSync7, readFileSync as readFileSync7, rmSync as rmSync4, statSync as statSync6, writeFileSync as writeFileSync7 } from "node:fs";
-import { homedir as homedir5 } from "node:os";
+import { homedir as homedir7 } from "node:os";
 import { join as join11 } from "node:path";
-var STATE = join11(process.env.PLUGIN_DATA || join11(process.env.ANTIGRAVITY_CLI_HOME || join11(homedir5(), ".gemini", "antigravity-cli"), "plugin_data", "pirc"), "bridges");
+var STATE = join11(process.env.PLUGIN_DATA || join11(process.env.ANTIGRAVITY_CLI_HOME || join11(homedir7(), ".gemini", "antigravity-cli"), "plugin_data", "pirc"), "bridges");
 var agyClaim = (pid) => `agy-${pid}`;
 function running(name) {
   try {
@@ -19044,11 +19042,11 @@ async function findAgys(f2, tried) {
   for (const pid of tried.keys()) if (!seen.has(pid)) tried.delete(pid);
   return out;
 }
-function agyBridge(home = homedir6()) {
+function agyBridge(home = homedir8()) {
   const b2 = join12(home, ".gemini", "config", "plugins", "pirc", "bridge", "bridge.mjs");
   return existsSync4(b2) ? b2 : void 0;
 }
-var agyInstalled = (home = homedir6()) => agyBridge(home) !== void 0;
+var agyInstalled = (home = homedir8()) => agyBridge(home) !== void 0;
 function run2(cmd, args) {
   return new Promise((ok, no) => {
     const c2 = spawn(cmd, args, { stdio: ["ignore", "pipe", "ignore"] });
@@ -19105,7 +19103,7 @@ function systemFinder(log) {
     claimed: (pid) => running(agyClaim(pid)),
     bridge: () => agyBridge(),
     start(command, env) {
-      const c2 = spawn(command[0], command.slice(1), { env: { PATH: process.env.PATH ?? "", HOME: homedir6(), ...env }, detached: true, stdio: "ignore" });
+      const c2 = spawn(command[0], command.slice(1), { env: { PATH: process.env.PATH ?? "", HOME: homedir8(), ...env }, detached: true, stdio: "ignore" });
       c2.on("error", (e) => log(`agy bridge: ${e.message}`));
       c2.unref();
     },
@@ -20867,7 +20865,7 @@ var Carry = class {
     const machine = o2.machine;
     if (machine) {
       this.moves = new Moves({
-        relocator: new Relocator({ home: userInfo3().homedir, log: o2.log }),
+        relocator: new Relocator({ home: homedir9(), log: o2.log }),
         state: (i2, s2) => this.model.state(i2, s2),
         report: (i2) => this.current(i2)?.report,
         reports: () => [...this.pis].flatMap((p2) => p2.report ? [p2.report] : []),
@@ -21971,12 +21969,12 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.82" : "dev";
+var VERSION = true ? "0.7.1-test.88" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
   const settings = pircdSettings(config);
-  const uid = userInfo4().uid;
+  const uid = process.getuid?.() ?? -1;
   const paths = pircdPaths(config, settings);
   privateDir(paths.stateDir, uid);
   const log = fileLog(paths.stateDir);
