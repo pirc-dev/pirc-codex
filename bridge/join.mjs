@@ -1,4 +1,4 @@
-// PiRC extension-join 0.7.1-test.65. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-join 0.7.1-test.82. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -12005,7 +12005,10 @@ function configDir() {
   return join2(process.env.XDG_CONFIG_HOME || join2(homedir(), ".config"), "pirc");
 }
 function configPath() {
-  return process.env.PIRC_CONFIG || join2(configDir(), "host.json");
+  return process.env.PIRC_CONFIG || defaultConfigPath();
+}
+function defaultConfigPath() {
+  return join2(configDir(), "host.json");
 }
 function readFile(path) {
   try {

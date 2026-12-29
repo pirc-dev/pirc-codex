@@ -5338,24 +5338,24 @@ function localMessageMapper(field) {
 function usesJsonRepresentation(field) {
   return field.message.typeName == "google.protobuf.Struct" && field.parent.typeName != "google.protobuf.Value";
 }
-function wktStructToReflect(json2) {
+function wktStructToReflect(json3) {
   const struct = {
     $typeName: "google.protobuf.Struct",
     fields: {}
   };
-  if (isObject(json2)) {
-    for (const k2 of Object.keys(json2)) {
-      setOwn(struct.fields, k2, wktValueToReflect(json2[k2]));
+  if (isObject(json3)) {
+    for (const k2 of Object.keys(json3)) {
+      setOwn(struct.fields, k2, wktValueToReflect(json3[k2]));
     }
   }
   return struct;
 }
 function wktStructToLocal(val) {
-  const json2 = {};
+  const json3 = {};
   for (const k2 of Object.keys(val.fields)) {
-    setOwn(json2, k2, wktValueToLocal(val.fields[k2]));
+    setOwn(json3, k2, wktValueToLocal(val.fields[k2]));
   }
-  return json2;
+  return json3;
 }
 function wktValueToLocal(val) {
   switch (val.kind.case) {
@@ -5370,31 +5370,31 @@ function wktValueToLocal(val) {
       return val.kind.value;
   }
 }
-function wktValueToReflect(json2) {
+function wktValueToReflect(json3) {
   const value = {
     $typeName: "google.protobuf.Value",
     kind: { case: void 0 }
   };
-  switch (typeof json2) {
+  switch (typeof json3) {
     case "number":
-      value.kind = { case: "numberValue", value: json2 };
+      value.kind = { case: "numberValue", value: json3 };
       break;
     case "string":
-      value.kind = { case: "stringValue", value: json2 };
+      value.kind = { case: "stringValue", value: json3 };
       break;
     case "boolean":
-      value.kind = { case: "boolValue", value: json2 };
+      value.kind = { case: "boolValue", value: json3 };
       break;
     case "object":
-      if (json2 === null) {
+      if (json3 === null) {
         value.kind = { case: "nullValue", value: NULL_VALUE };
-      } else if (Array.isArray(json2)) {
+      } else if (Array.isArray(json3)) {
         const listValue = {
           $typeName: "google.protobuf.ListValue",
           values: []
         };
-        if (Array.isArray(json2)) {
-          for (const e of json2) {
+        if (Array.isArray(json3)) {
+          for (const e of json3) {
             listValue.values.push(wktValueToReflect(e));
           }
         }
@@ -5405,7 +5405,7 @@ function wktValueToReflect(json2) {
       } else {
         value.kind = {
           case: "structValue",
-          value: wktStructToReflect(json2)
+          value: wktStructToReflect(json3)
         };
       }
       break;
@@ -12656,7 +12656,10 @@ function configDir() {
   return join3(process.env.XDG_CONFIG_HOME || join3(homedir(), ".config"), "pirc");
 }
 function configPath() {
-  return process.env.PIRC_CONFIG || join3(configDir(), "host.json");
+  return process.env.PIRC_CONFIG || defaultConfigPath();
+}
+function defaultConfigPath() {
+  return join3(configDir(), "host.json");
 }
 var PIRCD_IDLE_MS = 6e4;
 function pircdSettings(path2 = configPath(), env = process.env) {
@@ -14836,15 +14839,17 @@ async function ancestry(run2, env, pid = process.pid) {
   return out;
 }
 var verified = /* @__PURE__ */ new Map();
-async function rexHere(env, run2, find, pid = process.pid) {
+var NOT_HERE_MS = 6e4;
+async function rexHere(env, run2, find, pid = process.pid, now = Date.now) {
   const block = env.REX_BLOCK;
   if (!block?.startsWith("block:")) return void 0;
   const rex = rexBin(env, find);
   if (!rex) return void 0;
   const given = env.REX_SERVER || void 0;
   const key4 = `${given ?? ""}\0${block}\0${pid}`;
-  let server = verified.get(key4);
-  if (server === null) return void 0;
+  const had = verified.get(key4);
+  if (typeof had === "number" && now() - had < NOT_HERE_MS) return void 0;
+  let server = typeof had === "string" ? had : void 0;
   if (server === void 0) {
     let endpoint;
     try {
@@ -14857,18 +14862,18 @@ async function rexHere(env, run2, find, pid = process.pid) {
       child = await rexChild(run2, rex, env, endpoint, block);
     } catch (e) {
       if (!/not found/i.test(e.message)) throw e;
-      verified.set(key4, null);
+      verified.set(key4, now());
       return void 0;
     }
     if (!child.pid || !(await ancestry(run2, env, pid)).has(child.pid)) {
-      verified.set(key4, null);
+      verified.set(key4, now());
       return void 0;
     }
     verified.set(key4, endpoint);
     server = endpoint;
   }
   const at3 = await rexWhere(run2, rex, env, server, block);
-  if (!at3) verified.set(key4, null);
+  if (!at3) verified.set(key4, now());
   return at3 && { server, ...at3 };
 }
 function envArgs(env) {
@@ -24860,6 +24865,215 @@ ${String(e.additionalDetails).trim()}` : message;
 // extension/src/codex/terminal.ts
 import { readFileSync as readFileSync6, readlinkSync } from "node:fs";
 import { basename as basename4 } from "node:path";
+
+// extension/src/opened.ts
+async function openedOf(env, pid) {
+  const rex = await rexHere(env, run, void 0, pid).catch(() => void 0);
+  const bin = rexBin(env);
+  if (rex && bin) return { kind: "rex", rex: bin, server: rex.server, block: rex.block, env };
+  const h2 = herdrPane(env);
+  if (h2) return { kind: "herdr", socket: h2.socket, pane: h2.paneId };
+  const tmux = onPath("tmux", env.PATH ?? "");
+  const socket = env.TMUX?.split(",")[0];
+  if (tmux && socket && env.TMUX_PANE) return { kind: "tmux", tmux, server: ["-S", socket], pane: env.TMUX_PANE, env };
+  return void 0;
+}
+
+// extension/src/pane.ts
+var SCREEN_LINES = 200;
+var SCREEN_CHARS = 16e3;
+var REX_TAIL = 64 * 1024;
+var BLOB_READS = 64;
+var HERDR_MS = 5e3;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "fish", "ksh", "mksh", "tcsh", "csh", "nu", "elvish", "xonsh", "login"]);
+function isShell(name) {
+  if (!name) return false;
+  return SHELLS.has(name.replace(/^-/, "").split("/").pop());
+}
+var Refused2 = class extends Error {
+};
+var GONE2 = "the pane has gone";
+var AT_SHELL = "the agent is no longer running there: its terminal is back at a shell, where keys would run as commands";
+function screenText(raw) {
+  const lines = raw.replace(/\r\n?/g, "\n").replace(new RegExp("[^\\P{Cc}\\n\\t]|\\p{Cf}", "gu"), "").split("\n").map((l2) => l2.trimEnd());
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  let out = lines.slice(-SCREEN_LINES).join("\n");
+  if (out.length > SCREEN_CHARS) out = out.slice(out.length - SCREEN_CHARS);
+  return out;
+}
+var NOT_THERE = /not.?found|no such|unknown pane|can't find|no server running|no current target|error connecting to/i;
+var BYTES = { enter: "\r", escape: "\x1B", up: "\x1B[A", down: "\x1B[B", left: "\x1B[D", right: "\x1B[C", tab: "	", backspace: "\x7F" };
+var TMUX = { enter: "Enter", escape: "Escape", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "BSpace" };
+var HERDR = { enter: "enter", escape: "esc", up: "up", down: "down", left: "left", right: "right", tab: "tab", backspace: "backspace" };
+function hexBytes(t2) {
+  return [...Buffer.from(t2, "utf8")].map((b2) => b2.toString(16).padStart(2, "0"));
+}
+function json2(out) {
+  return JSON.parse(out);
+}
+function paneOf(o2, run2) {
+  switch (o2.kind) {
+    case "rex":
+      return rexPane(o2, run2);
+    case "tmux":
+      return tmuxPane(o2, run2);
+    case "herdr":
+      return herdrPane2(o2);
+  }
+}
+function rexPane(o2, run2) {
+  const at3 = [...rexServer(o2.server)];
+  const call = async (method, args) => json2(await run2(o2.rex, [...at3, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
+  const process2 = () => call("process");
+  const write = async (data) => {
+    let p2;
+    try {
+      p2 = await process2();
+    } catch (e) {
+      throw NOT_THERE.test(e.message) ? new Refused2(GONE2) : e;
+    }
+    if (p2.last_exit) throw new Refused2("the agent has ended");
+    if (isShell(p2.foreground?.argv0 ?? p2.foreground?.name)) throw new Refused2(AT_SHELL);
+    await run2(o2.rex, [...at3, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
+  };
+  return {
+    async read() {
+      let text;
+      try {
+        const f2 = await call("format", { trim: true, max_bytes: REX_TAIL });
+        text = f2.content;
+        if (f2.id !== void 0 && f2.eof !== true && f2.total !== void 0 && f2.total > REX_TAIL) {
+          const parts = [];
+          let at4 = f2.total - REX_TAIL;
+          for (let n3 = 0; n3 < BLOB_READS && at4 < f2.total; n3++) {
+            const b2 = await call("blob_read", { id: f2.id, offset: at4, max_bytes: f2.total - at4 });
+            if (!b2.data) break;
+            parts.push(b2.data);
+            at4 += Buffer.byteLength(b2.data, "utf8");
+            if (b2.eof) break;
+          }
+          const tail2 = parts.join("");
+          text = tail2.slice(tail2.indexOf("\n") + 1);
+        }
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const p2 = await process2();
+      return { screen: screenText(text), ended: !!p2.last_exit };
+    },
+    key: (k2) => write(BYTES[k2]),
+    text: (t2, enter) => write(enter ? `${t2}\r` : t2)
+  };
+}
+function tmuxPane(o2, run2) {
+  const t2 = (args) => run2(o2.tmux, [...o2.server, ...args], o2.env);
+  const FORMAT = "#{pane_id} #{pane_pid} #{pid} #{pane_dead} #{pane_current_command}";
+  const state = async () => {
+    let out;
+    try {
+      out = (await t2(["display-message", "-p", "-t", o2.pane, FORMAT])).trim();
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const [id, panePid, serverPid, dead, ...command] = out.split(" ");
+    if (id !== o2.pane) return void 0;
+    return { id, who: `${panePid} ${serverPid}`, dead: dead === "1", command: command.join(" ") };
+  };
+  let was = o2.who;
+  const now = async () => {
+    const s2 = await state();
+    if (!s2) return void 0;
+    was ??= s2.who;
+    return s2.who === was ? s2 : void 0;
+  };
+  const ready = async () => {
+    const s2 = await now();
+    if (!s2) throw new Refused2(GONE2);
+    if (s2.dead) throw new Refused2("the agent has ended");
+    if (isShell(s2.command)) throw new Refused2(AT_SHELL);
+  };
+  return {
+    async read() {
+      const s2 = await now();
+      if (!s2) return void 0;
+      const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
+      return { screen: screenText(screen), ended: s2.dead };
+    },
+    async key(k2) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, TMUX[k2]]);
+    },
+    async text(x2, enter) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, "-H", ...hexBytes(x2)]);
+      if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
+    }
+  };
+}
+function herdrPane2(o2) {
+  const ask = async (method, params) => {
+    const h2 = herdrSession(o2.socket);
+    const timer = setTimeout(() => h2.close(), HERDR_MS);
+    try {
+      return await h2.ask(method, params);
+    } finally {
+      clearTimeout(timer);
+      h2.close();
+    }
+  };
+  const terminal = async () => {
+    let r2;
+    try {
+      r2 = await ask("pane.get", { pane_id: o2.pane });
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const pane = r2.pane ?? r2;
+    return pane.pane_id === void 0 || pane.pane_id === o2.pane ? pane.terminal_id ?? "" : void 0;
+  };
+  let was = o2.terminal;
+  const same3 = async () => {
+    const is = await terminal();
+    if (is === void 0) return false;
+    was ??= is;
+    return is === was;
+  };
+  const ready = async () => {
+    if (!await same3()) throw new Refused2(GONE2);
+    const r2 = await ask("pane.process_info", { pane_id: o2.pane });
+    const info = r2.process_info ?? r2;
+    const front = info.foreground_processes ?? [];
+    if (front.length && front.every((p2) => isShell(p2.argv0 ?? p2.name))) throw new Refused2(AT_SHELL);
+  };
+  return {
+    async read() {
+      if (!await same3()) return void 0;
+      let r2;
+      try {
+        r2 = await ask("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const text = r2.read?.text ?? "";
+      return { screen: screenText(text), ended: false };
+    },
+    async key(k2) {
+      await ready();
+      await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR[k2]] });
+    },
+    async text(x2, enter) {
+      await ready();
+      await ask("pane.send_text", { pane_id: o2.pane, text: x2 });
+      if (enter) await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR.enter] });
+    }
+  };
+}
+
+// extension/src/codex/terminal.ts
 var PLACE_KEYS = ["TMUX", "TMUX_PANE", "TMUX_TMPDIR", "REX_BLOCK", "REX_SERVER", "REX_SESSION", "REX_BIN_DIR", "HERDR_ENV", "HERDR_PANE_ID", "HERDR_SOCKET_PATH"];
 var HEADLESS = /* @__PURE__ */ new Set(["exec", "e", "app-server", "mcp", "mcp-server", "login", "logout", "apply", "a", "sandbox", "debug", "completion", "cloud", "features", "help", "proto", "responses-api-proxy", "stdio-to-uds", "generate-ts", "generate-json-schema"]);
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24875,11 +25089,28 @@ function terminals(procs) {
   const pids = new Set(out.map((p2) => p2.pid));
   return out.filter((p2) => !pids.has(p2.ppid));
 }
-function terminalOf(thread, folder2, ts) {
+function candidates(thread, folder2, ts) {
   const named2 = ts.filter((t2) => t2.args.includes(thread));
-  if (named2.length) return named2.length === 1 ? named2[0] : void 0;
-  const here = ts.filter((t2) => t2.cwd === folder2 && !t2.args.some((a2) => UUID.test(a2)));
-  return here.length === 1 ? here[0] : void 0;
+  if (named2.length) return named2;
+  return ts.filter((t2) => t2.cwd === folder2 && !t2.args.some((a2) => UUID.test(a2)));
+}
+var squash = (t2) => t2.replace(/[\s*`_#>•│|─›❯-]/g, "");
+var SAID_MIN = 16;
+var SAID_PART = 48;
+function shownOn(said, screens) {
+  const shown = screens.map((x2) => x2 === void 0 ? void 0 : squash(x2));
+  let found;
+  for (const text of said) {
+    const t2 = squash(text);
+    if (t2.length < SAID_MIN) continue;
+    for (const part of /* @__PURE__ */ new Set([t2.slice(0, SAID_PART), t2.slice(-SAID_PART)])) {
+      const on = shown.flatMap((x2, i2) => x2?.includes(part) ? [i2] : []);
+      if (on.length !== 1) continue;
+      if (found !== void 0 && found !== on[0]) return void 0;
+      found = on[0];
+    }
+  }
+  return found;
 }
 function placeVars(line2) {
   const out = {};
@@ -24927,24 +25158,34 @@ var look = {
       return {};
     }
   },
-  place: (env, pid) => detectPlace(env, void 0, pid)
+  place: (env, pid) => detectPlace(env, void 0, pid),
+  async screen(env, pid) {
+    const o2 = await openedOf(env, pid).catch(() => void 0);
+    return o2 ? (await paneOf(o2, runTool).read().catch(() => void 0))?.screen : void 0;
+  }
 };
-async function codexPlace(thread, folder2, l2 = look) {
+async function codexPlace(thread, folder2, l2 = look, said = () => []) {
   const procs = [];
   for (const line2 of (await l2.run("ps", ["-A", "-ww", "-o", "pid=,ppid=,args="], process.env)).split("\n")) {
     const m2 = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line2);
     if (m2) procs.push({ pid: Number(m2[1]), ppid: Number(m2[2]), args: m2[3].trim().split(/\s+/) });
   }
-  const ts = await Promise.all(terminals(procs).map(async (t3) => ({ ...t3, cwd: await l2.cwd(t3.pid) })));
-  const t2 = terminalOf(thread, folder2, ts);
-  if (!t2) return void 0;
-  const env = { ...process.env };
-  for (const k2 of PLACE_KEYS) delete env[k2];
-  return l2.place({ ...env, ...await l2.env(t2.pid) }, t2.pid);
+  const ts = await Promise.all(terminals(procs).map(async (t2) => ({ ...t2, cwd: await l2.cwd(t2.pid) })));
+  const c2 = candidates(thread, folder2, ts);
+  if (!c2.length) return void 0;
+  const base = { ...process.env };
+  for (const k2 of PLACE_KEYS) delete base[k2];
+  const envs = await Promise.all(c2.map(async (t2) => ({ ...base, ...await l2.env(t2.pid) })));
+  let i2 = 0;
+  if (c2.length > 1) {
+    const texts = said();
+    i2 = texts.length ? shownOn(texts, await Promise.all(c2.map((t2, j2) => l2.screen(envs[j2], t2.pid).catch(() => void 0)))) : void 0;
+  }
+  return i2 === void 0 ? void 0 : l2.place(envs[i2], c2[i2].pid);
 }
 
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.7.1-test.65" : "dev";
+var VERSION = true ? "0.7.1-test.82" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join11(homedir4(), ".codex");
 var MARKS = join11(dirname7(configPath()), "codex-sessions");
@@ -25102,6 +25343,12 @@ async function bridge(thread) {
     }
   );
   let codex;
+  const said = [];
+  const say = (text) => {
+    if (!text?.trim()) return;
+    said.push(text);
+    if (said.length > 4) said.shift();
+  };
   let places;
   let models = [];
   let model;
@@ -25217,8 +25464,10 @@ async function bridge(thread) {
       for (const item of t3.items ?? []) {
         if (item.type === "userMessage") {
           const text = textOf2(item.content);
+          say(text);
           if (text) s2.history.user(text);
         } else if (item.type === "agentMessage") {
+          say(item.text);
           if (item.text) s2.history.assistant(item.text);
         } else {
           const call = tool(item);
@@ -25415,6 +25664,7 @@ async function bridge(thread) {
     if (p2.threadId !== void 0 && !family.has(p2.threadId)) {
       return;
     }
+    if (m2.method === "item/completed" && p2.threadId === thread) say(p2.item?.type === "userMessage" ? textOf2(p2.item.content) : p2.item?.type === "agentMessage" ? p2.item.text : void 0);
     try {
       if (p2.threadId !== void 0 && p2.threadId !== thread) {
         noteChild(p2.item);
@@ -25520,7 +25770,7 @@ async function bridge(thread) {
     const p2 = new PlaceTracker(
       () => codex?.placeChanged(),
       (e) => s2.log(`where the terminal is: ${e.message ?? e}`),
-      () => codexPlace(thread, folder2)
+      () => codexPlace(thread, folder2, void 0, () => said)
     );
     places = p2;
     await p2.refresh();

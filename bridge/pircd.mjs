@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.65. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.82. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -3721,8 +3721,8 @@ var require_websocket_server = __commonJS({
 });
 
 // extension/src/pircd-cli.ts
-import { spawn as spawn2 } from "node:child_process";
-import { existsSync as existsSync5, realpathSync as realpathSync4, statSync as statSync8 } from "node:fs";
+import { spawn as spawn3 } from "node:child_process";
+import { existsSync as existsSync6, realpathSync as realpathSync4, statSync as statSync10 } from "node:fs";
 import { userInfo as userInfo4 } from "node:os";
 
 // extension/src/account.ts
@@ -13665,8 +13665,8 @@ function pircdPaths(configPath2, settings = {}, p2 = thisPlatform()) {
   if (settings.socketDir) socketBase = settings.socketDir;
   else if (p2.platform === "darwin") socketBase = join2(p2.darwinTemp(), "pirc");
   else {
-    const run2 = `/run/user/${p2.uid}`;
-    socketBase = p2.ownsDir(run2, p2.uid) ? join2(run2, "pirc") : `/tmp/pirc-${p2.uid}`;
+    const run3 = `/run/user/${p2.uid}`;
+    socketBase = p2.ownsDir(run3, p2.uid) ? join2(run3, "pirc") : `/tmp/pirc-${p2.uid}`;
   }
   let stateBase;
   if (settings.stateDir) stateBase = settings.stateDir;
@@ -13823,7 +13823,10 @@ function configDir() {
   return join3(process.env.XDG_CONFIG_HOME || join3(homedir(), ".config"), "pirc");
 }
 function configPath() {
-  return process.env.PIRC_CONFIG || join3(configDir(), "host.json");
+  return process.env.PIRC_CONFIG || defaultConfigPath();
+}
+function defaultConfigPath() {
+  return join3(configDir(), "host.json");
 }
 var PIRCD_IDLE_MS = 6e4;
 function pircdSettings(path2 = configPath(), env = process.env) {
@@ -16043,11 +16046,11 @@ var ModelHost = class _ModelHost {
         const q2 = this.history.get(k2.value.id);
         if (!q2 || q2.adapter !== a2) return;
         this.history.delete(k2.value.id);
-        const page = k2.value.page ?? { $typeName: "pirc.v2alpha1.Page", upto: "", entries: [], more: false };
-        if (q2.done) return q2.done(page.entries.length ? page : void 0);
+        const page2 = k2.value.page ?? { $typeName: "pirc.v2alpha1.Page", upto: "", entries: [], more: false };
+        if (q2.done) return q2.done(page2.entries.length ? page2 : void 0);
         if (!q2.c) return;
-        if (!page.entries.length) return this.reject(q2.c, q2.clientSeq, q2.key, GONE2, "the agent no longer has that entry");
-        return this.reply(q2.c, q2.clientSeq, q2.key, { case: "older", value: this.fit(page) });
+        if (!page2.entries.length) return this.reject(q2.c, q2.clientSeq, q2.key, GONE2, "the agent no longer has that entry");
+        return this.reply(q2.c, q2.clientSeq, q2.key, { case: "older", value: this.fit(page2) });
       }
     }
   }
@@ -16301,6 +16304,8 @@ var ModelHost = class _ModelHost {
   pastSessions(list) {
     return new Promise((done) => {
       for (const [a2, m2] of this.manifests) if (m2.agent?.id === list.agent && this.adapters.get(a2.instance) === a2) return this.askPast(a2, list, done);
+      const saved = this.o.listSaved?.(list);
+      if (saved) return void saved.then(done);
       if (!this.o.catalogue?.(list.agent)) return done(rejection(NOT_OFFERED, `${list.agent}'s past sessions are listed only while one of its sessions runs`));
       const timer = setTimeout(() => {
         const w3 = this.cataloguing.get(list.agent);
@@ -16971,7 +16976,7 @@ var Hosted = class _Hosted {
   /** The account in `dir`, read and checked; throws, saying what is wrong. */
   static async open(dir, sink, opts = {}) {
     const [e2e, noise2] = await Promise.all([load(), load2()]);
-    const before = folderIdentity(dir);
+    const before2 = folderIdentity(dir);
     const info = readInfo(dir);
     const keys = keysOf(readSecrets(dir), (secret) => {
       const k2 = noise2.staticKey(secret);
@@ -16980,7 +16985,7 @@ var Hosted = class _Hosted {
       return pub;
     });
     const h2 = new _Hosted(e2e, noise2, info, keys, dir, sink, opts.rescanMs ?? RESCAN_MS);
-    if (before === void 0 || h2.lists.identity !== before) {
+    if (before2 === void 0 || h2.lists.identity !== before2) {
       h2.staticKey.dispose();
       throw new Error("the account folder changed while it was read; /pirc reconnect");
     }
@@ -17527,44 +17532,44 @@ function rexServer(server) {
 function json(out) {
   return JSON.parse(out);
 }
-async function rexEndpoint(run2, rex, env, server) {
-  const w2 = json(await run2(rex, [...rexServer(server), "whoami", "--json"], env));
+async function rexEndpoint(run3, rex, env, server) {
+  const w2 = json(await run3(rex, [...rexServer(server), "whoami", "--json"], env));
   if (!w2.endpoint) throw new Error("Rex did not say where its server is");
   return w2.endpoint;
 }
-async function rexChild(run2, rex, env, server, block) {
-  const p2 = json(await run2(rex, [...rexServer(server), "block", "call", "-b", block, "process"], env));
+async function rexChild(run3, rex, env, server, block) {
+  const p2 = json(await run3(rex, [...rexServer(server), "block", "call", "-b", block, "process"], env));
   return { pid: p2.child?.pid, exit: p2.last_exit ? { code: p2.last_exit.exit_code ?? -1, error: p2.last_exit.error } : void 0 };
 }
 function envArgs(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["--env", `${k2}=${v2}`]);
 }
-async function rexNewTab(run2, rex, env, server, near, o2) {
+async function rexNewTab(run3, rex, env, server, near, o2) {
   const made = json(
-    await run2(rex, [...rexServer(server), "window", "new", "-s", near, "--shell=none", "--focus=false", "-c", o2.cwd, ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
+    await run3(rex, [...rexServer(server), "window", "new", "-s", near, "--shell=none", "--focus=false", "-c", o2.cwd, ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
   );
   const block = made.block_ids?.[0];
   if (!block) throw new Error("Rex did not say which block it opened");
-  if (o2.name && made.window_id) await run2(rex, [...rexServer(server), "window", "rename", "--", made.window_id, o2.name], env);
+  if (o2.name && made.window_id) await run3(rex, [...rexServer(server), "window", "rename", "--", made.window_id, o2.name], env);
   return block;
 }
-async function rexBackground(run2, rex, env, named2, o2) {
-  const server = await rexEndpoint(run2, rex, env, named2);
-  const { sessions = [] } = json(await run2(rex, [...rexServer(server), "ls", "--json"], env));
+async function rexBackground(run3, rex, env, named2, o2) {
+  const server = await rexEndpoint(run3, rex, env, named2);
+  const { sessions = [] } = json(await run3(rex, [...rexServer(server), "ls", "--json"], env));
   const there = sessions.find((s2) => s2.label === REX_BACKGROUND && s2.session_id);
-  if (there) return { block: await rexNewTab(run2, rex, env, server, there.session_id, o2), server };
+  if (there) return { block: await rexNewTab(run3, rex, env, server, there.session_id, o2), server };
   const made = json(
-    await run2(rex, [...rexServer(server), "new", REX_BACKGROUND, "--shell=none", "-c", o2.cwd, ...o2.name ? [`--window=${o2.name}`] : [], ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
+    await run3(rex, [...rexServer(server), "new", REX_BACKGROUND, "--shell=none", "-c", o2.cwd, ...o2.name ? [`--window=${o2.name}`] : [], ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
   );
   const block = made.initial_windows?.[0]?.block_ids?.[0];
   if (!block) throw new Error("Rex did not say which block it opened");
   return { block, server };
 }
-async function rexStarted(run2, rex, env, server, block, wait) {
+async function rexStarted(run3, rex, env, server, block, wait) {
   await wait();
   let state;
   try {
-    state = await rexChild(run2, rex, env, server, block);
+    state = await rexChild(run3, rex, env, server, block);
   } catch {
     state = {};
   }
@@ -17797,8 +17802,8 @@ var Launching = class {
     const key2 = this.rexKey(rex, r2);
     const known = this.rexUp.get(key2);
     if (known?.asking) return known.asking;
-    const run2 = this.o.run ?? runTool;
-    const asking = run2(rex, [...rexServer(r2?.rexServer), "whoami", "--json"], this.toolEnv(r2)).then(() => true, () => false).then((up) => {
+    const run3 = this.o.run ?? runTool;
+    const asking = run3(rex, [...rexServer(r2?.rexServer), "whoami", "--json"], this.toolEnv(r2)).then(() => true, () => false).then((up) => {
       this.rexUp.set(key2, { at: Date.now(), up });
       if (known && known.up !== up) this.o.onChange?.();
       return up;
@@ -17910,52 +17915,52 @@ var Launching = class {
   // A new tab in the pi's Rex session, found from its block, wherever the
   // block is now, left in the background.
   async rexBeside(at2, cwd, command, env, name, r2) {
-    const run2 = this.o.run ?? runTool;
+    const run3 = this.o.run ?? runTool;
     const e = this.toolEnv(r2);
     const rex = this.rexCommand(r2);
     if (!rex) throw new Error("Rex's command is not on the PATH of the pi in Rex");
-    const block = await rexNewTab(run2, rex, e, at2.server, at2.block, { cwd, command, env, name });
-    await rexStarted(run2, rex, e, at2.server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    const block = await rexNewTab(run3, rex, e, at2.server, at2.block, { cwd, command, env, name });
+    await rexStarted(run3, rex, e, at2.server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
     return { kind: "rex", rex, server: at2.server, block, env: e };
   }
   // A tab in the background session "pirc" on the Rex server that
   // answers, made if missing.
   async rexBackground(rex, cwd, command, env, name, r2) {
-    const run2 = this.o.run ?? runTool;
+    const run3 = this.o.run ?? runTool;
     const e = this.toolEnv(r2);
-    const { block, server } = await rexBackground(run2, rex, e, r2.rexServer, { cwd, command, env, name });
+    const { block, server } = await rexBackground(run3, rex, e, r2.rexServer, { cwd, command, env, name });
     if (!this.toldRex) {
       this.toldRex = true;
       this.o.log?.(`new agents open in Rex session ${REX_BACKGROUND}: Rex shows it among its sessions`);
     }
-    await rexStarted(run2, rex, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    await rexStarted(run3, rex, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
     return { kind: "rex", rex, server, block, env: e };
   }
   // A new window after the pi's, in its tmux session and server.
   async tmux(server, pane, cwd, command, env, name, r2) {
-    const run2 = this.o.run ?? runTool;
+    const run3 = this.o.run ?? runTool;
     const e = this.toolEnv(r2);
     const tmux = this.find("tmux", e.PATH) ?? "tmux";
-    const window2 = (await run2(tmux, [...server, "display-message", "-p", "-t", pane, "#{window_id}"], e)).trim();
+    const window2 = (await run3(tmux, [...server, "display-message", "-p", "-t", pane, "#{window_id}"], e)).trim();
     if (!window2) throw new Error("tmux did not say which window pi is in");
-    const opened = tmuxOpened(await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e));
+    const opened = tmuxOpened(await run3(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e));
     await this.started(tmux, server, opened.pane, e);
     return opened.pane ? { kind: "tmux", tmux, server, ...opened, env: e } : void 0;
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
   async background(tmux, cwd, command, env, name, r2) {
-    const run2 = this.o.run ?? runTool;
+    const run3 = this.o.run ?? runTool;
     const e = this.toolEnv(r2);
     const target = `=${BACKGROUND_SESSION}`;
     let exists = true;
     try {
-      await run2(tmux, ["has-session", "-t", target], e);
+      await run3(tmux, ["has-session", "-t", target], e);
     } catch {
       exists = false;
     }
     const opened = tmuxOpened(
-      exists ? await run2(tmux, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e) : await run2(tmux, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)
+      exists ? await run3(tmux, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e) : await run3(tmux, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)
     );
     if (!this.toldBackground) {
       this.toldBackground = true;
@@ -17967,11 +17972,11 @@ var Launching = class {
   // A pi that does not start closes its window, or leaves it dead.
   async started(tmux, server, pane, e) {
     if (!pane) return;
-    const run2 = this.o.run ?? runTool;
+    const run3 = this.o.run ?? runTool;
     await (this.o.wait ?? sleep)(STARTED_MS);
     let dead;
     try {
-      const [id, ...rest] = (await run2(tmux, [...server, "display-message", "-p", "-t", pane, "#{pane_id} #{pane_dead} #{pane_dead_status}"], e)).trim().split(" ");
+      const [id, ...rest] = (await run3(tmux, [...server, "display-message", "-p", "-t", pane, "#{pane_id} #{pane_dead} #{pane_dead_status}"], e)).trim().split(" ");
       dead = id === pane ? rest.join(" ") : "1";
     } catch {
       dead = "1";
@@ -18003,13 +18008,13 @@ var Launching = class {
   command(s2, r2, req) {
     const group = r2.rex ? { kind: "rex", server: r2.rex.server, session: r2.rex.session, sessionId: r2.rex.sessionId, block: r2.rex.block, window: r2.rex.window } : r2.tmux ? { kind: "tmux", socket: r2.tmux.socket, session: r2.tmux.session, window: r2.tmux.window } : r2.herdr ? { kind: "herdr", socket: r2.herdr.socket, workspace: r2.herdr.workspace } : null;
     const input = JSON.stringify({ v: 1, cwd: req.cwd, command: r2.command, env: req.env, name: req.name, group }) + "\n";
-    const spawn3 = this.o.spawn ?? spawnChild;
+    const spawn4 = this.o.spawn ?? spawnChild;
     const env = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.home };
     for (const k2 of ["USER", "LANG", "TMPDIR", "PIRC_CONFIG"]) if (process.env[k2]) env[k2] = process.env[k2];
     return new Promise((resolve3, reject2) => {
       let child;
       try {
-        child = spawn3(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
+        child = spawn4(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
       } catch (e) {
         return reject2(new Error(`the launch command could not be run: ${e.message}`));
       }
@@ -18085,9 +18090,9 @@ function envReport(env, command = [], rex) {
 }
 
 // extension/src/pircd/carry.ts
-import { spawn } from "node:child_process";
+import { spawn as spawn2 } from "node:child_process";
 import { randomBytes as randomBytes6 } from "node:crypto";
-import { hostname as hostname2, userInfo as userInfo3 } from "node:os";
+import { hostname as hostname3, userInfo as userInfo3 } from "node:os";
 
 // extension/src/pane.ts
 var KEYS = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right", 7: "tab", 8: "backspace" };
@@ -18126,19 +18131,19 @@ function hexBytes(t2) {
 function json2(out) {
   return JSON.parse(out);
 }
-function paneOf(o2, run2) {
+function paneOf(o2, run3) {
   switch (o2.kind) {
     case "rex":
-      return rexPane(o2, run2);
+      return rexPane(o2, run3);
     case "tmux":
-      return tmuxPane(o2, run2);
+      return tmuxPane(o2, run3);
     case "herdr":
       return herdrPane2(o2);
   }
 }
-function rexPane(o2, run2) {
+function rexPane(o2, run3) {
   const at2 = [...rexServer(o2.server)];
-  const call = async (method, args) => json2(await run2(o2.rex, [...at2, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
+  const call = async (method, args) => json2(await run3(o2.rex, [...at2, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
   const process2 = () => call("process");
   const write = async (data) => {
     let p2;
@@ -18149,7 +18154,7 @@ function rexPane(o2, run2) {
     }
     if (p2.last_exit) throw new Refused("the agent has ended");
     if (isShell(p2.foreground?.argv0 ?? p2.foreground?.name)) throw new Refused(AT_SHELL);
-    await run2(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
+    await run3(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
   };
   return {
     async read() {
@@ -18181,8 +18186,8 @@ function rexPane(o2, run2) {
     text: (t2, enter) => write(enter ? `${t2}\r` : t2)
   };
 }
-function tmuxPane(o2, run2) {
-  const t2 = (args) => run2(o2.tmux, [...o2.server, ...args], o2.env);
+function tmuxPane(o2, run3) {
+  const t2 = (args) => run3(o2.tmux, [...o2.server, ...args], o2.env);
   const FORMAT = "#{pane_id} #{pane_pid} #{pid} #{pane_dead} #{pane_current_command}";
   const state = async () => {
     let out;
@@ -18492,14 +18497,631 @@ var PendingLaunches = class {
   }
 };
 
-// extension/src/pircd/builds.ts
-import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync3, mkdirSync as mkdirSync7, readdirSync as readdirSync4, readFileSync as readFileSync6, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync4, statSync as statSync5 } from "node:fs";
+// extension/src/pircd/machine.ts
+import { existsSync as existsSync3, readFileSync as readFileSync6, realpathSync as realpathSync2, renameSync as renameSync5, writeFileSync as writeFileSync6 } from "node:fs";
+import { hostname as hostname2 } from "node:os";
 import { dirname as dirname5, join as join9 } from "node:path";
+import { pathToFileURL } from "node:url";
+
+// extension/src/pi/commands.ts
+var BUILTINS = [
+  { name: "settings", description: "Open settings menu" },
+  { name: "model", description: "Select model", argumentHint: "<provider/model>", setting: "model" },
+  { name: "tree", description: "Navigate session tree (switch branches)", action: "navigate" },
+  { name: "thinking", description: "Set thinking level", argumentHint: "<level>", setting: "effort" },
+  { name: "scoped-models", description: "Enable/disable models for Ctrl+P cycling" },
+  { name: "export", description: "Export session (HTML default, or specify path: .html/.jsonl)", argumentHint: "<path>", action: "pi/export" },
+  { name: "import", description: "Import a JSONL session, preserving its ID and working directory" },
+  { name: "share", description: "Share session via a Radius artifact or a GitHub gist" },
+  { name: "bug", description: "Report a bug to the Pi developers" },
+  { name: "copy", description: "Copy last agent message to clipboard", action: "copy" },
+  { name: "name", description: "Set session display name", argumentHint: "<name>", action: "rename" },
+  { name: "session", description: "Show session info and stats", action: "pi/session" },
+  { name: "changelog", description: "Show changelog entries" },
+  { name: "hotkeys", description: "Show all keyboard shortcuts" },
+  { name: "fork", description: "Create a new fork from a previous user message", action: "fork" },
+  { name: "clone", description: "Duplicate the current session at the current position", action: "clone" },
+  { name: "trust", description: "Save project trust decision for future sessions" },
+  { name: "login", description: "Configure provider authentication" },
+  { name: "logout", description: "Remove provider authentication" },
+  { name: "new", description: "Start a new session", action: "clear" },
+  { name: "compact", description: "Manually compact the session context", argumentHint: "<instructions>", action: "compact" },
+  { name: "resume", description: "Resume another session", action: "resume" },
+  { name: "reload", description: "Reload keybindings, extensions, skills, prompts, themes, and context files", action: "pi/reload" },
+  { name: "quit", description: "Quit pi", action: "quit" }
+];
+var BUILTIN_COMMANDS = new Set(BUILTINS.map((b2) => b2.name));
+
+// extension/src/toolimages.ts
+var TOOL_IMAGE_BYTES = 2 * 1024 * 1024;
+
+// extension/src/fit.ts
+var clip = (s2, max) => s2.length <= max ? s2 : s2.slice(0, max) + `
+[\u2026 ${s2.length - max} more characters not sent]`;
+function fitItem(item, budget) {
+  let size = toBinary(ConversationItemSchema, item).length;
+  if (size <= budget) return item;
+  const b2 = item.body;
+  if ((b2.case === "userMessage" || b2.case === "toolResult" || b2.case === "extensionMessage") && b2.value.images.some((i2) => i2.data.length > 0)) {
+    for (const i2 of b2.value.images) i2.data = new Uint8Array();
+    size = toBinary(ConversationItemSchema, item).length;
+  }
+  for (let round = 0; size > budget && round < 8; round++) {
+    const cut = (t2) => clip(t2, Math.max(64, Math.floor(t2.length * budget / size / 2)));
+    switch (b2.case) {
+      case "userMessage":
+        b2.value.text = cut(b2.value.text);
+        break;
+      case "assistantMessage":
+        for (const c2 of b2.value.content) if (typeof c2.body.value === "string") c2.body.value = cut(c2.body.value);
+        break;
+      case "toolCall":
+        b2.value.argumentsJson = cut(b2.value.argumentsJson);
+        break;
+      case "toolResult":
+        b2.value.text = cut(b2.value.text);
+        b2.value.diff = cut(b2.value.diff);
+        break;
+      case "compaction":
+      case "branchSummary":
+        b2.value.summary = cut(b2.value.summary);
+        break;
+      case "extensionMessage":
+        b2.value.text = cut(b2.value.text);
+        break;
+    }
+    size = toBinary(ConversationItemSchema, item).length;
+  }
+  return item;
+}
+function fitting(items, budget, build) {
+  let kept = items;
+  let m2 = build(kept);
+  while (kept.length > 0 && toBinary(SessionMessageSchema, m2).length > budget) {
+    kept = kept.slice(Math.max(1, Math.floor(kept.length / 8)));
+    m2 = build(kept);
+  }
+  return m2;
+}
+
+// extension/src/convert.ts
+var MAX_TEXT = 256 * 1024;
+var STOP = {
+  stop: 1 /* STOP */,
+  length: 2 /* LENGTH */,
+  toolUse: 3 /* TOOL_USE */,
+  aborted: 4 /* ABORTED */,
+  error: 5 /* ERROR */,
+  deferred: 6 /* DEFERRED */
+};
+var SKILL = /^<skill name="([^"]+)" location="[^"]+">\n[\s\S]*?\n<\/skill>(?:\n\n([\s\S]+))?$/;
+function promptText(text) {
+  const m2 = SKILL.exec(text);
+  return m2 ? m2[2]?.trim() || `/skill:${m2[1]}` : text;
+}
+var FIRST_CHARS = 120;
+function firstLine(text) {
+  const line = (text.split("\n").find((l2) => l2.trim()) ?? "").trim();
+  return line.length > FIRST_CHARS ? `${line.slice(0, FIRST_CHARS - 1)}\u2026` : line;
+}
+
+// extension/src/live.ts
+var ORIGIN = {
+  startup: 1 /* STARTUP */,
+  reload: 5 /* RELOAD */,
+  new: 2 /* NEW */,
+  resume: 3 /* RESUME */,
+  fork: 4 /* FORK */
+};
+var PROMPT_ECHO_MS = 10 * 6e4;
+var LEVEL2 = { info: 1 /* INFO */, warning: 2 /* WARNING */, error: 3 /* ERROR */ };
+var LAUNCHER_REQUESTS = ["launch", "checkFolder", "listPastSessions"];
+var SOURCE = {
+  extension: 1 /* EXTENSION */,
+  prompt: 2 /* PROMPT */,
+  skill: 3 /* SKILL */
+};
+function pastSessionsReply(requestId, all, current, budget) {
+  const shown2 = all.filter((s2) => s2.path !== current).map((s2) => ({
+    path: s2.path,
+    sessionId: s2.id,
+    cwd: s2.cwd,
+    name: s2.name ?? "",
+    firstPrompt: firstLine(promptText(s2.firstMessage)),
+    createdAt: timestampFromDate(s2.created),
+    modifiedAt: timestampFromDate(s2.modified),
+    messageCount: s2.messageCount
+  }));
+  return fitting(shown2.slice().reverse(), budget, (kept) => create(SessionMessageSchema, {
+    body: { case: "pastSessions", value: { requestId, sessions: kept.slice().reverse(), truncated: kept.length < shown2.length } }
+  }));
+}
+
+// extension/src/pircd/machine.ts
+var KEPT = 256;
+var LAUNCHES_FILE = "launches.json";
+var KEPT_MS = 10 * 6e4;
+var LAUNCH_COUNTS_MS = 3e4;
+var PI_PACKAGE = "@earendil-works/pi-coding-agent";
+var Machine = class {
+  constructor(o2) {
+    this.o = o2;
+    this.sessionId = `pircd-${o2.instanceId}`;
+    this.load();
+  }
+  o;
+  // Its own session's ID: fixed for its instance.
+  sessionId;
+  answers = /* @__PURE__ */ new Map();
+  seq = 0;
+  // Told when its announcement changed by itself (a Rex server answering
+  // or not), by whoever announces it.
+  onChange;
+  /** A pi's report came. */
+  reported(pi, r2) {
+    pi.report = r2;
+    pi.reportedAt = ++this.seq;
+  }
+  /** Whether its own session is announced now. */
+  get announcing() {
+    return this.o.launcher();
+  }
+  /** Its own session's announcement. */
+  announcement(newest) {
+    const d2 = this.o.launching.describe(this.o.setting(), this.alone(newest));
+    return create(SessionAnnouncementSchema, {
+      hostname: hostname2(),
+      extensionVersion: this.o.version,
+      requests: LAUNCHER_REQUESTS.map(requestName),
+      startsAgents: true,
+      launcher: d2.name,
+      launcherLabel: d2.name ? d2.label : "",
+      launcherDescription: d2.name ? d2.description : "",
+      launcherUnavailable: d2.unavailable ?? "",
+      updateAvailable: this.o.updateAvailable()
+    });
+  }
+  // A launch with no group: the newest pi's command and settings, else the
+  // launcher's saved ones, without a multiplexer to open beside: in a
+  // background session.
+  alone(newest) {
+    if (newest) return { command: newest.command, path: newest.path, shell: newest.shell, env: newest.env, tmuxTmpdir: newest.tmuxTmpdir, rexServer: newest.rexServer };
+    const s2 = this.o.service();
+    if (s2) return { command: [], path: s2.path, shell: s2.env.SHELL ?? "", env: s2.env, tmuxTmpdir: s2.env.TMUX_TMPDIR, rexServer: s2.env.REX_SERVER };
+    const own = envReport(process.env);
+    return { command: [], path: own.path, shell: own.shell, env: own.env, tmuxTmpdir: own.tmuxTmpdir, rexServer: own.rexServer };
+  }
+  // As alone(), with the command that runs pi now when no pi has said it:
+  // the launcher's saved one, looked at again (launch.ts, runnable).
+  async aloneNow(newest) {
+    const r2 = this.alone(newest);
+    if (r2.command.length) return r2;
+    const s2 = this.o.service();
+    if (!s2) return r2;
+    const env = { ...process.env, PATH: s2.path };
+    return { ...r2, command: await (this.o.runnable ?? runnable)(s2.pi?.length ? s2.pi : ["pi"], env) };
+  }
+  /**
+   * A client's request: answered here (launch, check_folder, and anything
+   * for its own session), sent on to a pi with the session ID it runs
+   * (past sessions for its own session), or left to the pi named (false).
+   * `named` is the pi the request names, `pis` every pi reporting.
+   */
+  take(o2) {
+    const body = o2.m.body;
+    const requestId = messageRequestId(o2.m);
+    const reporting = o2.pis.filter((p2) => p2.report);
+    const newest = reporting.sort((a2, b2) => (b2.reportedAt ?? 0) - (a2.reportedAt ?? 0))[0];
+    if (body.case === "launch") return this.launch(o2, body.value, requestId, newest, reporting);
+    if (!o2.own && !o2.named?.report) return false;
+    switch (body.case) {
+      case "checkFolder": {
+        const f2 = launchFolder(body.value.path);
+        o2.deliver("problem" in f2 ? errorReply(requestId, 4 /* INVALID */, f2.problem) : accepted(requestId));
+        return true;
+      }
+      case "listPastSessions": {
+        if (!o2.own) return false;
+        if (newest) {
+          o2.toPi(newest, o2.m, o2.deliver);
+          return true;
+        }
+        void this.pastWithoutPi(requestId, body.value.allFolders).then(o2.deliver);
+        return true;
+      }
+      default:
+        if (!o2.own) return false;
+        o2.deliver(errorReply(requestId, 4 /* INVALID */, "this only starts agents"));
+        return true;
+    }
+  }
+  // A launch runs once per client and request ID: a repeat gets the
+  // answer kept, or waits for the one under way, here or (after a
+  // restart) in the pircd before, and one whose new pi is announced
+  // already is not run again. A pi that has not reported launches itself,
+  // its answer kept here too.
+  launch(o2, value, requestId, newest, reporting) {
+    const key2 = `${Buffer.from(o2.clientKey).toString("hex")}/${requestId}`;
+    const seen = this.answers.get(key2);
+    if (seen?.reply) {
+      o2.deliver(seen.reply);
+      return true;
+    }
+    if (seen?.here) return true;
+    if (seen) {
+      this.keep(key2, { at: seen.at, here: true });
+      void this.interrupted(requestId, seen.at, o2.announced).then((reply) => {
+        this.keep(key2, { at: seen.at, reply, here: true });
+        o2.deliver(reply);
+      });
+      return true;
+    }
+    if (o2.announced?.(requestId)) {
+      const reply = accepted(requestId);
+      this.keep(key2, { at: Date.now(), reply, here: true });
+      o2.deliver(reply);
+      return true;
+    }
+    if (!o2.own && !o2.named?.report) {
+      if (!o2.passOn) return false;
+      const at3 = Date.now();
+      this.keep(key2, { at: at3, here: true });
+      o2.passOn((reply) => {
+        if (reply.body.case === "error" && reply.body.value.code === 7 /* SESSION_GONE */) this.forget(key2);
+        else this.keep(key2, { at: at3, reply, here: true });
+        o2.deliver(reply);
+      });
+      return true;
+    }
+    const at2 = Date.now();
+    this.keep(key2, { at: at2, here: true });
+    void (async () => {
+      let reply;
+      try {
+        const at3 = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
+        const report = at3.command.length ? at3 : { ...at3, command: (await this.aloneNow(newest?.report)).command };
+        if (!report.command.length) throw new Error("no pi has run here since pircd started, so it does not know how to run pi: start one");
+        const extra = (this.o.agentArgs ?? agentArgs)("pi");
+        await this.o.launching.launch(this.o.setting(), extra.length ? { ...report, command: [...report.command, ...extra] } : report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
+        reply = accepted(requestId);
+        this.o.log(`launched ${requestId} in ${value.cwd}`);
+      } catch (e) {
+        reply = errorReply(requestId, 4 /* INVALID */, e.message);
+        this.o.log(`launch ${requestId}: ${e.message}`);
+      }
+      this.keep(key2, { at: at2, reply, here: true });
+      o2.deliver(reply);
+    })();
+    return true;
+  }
+  /**
+   * Starts an agent's command (its manifest's recipe) as a launch starts
+   * pi: beside the newest pi reporting, else in the background, through
+   * the launcher named (a v2 client's choice), else the one set.
+   */
+  async launchAgent(newest, launcher, command, env, req) {
+    const base = newest ?? this.alone(void 0);
+    const setting2 = launcher === "rex" || launcher === "tmux" || launcher === "herdr" ? { kind: launcher } : this.o.setting();
+    const opened = await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
+    this.o.log(`launched ${req.launchId}: ${command[0]} in ${req.cwd}`);
+    return opened;
+  }
+  /** What a new agent gets on top of its terminal's environment (Launching.env). */
+  startEnv(r2, launchId) {
+    return this.o.launching.env(r2, launchId);
+  }
+  /** The launchers here a v2 client may name, and the one set. */
+  launchers(path2) {
+    const all = [
+      { id: "rex", name: "Rex" },
+      { id: "tmux", name: "tmux" },
+      { id: "herdr", name: "herdr" }
+    ];
+    return all.filter((l2) => onPath(l2.id, path2));
+  }
+  /** The launcher a launch naming none would use, beside the newest pi reporting: the setting's, as it would decide. */
+  defaultLauncher(newest) {
+    return this.o.launching.describe(this.o.setting(), newest ?? this.alone(void 0)).name;
+  }
+  // A launch the pircd before this one began and did not answer: it
+  // counts if its pi is announced in time.
+  async interrupted(requestId, at2, announced) {
+    while (!announced?.(requestId) && Date.now() < at2 + LAUNCH_COUNTS_MS) await new Promise((r2) => setTimeout(r2, 500));
+    if (announced?.(requestId)) return accepted(requestId);
+    return errorReply(requestId, 4 /* INVALID */, "pircd restarted during this launch, which may have started an agent: look for it before asking again");
+  }
+  // The pi named, with the command and settings of the newest pi of its group.
+  besideGroup(named2, reporting) {
+    const group = groupOf(named2.report);
+    const same2 = reporting.filter((p2) => groupOf(p2.report) === group).sort((a2, b2) => (b2.reportedAt ?? 0) - (a2.reportedAt ?? 0))[0];
+    return same2?.report ?? named2.report;
+  }
+  async pastWithoutPi(requestId, allFolders) {
+    const s2 = this.o.service();
+    try {
+      const all = await (this.o.listWithoutPi ?? listThroughPi)(s2 ? await savedPi(s2) : [], s2?.env ?? {}, allFolders);
+      return pastSessionsReply(requestId, all, void 0, this.o.maxPayloadBytes - 1024);
+    } catch (e) {
+      this.o.log(`past sessions: ${e.message}`);
+      return errorReply(requestId, 13 /* PI_FAILED */, "past sessions need a pi running here");
+    }
+  }
+  keep(key2, v2) {
+    this.answers.delete(key2);
+    this.answers.set(key2, v2);
+    if (this.answers.size > KEPT) this.answers.delete(this.answers.keys().next().value);
+    this.save();
+  }
+  forget(key2) {
+    if (this.answers.delete(key2)) this.save();
+  }
+  // Launches kept by the pircd before, none of them under way here.
+  load() {
+    const f2 = this.o.launchesFile;
+    if (!f2) return;
+    let saved;
+    try {
+      saved = JSON.parse(readFileSync6(f2, "utf8"));
+    } catch {
+      return;
+    }
+    for (const [key2, v2] of Object.entries(saved)) {
+      if (typeof v2?.at !== "number" || Date.now() - v2.at > KEPT_MS) continue;
+      let reply;
+      try {
+        reply = typeof v2.reply === "string" ? fromBinary(SessionMessageSchema, Buffer.from(v2.reply, "base64")) : void 0;
+      } catch {
+        continue;
+      }
+      this.answers.set(key2, { at: v2.at, reply, here: false });
+    }
+  }
+  save() {
+    const f2 = this.o.launchesFile;
+    if (!f2) return;
+    const out = {};
+    for (const [key2, v2] of this.answers) if (Date.now() - v2.at <= KEPT_MS) out[key2] = { at: v2.at, ...v2.reply ? { reply: Buffer.from(messageBytes(v2.reply)).toString("base64") } : {} };
+    try {
+      writeFileSync6(`${f2}.tmp`, JSON.stringify(out), { mode: 384 });
+      renameSync5(`${f2}.tmp`, f2);
+    } catch (e) {
+      this.o.log(`${f2}: ${e.message}`);
+    }
+  }
+};
+function groupOf(r2) {
+  if (r2.rex) return `rex\0${r2.rex.server}\0${r2.rex.sessionId}`;
+  if (r2.herdr) return `herdr\0${r2.herdr.socket}\0${r2.herdr.workspace}`;
+  if (r2.tmux) return `tmux\0${r2.tmux.socket}\0${r2.tmux.session}`;
+  return "";
+}
+async function savedPi(s2) {
+  if (s2.pi?.length) return s2.pi;
+  const pi = onPath("pi", s2.path);
+  return pi ? [pi] : [];
+}
+async function listThroughPi(command, env, allFolders) {
+  const root = piPackage(command);
+  if (!root) throw new Error("pi's package was not found");
+  const main2 = JSON.parse(readFileSync6(join9(root, "package.json"), "utf8")).main ?? "dist/index.js";
+  for (const [k2, v2] of Object.entries(env)) if (/^PI_/.test(k2)) process.env[k2] = v2;
+  const pi = await import(pathToFileURL(join9(root, main2)).href);
+  if (typeof pi.SessionManager?.listAll !== "function") throw new Error("this pi gives no way to list its sessions");
+  void allFolders;
+  return pi.SessionManager.listAll();
+}
+function piPackage(command) {
+  for (const part of [...command].reverse()) {
+    if (!part.startsWith("/") || !existsSync3(part)) continue;
+    let dir;
+    try {
+      dir = dirname5(realpathSync2(part));
+    } catch {
+      continue;
+    }
+    for (; dir !== dirname5(dir); dir = dirname5(dir)) {
+      const pkg = join9(dir, "package.json");
+      if (!existsSync3(pkg)) continue;
+      try {
+        if (JSON.parse(readFileSync6(pkg, "utf8")).name === PI_PACKAGE) return dir;
+      } catch {
+      }
+    }
+  }
+  return void 0;
+}
+var messageBytes = (m2) => toBinary(SessionMessageSchema, m2);
+
+// extension/src/model/past.ts
+var PAGE_MAX = 100;
+var before = (a2, b2) => a2.modifiedAt !== b2.modifiedAt ? a2.modifiedAt > b2.modifiedAt : a2.id < b2.id;
+function page(all, list) {
+  const sorted = [...all].sort((a2, b2) => before(a2, b2) ? -1 : before(b2, a2) ? 1 : 0);
+  let rest = sorted;
+  const m2 = /^(\d+):(.*)$/s.exec(list.cursor);
+  if (m2) {
+    const at2 = { id: m2[2], modifiedAt: BigInt(m2[1]) };
+    rest = sorted.filter((x2) => before(at2, x2));
+  }
+  const max = Math.min(list.max || 50, PAGE_MAX);
+  const sessions = rest.slice(0, max);
+  const last = sessions.at(-1);
+  return { sessions, next: rest.length > max && last ? `${last.modifiedAt}:${last.id}` : "" };
+}
+
+// extension/src/agy/past.ts
+import { statSync as statSync5 } from "node:fs";
+import { homedir as homedir4 } from "node:os";
+import { join as join10 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+var agyHome = (env = process.env) => env.ANTIGRAVITY_CLI_HOME || join10(homedir4(), ".gemini", "antigravity-cli");
+function timeOf(s2) {
+  const t2 = Date.parse(s2.replace(" ", "T").replace(/(\.\d{3})\d+/, "$1"));
+  return Number.isFinite(t2) ? t2 : 0;
+}
+function folderOf(uris) {
+  try {
+    const first = JSON.parse(uris).find((u2) => typeof u2 === "string" && u2.startsWith("file:"));
+    return first ? fileURLToPath2(first) : "";
+  } catch {
+    return "";
+  }
+}
+async function agyPastSessions(list, home = agyHome(), skip = () => false) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(join10(home, "conversation_summaries.db"), { readOnly: true });
+  let rows;
+  try {
+    rows = db.prepare("select conversation_id, title, preview, step_count, last_modified_time, workspace_uris, nesting_depth, non_top_level from conversation_summaries").all();
+  } finally {
+    db.close();
+  }
+  const all = rows.filter((r2) => r2.conversation_id && !r2.nesting_depth && !Number(r2.non_top_level) && !skip(r2.conversation_id)).map((r2) => {
+    const folder2 = folderOf(r2.workspace_uris);
+    const modifiedAt = BigInt(timeOf(r2.last_modified_time));
+    let createdAt = 0n;
+    try {
+      const st2 = statSync5(join10(home, "conversations", `${r2.conversation_id}.db`));
+      if (st2.birthtimeMs > 0) createdAt = BigInt(Math.round(st2.birthtimeMs));
+    } catch {
+      return void 0;
+    }
+    return { id: r2.conversation_id, title: r2.title, folder: folder2, firstPrompt: r2.preview.slice(0, 300), createdAt: createdAt || modifiedAt, modifiedAt, messages: r2.step_count };
+  }).filter((x2) => !!x2 && (!list.folder || x2.folder === list.folder));
+  const { sessions, next } = page(all, list);
+  return { agent: "agy", sessions, next };
+}
+
+// extension/src/pircd/agy-find.ts
+import { spawn } from "node:child_process";
+import { existsSync as existsSync4, readFileSync as readFileSync8, readlinkSync } from "node:fs";
+import { homedir as homedir6 } from "node:os";
+import { basename as basename3, join as join12 } from "node:path";
+
+// extension/src/agy/files.ts
+import { mkdirSync as mkdirSync7, readFileSync as readFileSync7, rmSync as rmSync4, statSync as statSync6, writeFileSync as writeFileSync7 } from "node:fs";
+import { homedir as homedir5 } from "node:os";
+import { join as join11 } from "node:path";
+var STATE = join11(process.env.PLUGIN_DATA || join11(process.env.ANTIGRAVITY_CLI_HOME || join11(homedir5(), ".gemini", "antigravity-cli"), "plugin_data", "pirc"), "bridges");
+var agyClaim = (pid) => `agy-${pid}`;
+function running(name) {
+  try {
+    const pid = Number(readFileSync7(join11(STATE, `${name}.pid`), "utf8"));
+    if (!pid) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// extension/src/pircd/agy-find.ts
+var PANE_KEYS = ["REX_BLOCK", "REX_SERVER", "REX_SESSION", "TMUX", "TMUX_PANE", "HERDR_ENV", "HERDR_SOCKET_PATH", "HERDR_PANE_ID", "ANTIGRAVITY_CLI_HOME"];
+var FIND_MS = 5e3;
+var RETRY_MS = 6e4;
+async function findAgys(f2, tried) {
+  const bridge = f2.bridge();
+  if (!bridge) return [];
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const p2 of await f2.processes()) {
+    if (basename3(p2.comm) !== "agy") continue;
+    seen.add(p2.pid);
+    const at2 = tried.get(p2.pid);
+    if (at2 !== void 0 && f2.now() - at2 < RETRY_MS) continue;
+    if (f2.claimed(p2.pid)) continue;
+    const env = await f2.env(p2.pid);
+    if (!env || !(env.REX_BLOCK || env.TMUX_PANE || env.HERDR_PANE_ID)) continue;
+    const cwd = await f2.cwd(p2.pid);
+    if (!cwd) continue;
+    const pane = {};
+    for (const k2 of PANE_KEYS) if (env[k2]) pane[k2] = env[k2];
+    tried.set(p2.pid, f2.now());
+    f2.log(`agy ${p2.pid}: no bridge yet, starting one pending in ${cwd}`);
+    f2.start([process.execPath, bridge, "--pending", String(p2.pid), cwd], pane);
+    out.push(p2.pid);
+  }
+  for (const pid of tried.keys()) if (!seen.has(pid)) tried.delete(pid);
+  return out;
+}
+function agyBridge(home = homedir6()) {
+  const b2 = join12(home, ".gemini", "config", "plugins", "pirc", "bridge", "bridge.mjs");
+  return existsSync4(b2) ? b2 : void 0;
+}
+var agyInstalled = (home = homedir6()) => agyBridge(home) !== void 0;
+function run2(cmd, args) {
+  return new Promise((ok, no) => {
+    const c2 = spawn(cmd, args, { stdio: ["ignore", "pipe", "ignore"] });
+    let out = "";
+    c2.stdout.setEncoding("utf8");
+    c2.stdout.on("data", (d2) => out += d2);
+    c2.on("error", no);
+    c2.on("close", (code) => code === 0 ? ok(out) : no(new Error(`${cmd} exited ${code}`)));
+  });
+}
+function psEnv(line, keys = PANE_KEYS) {
+  const out = {};
+  for (const k2 of keys) {
+    const m2 = new RegExp(`(?:^|\\s)${k2}=(\\S*)`).exec(line);
+    if (m2) out[k2] = m2[1];
+  }
+  return out;
+}
+function systemFinder(log) {
+  const linux = process.platform === "linux";
+  const uid = process.getuid?.() ?? 0;
+  return {
+    async processes() {
+      const out = await run2("ps", ["-U", String(uid), "-o", "pid=,comm="]);
+      return out.split("\n").flatMap((l2) => {
+        const m2 = /^\s*(\d+)\s+(.+?)\s*$/.exec(l2);
+        return m2 ? [{ pid: Number(m2[1]), comm: m2[2] }] : [];
+      });
+    },
+    async env(pid) {
+      try {
+        if (linux) {
+          const all = {};
+          for (const kv of readFileSync8(`/proc/${pid}/environ`, "utf8").split("\0")) {
+            const i2 = kv.indexOf("=");
+            if (i2 > 0) all[kv.slice(0, i2)] = kv.slice(i2 + 1);
+          }
+          return all;
+        }
+        return psEnv(await run2("ps", ["-E", "-ww", "-o", "command=", "-p", String(pid)]));
+      } catch {
+        return void 0;
+      }
+    },
+    async cwd(pid) {
+      try {
+        if (linux) return readlinkSync(`/proc/${pid}/cwd`);
+        const out = await run2("lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
+        return out.split("\n").find((l2) => l2.startsWith("n"))?.slice(1) || void 0;
+      } catch {
+        return void 0;
+      }
+    },
+    claimed: (pid) => running(agyClaim(pid)),
+    bridge: () => agyBridge(),
+    start(command, env) {
+      const c2 = spawn(command[0], command.slice(1), { env: { PATH: process.env.PATH ?? "", HOME: homedir6(), ...env }, detached: true, stdio: "ignore" });
+      c2.on("error", (e) => log(`agy bridge: ${e.message}`));
+      c2.unref();
+    },
+    now: () => Date.now(),
+    log
+  };
+}
+
+// extension/src/pircd/builds.ts
+import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync8, readdirSync as readdirSync4, readFileSync as readFileSync9, realpathSync as realpathSync3, renameSync as renameSync6, rmSync as rmSync5, statSync as statSync7 } from "node:fs";
+import { dirname as dirname6, join as join13 } from "node:path";
 var BUILD_FILE = "pircd.js";
 var SOURCES_FILE = "sources";
 var KEEP = 3;
 function buildsDir(stateDir) {
-  return join9(dirname5(stateDir), "builds");
+  return join13(dirname6(stateDir), "builds");
 }
 function parse(v2) {
   const m2 = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v2.trim());
@@ -18530,22 +19152,22 @@ function compareReleases(a2, b2) {
   return 0;
 }
 function publishBuild(dir, version, file) {
-  if (!isRelease(version) || !/\.m?js$/.test(file) || !existsSync3(file)) return;
-  const target = join9(dir, version, BUILD_FILE);
-  mkdirSync7(join9(dir, version), { recursive: true, mode: 448 });
-  if (realpathSync2(file).startsWith(`${realpathSync2(dir)}/`)) return;
-  const st2 = statSync5(file);
-  const line = `${realpathSync2(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
-  if (!sourcesOf(dir, version).includes(line)) appendFileSync(join9(dir, version, SOURCES_FILE), `${line}
+  if (!isRelease(version) || !/\.m?js$/.test(file) || !existsSync5(file)) return;
+  const target = join13(dir, version, BUILD_FILE);
+  mkdirSync8(join13(dir, version), { recursive: true, mode: 448 });
+  if (realpathSync3(file).startsWith(`${realpathSync3(dir)}/`)) return;
+  const st2 = statSync7(file);
+  const line = `${realpathSync3(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
+  if (!sourcesOf(dir, version).includes(line)) appendFileSync(join13(dir, version, SOURCES_FILE), `${line}
 `, { mode: 384 });
-  if (existsSync3(target)) return;
+  if (existsSync5(target)) return;
   const temp = `${target}.${process.pid}.${Date.now()}`;
   copyFileSync2(file, temp);
   try {
-    renameSync5(temp, target);
+    renameSync6(temp, target);
   } catch (e) {
-    rmSync4(temp, { force: true });
-    if (!existsSync3(target)) throw e;
+    rmSync5(temp, { force: true });
+    if (!existsSync5(target)) throw e;
   }
 }
 function newestBuild(dir) {
@@ -18558,8 +19180,8 @@ function newestBuild(dir) {
   }
   for (const v2 of names) {
     if (!isRelease(v2)) continue;
-    const file = join9(dir, v2, BUILD_FILE);
-    if (!existsSync3(file) || !vouched(dir, v2)) continue;
+    const file = join13(dir, v2, BUILD_FILE);
+    if (!existsSync5(file) || !vouched(dir, v2)) continue;
     if (!best || compareReleases(v2, best.version) > 0) best = { version: v2, file };
   }
   return best;
@@ -18580,12 +19202,12 @@ function pruneBuilds(dir, keep) {
   const gone = names.filter((v2) => !vouched(dir, v2));
   for (const v2 of [...names.filter((v3) => !gone.includes(v3)).slice(KEEP + 1), ...gone]) {
     if (v2 === keep) continue;
-    rmSync4(join9(dir, v2), { recursive: true, force: true });
+    rmSync5(join13(dir, v2), { recursive: true, force: true });
   }
 }
 function sourcesOf(dir, version) {
   try {
-    return readFileSync6(join9(dir, version, SOURCES_FILE), "utf8").split("\n").filter(Boolean);
+    return readFileSync9(join13(dir, version, SOURCES_FILE), "utf8").split("\n").filter(Boolean);
   } catch {
     return [];
   }
@@ -18594,7 +19216,7 @@ function vouched(dir, version) {
   return sourcesOf(dir, version).some((l2) => {
     const [path2, size, mtime] = l2.split("	");
     try {
-      const st2 = statSync5(path2);
+      const st2 = statSync7(path2);
       return String(st2.size) === size && String(Math.trunc(st2.mtimeMs)) === mtime;
     } catch {
       return false;
@@ -18603,9 +19225,9 @@ function vouched(dir, version) {
 }
 function sameFile(a2, b2) {
   try {
-    if (realpathSync2(a2) === realpathSync2(b2)) return true;
-    const x2 = statSync5(a2);
-    const y2 = statSync5(b2);
+    if (realpathSync3(a2) === realpathSync3(b2)) return true;
+    const x2 = statSync7(a2);
+    const y2 = statSync7(b2);
     return x2.dev === y2.dev && x2.ino === y2.ino;
   } catch {
     return false;
@@ -18614,7 +19236,7 @@ function sameFile(a2, b2) {
 
 // extension/src/pircd/computer.ts
 var LAUNCH_KEPT_MS = 10 * 6e4;
-var KEPT = 256;
+var KEPT2 = 256;
 function besideOf(as, beside) {
   if (as?.beside || !beside) return as;
   return { launchId: as?.launchId ?? "", beside };
@@ -18640,12 +19262,12 @@ function computerOf(o2, manifests, known = []) {
     agent: m2.agent,
     launch: m2.launchCommand.length > 0,
     why: m2.launchCommand.length > 0 ? "" : "its adapter cannot start it here",
-    pastSessions: m2.catalogueCommand.length > 0 || manifests.some((x2) => x2.agent?.id === m2.agent.id),
+    pastSessions: m2.catalogueCommand.length > 0 || manifests.some((x2) => x2.agent?.id === m2.agent.id) || (o2.listsSaved?.(m2.agent.id) ?? false),
     headless: m2.headless
   }));
   for (const m2 of known) {
     if (by.has(m2.agent?.id ?? "") || !m2.agent?.id) continue;
-    agents.push({ agent: m2.agent, launch: true, why: "", pastSessions: m2.catalogueCommand.length > 0, headless: m2.headless });
+    agents.push({ agent: m2.agent, launch: true, why: "", pastSessions: m2.catalogueCommand.length > 0 || (o2.listsSaved?.(m2.agent.id) ?? false), headless: m2.headless });
   }
   const parts = [{ name: "pircd", version: o2.pircdVersion, status: 1, why: "" }];
   for (const m2 of by.values()) {
@@ -18773,8 +19395,8 @@ ${b2.value.past}`);
   }
   // A launch or resume runs once per client and key: a repeat gets its
   // reply, or waits for the one under way. Refusals are not kept.
-  once(client, key2, run2) {
-    if (!key2) return run2();
+  once(client, key2, run3) {
+    if (!key2) return run3();
     const k2 = `${client}
 ${key2}`;
     const old = this.now() - LAUNCH_KEPT_MS;
@@ -18784,8 +19406,8 @@ ${key2}`;
     if (seen) return new Promise((r2) => seen.waiting.push(r2));
     const entry = { at: this.now(), waiting: [] };
     this.kept.set(k2, entry);
-    if (this.kept.size > KEPT) this.kept.delete(this.kept.keys().next().value);
-    return run2().then((reply) => {
+    if (this.kept.size > KEPT2) this.kept.delete(this.kept.keys().next().value);
+    return run3().then((reply) => {
       if (reply.$typeName === "pirc.v2alpha1.Rejection") this.kept.delete(k2);
       else entry.reply = reply;
       for (const w2 of entry.waiting) w2(reply);
@@ -18800,13 +19422,13 @@ ${key2}`;
 };
 
 // extension/src/pircd/known.ts
-import { accessSync as accessSync3, constants as constants5, mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync6, writeFileSync as writeFileSync6 } from "node:fs";
-import { dirname as dirname6, isAbsolute as isAbsolute2 } from "node:path";
+import { accessSync as accessSync3, constants as constants5, mkdirSync as mkdirSync9, readFileSync as readFileSync10, renameSync as renameSync7, statSync as statSync8, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname7, isAbsolute as isAbsolute2 } from "node:path";
 var KNOWN_FILE = "agents.json";
 function present(part, i2) {
   if (!isAbsolute2(part)) return true;
   try {
-    if (!statSync6(part).isFile()) return false;
+    if (!statSync8(part).isFile()) return false;
     accessSync3(part, i2 === 0 ? constants5.X_OK : constants5.R_OK);
     return true;
   } catch {
@@ -18825,7 +19447,7 @@ var KnownAgents = class {
     if (!file) return;
     let text;
     try {
-      text = readFileSync7(file, "utf8");
+      text = readFileSync10(file, "utf8");
     } catch {
       return;
     }
@@ -18862,10 +19484,10 @@ var KnownAgents = class {
   write() {
     if (!this.file) return;
     try {
-      mkdirSync8(dirname6(this.file), { recursive: true });
+      mkdirSync9(dirname7(this.file), { recursive: true });
       const tmp = `${this.file}.tmp`;
-      writeFileSync6(tmp, JSON.stringify([...this.by.values()].map((m2) => toJson(ManifestSchema, m2))), { mode: 384 });
-      renameSync6(tmp, this.file);
+      writeFileSync8(tmp, JSON.stringify([...this.by.values()].map((m2) => toJson(ManifestSchema, m2))), { mode: 384 });
+      renameSync7(tmp, this.file);
     } catch (e) {
       this.log(`known agents: not written: ${e.message}`);
     }
@@ -18873,8 +19495,8 @@ var KnownAgents = class {
 };
 
 // extension/src/pircd/reads.ts
-import { mkdirSync as mkdirSync9, readFileSync as readFileSync8, renameSync as renameSync7, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname as dirname7 } from "node:path";
+import { mkdirSync as mkdirSync10, readFileSync as readFileSync11, renameSync as renameSync8, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname8 } from "node:path";
 var READS_KEPT = 4096;
 var READS_FILE = "read.json";
 var READS_WRITE_MS = 1e3;
@@ -18887,7 +19509,7 @@ var ReadMarks = class {
     if (!file) return;
     let text;
     try {
-      text = readFileSync8(file, "utf8");
+      text = readFileSync11(file, "utf8");
     } catch {
       return;
     }
@@ -18923,10 +19545,10 @@ var ReadMarks = class {
     const o2 = {};
     for (const [k2, v2] of this.marks) o2[k2] = v2.toString();
     try {
-      mkdirSync9(dirname7(this.file), { recursive: true });
+      mkdirSync10(dirname8(this.file), { recursive: true });
       const tmp = `${this.file}.tmp`;
-      writeFileSync7(tmp, JSON.stringify(o2), { mode: 384 });
-      renameSync7(tmp, this.file);
+      writeFileSync9(tmp, JSON.stringify(o2), { mode: 384 });
+      renameSync8(tmp, this.file);
     } catch (e) {
       this.log(`read marks: not written: ${e.message}`);
     }
@@ -18938,57 +19560,8 @@ var ReadMarks = class {
   }
 };
 
-// extension/src/fit.ts
-var clip = (s2, max) => s2.length <= max ? s2 : s2.slice(0, max) + `
-[\u2026 ${s2.length - max} more characters not sent]`;
-function fitItem(item, budget) {
-  let size = toBinary(ConversationItemSchema, item).length;
-  if (size <= budget) return item;
-  const b2 = item.body;
-  if ((b2.case === "userMessage" || b2.case === "toolResult" || b2.case === "extensionMessage") && b2.value.images.some((i2) => i2.data.length > 0)) {
-    for (const i2 of b2.value.images) i2.data = new Uint8Array();
-    size = toBinary(ConversationItemSchema, item).length;
-  }
-  for (let round = 0; size > budget && round < 8; round++) {
-    const cut = (t2) => clip(t2, Math.max(64, Math.floor(t2.length * budget / size / 2)));
-    switch (b2.case) {
-      case "userMessage":
-        b2.value.text = cut(b2.value.text);
-        break;
-      case "assistantMessage":
-        for (const c2 of b2.value.content) if (typeof c2.body.value === "string") c2.body.value = cut(c2.body.value);
-        break;
-      case "toolCall":
-        b2.value.argumentsJson = cut(b2.value.argumentsJson);
-        break;
-      case "toolResult":
-        b2.value.text = cut(b2.value.text);
-        b2.value.diff = cut(b2.value.diff);
-        break;
-      case "compaction":
-      case "branchSummary":
-        b2.value.summary = cut(b2.value.summary);
-        break;
-      case "extensionMessage":
-        b2.value.text = cut(b2.value.text);
-        break;
-    }
-    size = toBinary(ConversationItemSchema, item).length;
-  }
-  return item;
-}
-function fitting(items, budget, build) {
-  let kept = items;
-  let m2 = build(kept);
-  while (kept.length > 0 && toBinary(SessionMessageSchema, m2).length > budget) {
-    kept = kept.slice(Math.max(1, Math.floor(kept.length / 8)));
-    m2 = build(kept);
-  }
-  return m2;
-}
-
 // extension/src/pircd/logderive.ts
-var STOP = { 1: 1 /* STOP */, 2: 3 /* TOOL_USE */, 3: 4 /* ABORTED */, 4: 2 /* LENGTH */, 5: 5 /* ERROR */ };
+var STOP2 = { 1: 1 /* STOP */, 2: 3 /* TOOL_USE */, 3: 4 /* ABORTED */, 4: 2 /* LENGTH */, 5: 5 /* ERROR */ };
 var RESULT_MAX = 64 * 1024;
 var ms = (n2) => timestampFromMs(n2);
 var V1_KEY = "v1:";
@@ -19019,7 +19592,7 @@ function itemOf(e, messageId = e.id) {
             messageId,
             content: m2.blocks.map((b2) => ({ body: b2.kind === 2 ? { case: "thinking", value: b2.text } : { case: "text", value: b2.text } })),
             usage: m2.usage ? { inputTokens: m2.usage.input, outputTokens: m2.usage.output, cacheReadTokens: m2.usage.cacheRead, cacheWriteTokens: m2.usage.cacheWrite, cost: m2.usage.cost ?? 0 } : void 0,
-            stopReason: STOP[m2.stopReason] ?? 0 /* UNSPECIFIED */,
+            stopReason: STOP2[m2.stopReason] ?? 0 /* UNSPECIFIED */,
             model: m2.model ? splitModel(m2.model, "") : void 0,
             errorMessage: m2.error
           }
@@ -19043,11 +19616,11 @@ function itemOf(e, messageId = e.id) {
   }
   return e.text ? { ...base, body: { case: "extensionMessage", value: { type: e.title || "item", text: e.text } } } : void 0;
 }
-function eventsOf(before, ev, repeated, budget) {
+function eventsOf(before2, ev, repeated, budget) {
   const out = [];
   const progress = (live) => {
     for (const [id, t2] of Object.entries(live.tools)) {
-      if (t2.childId || t2.status !== 2 || !t2.output || t2.output === before?.tools[id]?.output) continue;
+      if (t2.childId || t2.status !== 2 || !t2.output || t2.output === before2?.tools[id]?.output) continue;
       out.push({ case: "toolProgress", value: { toolCallId: id, turnId: t2.turnId, text: clip(t2.output, Math.floor(budget / 4)) } });
     }
   };
@@ -19059,7 +19632,7 @@ function eventsOf(before, ev, repeated, budget) {
         if (a2.live) progress(a2.live);
         break;
       }
-      const was = before?.replies.find((r2) => !r2.childId);
+      const was = before2?.replies.find((r2) => !r2.childId);
       let ends = a2.live && was && !a2.live.replies.some((r2) => r2.id === was.id) ? was.id : void 0;
       for (const e of a2.entries) {
         if (repeated?.has(e)) continue;
@@ -19078,7 +19651,7 @@ function eventsOf(before, ev, repeated, budget) {
       progress(b2.value);
       break;
     case "replyText": {
-      const r2 = before?.replies.find((x2) => x2.id === b2.value.replyId);
+      const r2 = before2?.replies.find((x2) => x2.id === b2.value.replyId);
       if (!r2 || r2.childId || r2.cut || r2.kind.case !== "agent") break;
       const block = b2.value.block;
       const kind = r2.kind.value.blocks[block]?.kind ?? b2.value.kind;
@@ -19337,7 +19910,7 @@ var Derivation = class {
   translate(m2, s2) {
     const id = m2.requestId || requestIdOf2(m2);
     const cmd = (body) => ({ kind: "command", command: create(SessionCommandSchema, { idempotencyKey: `${V1_KEY}${id}`, body }) });
-    const run2 = (actionId, extra = {}) => {
+    const run3 = (actionId, extra = {}) => {
       const a2 = action(s2, actionId);
       if (!a2) return { kind: "reply", reply: errorReply(id, 4 /* INVALID */, "this session's agent does not take that request; update it") };
       const status = s2.info?.state?.status ?? 0;
@@ -19352,31 +19925,31 @@ var Derivation = class {
         return cmd({ case: "prompt", value: { text: b2.value.text, attachments, delivery } });
       }
       case "abort":
-        return run2("stop");
+        return run3("stop");
       case "compact":
-        return run2("compact", { text: b2.value.instructions });
+        return run3("compact", { text: b2.value.instructions });
       case "newSession":
-        return run2("clear");
+        return run3("clear");
       case "rename":
-        return run2("rename", { text: b2.value.name });
+        return run3("rename", { text: b2.value.name });
       case "fork":
-        return run2("fork", { entryId: b2.value.entryId });
+        return run3("fork", { entryId: b2.value.entryId });
       case "clone":
-        return run2("clone");
+        return run3("clone");
       case "resume":
-        return run2("resume", { ref: b2.value.path });
+        return run3("resume", { ref: b2.value.path });
       case "reload":
-        return run2(RELOADS.find((id2) => action(s2, id2)) ?? "pi/reload");
+        return run3(RELOADS.find((id2) => action(s2, id2)) ?? "pi/reload");
       case "navigateTree":
-        return run2("navigate", { entryId: b2.value.entryId, summarize: b2.value.summarize });
+        return run3("navigate", { entryId: b2.value.entryId, summarize: b2.value.summarize });
       case "stop":
-        return run2("quit");
+        return run3("quit");
       case "setMuted":
-        return run2(b2.value.muted ? "mute" : "unmute");
+        return run3(b2.value.muted ? "mute" : "unmute");
       case "setPinned":
-        return b2.value.pinned > 0 ? run2("pin", { pinned: b2.value.pinned }) : run2("unpin");
+        return b2.value.pinned > 0 ? run3("pin", { pinned: b2.value.pinned }) : run3("unpin");
       case "setHidden":
-        return run2(b2.value.hidden ? "hide" : "unhide");
+        return run3(b2.value.hidden ? "hide" : "unhide");
       case "setRead":
         return cmd({ case: "read", value: { at: BigInt(b2.value.at ? timestampMs(b2.value.at) : 0) } });
       case "historyRequest":
@@ -19511,13 +20084,13 @@ var Moves = class {
     const env = { ...this.o.env(r2, launchId), ...m2.launchEnv };
     return { r: r2, pid, agent, extra: { ...m2.launchEnv }, start: { command, env, folder: info.folder } };
   }
-  async once(instance, session, run2) {
+  async once(instance, session, run3) {
     const key2 = `${instance}
 ${session}`;
     if (this.busy.has(key2)) throw new Error("this session is being restarted or moved already");
     this.busy.add(key2);
     try {
-      return await run2();
+      return await run3();
     } finally {
       this.busy.delete(key2);
     }
@@ -19583,7 +20156,7 @@ function quitCommand(idempotencyKey = randomBytes5(16).toString("hex")) {
 
 // extension/src/relocate.ts
 import { execFile as execFile4 } from "node:child_process";
-import { basename as basename3 } from "node:path";
+import { basename as basename4 } from "node:path";
 var TOOL_MS = 5e3;
 var QUIT_MS = 5e3;
 var TERM_MS = 5e3;
@@ -19591,7 +20164,7 @@ var POLL_MS = 100;
 var PROMPT_MS = 300;
 var SHELLS2 = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "oksh", "yash"]);
 function isShell2(name) {
-  return SHELLS2.has(basename3(name.replace(/^-/, "")));
+  return SHELLS2.has(basename4(name.replace(/^-/, "")));
 }
 var runTool2 = (cmd, args, env) => new Promise(
   (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
@@ -20282,6 +20855,7 @@ var Carry = class {
         this.model.computerChanged();
       },
       catalogue: (agent) => this.catalogue(agent),
+      listSaved: (list) => this.listSaved(list),
       onSession: (e) => this.modelSession(e),
       accepted: (i2, s2, cmd) => this.moves?.renamed(i2, s2, cmd),
       log: o2.log,
@@ -20320,7 +20894,7 @@ var Carry = class {
       moves: this.moves,
       pending: this.launches,
       name: o2.computerName,
-      hostname: hostname2(),
+      hostname: hostname3(),
       pircdVersion: version,
       model: this.model,
       launchers: () => o2.machine?.launchers(path2()) ?? [],
@@ -20328,7 +20902,8 @@ var Carry = class {
       folder: (g2) => checkFolder(g2),
       launch: (l2) => this.launchAgent(l2),
       newLaunchId: () => randomBytes6(8).toString("hex"),
-      known: () => this.known.list()
+      known: () => this.known.list(),
+      listsSaved: (agent) => agent === "agy" ? agyInstalled() : this.savedPi(agent) !== void 0
     });
   }
   o;
@@ -20343,6 +20918,7 @@ var Carry = class {
   // request of this one.
   nextId = BigInt(Date.now()) << 16n;
   stopped = false;
+  agyTimer;
   seq = 0;
   // Whether the machine's own session is announced now.
   ownAnnounced = false;
@@ -20371,6 +20947,17 @@ var Carry = class {
     return BigInt(Date.now()) * 1024n;
   }
   async start() {
+    if (this.o.machine && this.o.agyFind) {
+      const finder = systemFinder(this.o.log);
+      const tried = /* @__PURE__ */ new Map();
+      let looking = false;
+      this.agyTimer = setInterval(() => {
+        if (looking) return;
+        looking = true;
+        void findAgys(finder, tried).catch((e) => this.o.log(`agy: ${e.message}`)).finally(() => looking = false);
+      }, FIND_MS);
+      this.agyTimer.unref?.();
+    }
     if (this.o.selfHosted) {
       const r2 = new SelfRelay(this.o.selfHosted, this.o.version ?? "dev", {
         instanceId: this.o.instanceId,
@@ -20410,6 +20997,7 @@ var Carry = class {
   /** Lets go of the relay: logging out ends every session; otherwise the relay keeps them 10 seconds. */
   stop(logout) {
     this.launches?.close();
+    if (this.agyTimer) clearInterval(this.agyTimer);
     if (this.stopped) return;
     this.stopped = true;
     this.reads.flush();
@@ -20618,9 +21206,9 @@ ${who}
       const { m: h2, cut } = d2.historyOf(state, id, r2.limit, r2.afterEntryId, p2.entries, p2.missing !== "");
       const v2 = h2.body.value;
       if (i2 >= HISTORY_PAGES || !v2.truncated || v2.fromEntry || cut || r2.limit > 0 && v2.items.length >= r2.limit || !p2.missing) return deliver(h2);
-      const page = await this.model.older(instance, session, p2.missing, HISTORY_PAGE);
-      if (!page || !page.entries.some((e) => !paged.has(e.id))) i2 = HISTORY_PAGES;
-      for (const e of page?.entries ?? []) paged.set(e.id, e);
+      const page2 = await this.model.older(instance, session, p2.missing, HISTORY_PAGE);
+      if (!page2 || !page2.entries.some((e) => !paged.has(e.id))) i2 = HISTORY_PAGES;
+      for (const e of page2?.entries ?? []) paged.set(e.id, e);
     }
   }
   // An agent started by its manifest's recipe: a terminal agent through
@@ -20635,7 +21223,7 @@ ${who}
     const command = agentCommand(m2, l2, (this.o.agentArgs ?? agentArgs)(l2.agent));
     if (l2.resume && !m2.resumeArgs.length) throw new Error(`${l2.agent} cannot resume a past session here`);
     if (m2.headless) {
-      const child = spawn(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
+      const child = spawn2(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
       child.on("error", (e) => this.o.log(`launch ${l2.launchId}: ${e.message}`));
       child.unref();
       return "headless";
@@ -20643,13 +21231,38 @@ ${who}
     if (!this.o.machine) throw new Error("this pircd does not launch");
     return this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
   }
+  // pi's manifest, with the command that runs it, for listing its saved
+  // sessions with pi's own package while no pi runs.
+  savedPi(agent) {
+    if (agent !== "pi") return void 0;
+    return [...this.model.agents(), ...this.known.list()].find((x2) => x2.agent?.id === "pi" && x2.launchCommand.length > 0);
+  }
+  // pi's saved sessions, while no pi runs to ask.
+  listSaved(list) {
+    if (list.agent === "agy") {
+      if (!agyInstalled()) return void 0;
+      return agyPastSessions(list).then(
+        (v2) => create(PastSessionsSchema, v2),
+        (e) => {
+          this.o.log(`agy's past sessions: ${e.message}`);
+          return create(RejectionSchema, { code: NOT_OFFERED, message: `agy's past sessions could not be read here: ${e.message}` });
+        }
+      );
+    }
+    const m2 = this.savedPi(list.agent);
+    if (!m2) return void 0;
+    return piSavedSessions(m2.launchCommand, { ...m2.launchEnv }, list).catch((e) => {
+      this.o.log(`pi's saved sessions: ${e.message}`);
+      return create(RejectionSchema, { code: NOT_OFFERED, message: `pi's saved sessions could not be read here: ${e.message}` });
+    });
+  }
   // Runs an agent's catalogue to list its past sessions: false if no
   // adapter of it said how.
   catalogue(agent) {
     const m2 = [...this.model.agents(), ...this.known.list()].find((x2) => x2.agent?.id === agent && x2.catalogueCommand.length);
     if (!m2) return false;
     const c2 = m2.catalogueCommand;
-    const child = spawn(c2[0], c2.slice(1), { env: { ...process.env, ...m2.launchEnv }, detached: true, stdio: "ignore" });
+    const child = spawn2(c2[0], c2.slice(1), { env: { ...process.env, ...m2.launchEnv }, detached: true, stdio: "ignore" });
     child.on("error", (e) => this.o.log(`${agent}'s catalogue: ${e.message}`));
     child.unref();
     return true;
@@ -20697,9 +21310,9 @@ ${who}
         } catch {
           return this.o.log(`pi ${pi.instanceId} sent an announcement that does not parse`);
         }
-        const before = pi.sessions.get(k2.value.sessionId);
+        const before2 = pi.sessions.get(k2.value.sessionId);
         let pushed = k2.value.pushed;
-        if (before && before.pushed > pushed) pushed = before.pushed;
+        if (before2 && before2.pushed > pushed) pushed = before2.pushed;
         pi.sessions.set(k2.value.sessionId, { bytes: k2.value.announcement, announcement: a2, pushed });
         if (a2.launchId) this.launches?.announcedId(a2.launchId);
         pi.at = ++this.seq;
@@ -20944,392 +21557,11 @@ function pathOf(s2, paged) {
   }
   return { entries: out.reverse(), missing: "" };
 }
-
-// extension/src/pircd/machine.ts
-import { existsSync as existsSync4, readFileSync as readFileSync9, realpathSync as realpathSync3, renameSync as renameSync8, writeFileSync as writeFileSync8 } from "node:fs";
-import { hostname as hostname3 } from "node:os";
-import { dirname as dirname8, join as join10 } from "node:path";
-import { pathToFileURL } from "node:url";
-
-// extension/src/pi/commands.ts
-var BUILTINS = [
-  { name: "settings", description: "Open settings menu" },
-  { name: "model", description: "Select model", argumentHint: "<provider/model>", setting: "model" },
-  { name: "tree", description: "Navigate session tree (switch branches)", action: "navigate" },
-  { name: "thinking", description: "Set thinking level", argumentHint: "<level>", setting: "effort" },
-  { name: "scoped-models", description: "Enable/disable models for Ctrl+P cycling" },
-  { name: "export", description: "Export session (HTML default, or specify path: .html/.jsonl)", argumentHint: "<path>", action: "pi/export" },
-  { name: "import", description: "Import a JSONL session, preserving its ID and working directory" },
-  { name: "share", description: "Share session via a Radius artifact or a GitHub gist" },
-  { name: "bug", description: "Report a bug to the Pi developers" },
-  { name: "copy", description: "Copy last agent message to clipboard", action: "copy" },
-  { name: "name", description: "Set session display name", argumentHint: "<name>", action: "rename" },
-  { name: "session", description: "Show session info and stats", action: "pi/session" },
-  { name: "changelog", description: "Show changelog entries" },
-  { name: "hotkeys", description: "Show all keyboard shortcuts" },
-  { name: "fork", description: "Create a new fork from a previous user message", action: "fork" },
-  { name: "clone", description: "Duplicate the current session at the current position", action: "clone" },
-  { name: "trust", description: "Save project trust decision for future sessions" },
-  { name: "login", description: "Configure provider authentication" },
-  { name: "logout", description: "Remove provider authentication" },
-  { name: "new", description: "Start a new session", action: "clear" },
-  { name: "compact", description: "Manually compact the session context", argumentHint: "<instructions>", action: "compact" },
-  { name: "resume", description: "Resume another session", action: "resume" },
-  { name: "reload", description: "Reload keybindings, extensions, skills, prompts, themes, and context files", action: "pi/reload" },
-  { name: "quit", description: "Quit pi", action: "quit" }
-];
-var BUILTIN_COMMANDS = new Set(BUILTINS.map((b2) => b2.name));
-
-// extension/src/toolimages.ts
-var TOOL_IMAGE_BYTES = 2 * 1024 * 1024;
-
-// extension/src/convert.ts
-var MAX_TEXT = 256 * 1024;
-var STOP2 = {
-  stop: 1 /* STOP */,
-  length: 2 /* LENGTH */,
-  toolUse: 3 /* TOOL_USE */,
-  aborted: 4 /* ABORTED */,
-  error: 5 /* ERROR */,
-  deferred: 6 /* DEFERRED */
-};
-var SKILL = /^<skill name="([^"]+)" location="[^"]+">\n[\s\S]*?\n<\/skill>(?:\n\n([\s\S]+))?$/;
-function promptText(text) {
-  const m2 = SKILL.exec(text);
-  return m2 ? m2[2]?.trim() || `/skill:${m2[1]}` : text;
+async function piSavedSessions(command, env, list, read = listThroughPi) {
+  const ms3 = (d2) => BigInt(new Date(d2).getTime() || 0);
+  const all = (await read(command, env, true)).filter((x2) => !list.folder || x2.cwd === list.folder).map((x2) => ({ id: x2.path, sessionId: x2.id, title: x2.name ?? "", folder: x2.cwd, firstPrompt: typeof x2.firstMessage === "string" ? x2.firstMessage : "", createdAt: ms3(x2.created), modifiedAt: ms3(x2.modified), messages: x2.messageCount }));
+  return create(PastSessionsSchema, { agent: "pi", ...page(all, list) });
 }
-var FIRST_CHARS = 120;
-function firstLine(text) {
-  const line = (text.split("\n").find((l2) => l2.trim()) ?? "").trim();
-  return line.length > FIRST_CHARS ? `${line.slice(0, FIRST_CHARS - 1)}\u2026` : line;
-}
-
-// extension/src/live.ts
-var ORIGIN = {
-  startup: 1 /* STARTUP */,
-  reload: 5 /* RELOAD */,
-  new: 2 /* NEW */,
-  resume: 3 /* RESUME */,
-  fork: 4 /* FORK */
-};
-var PROMPT_ECHO_MS = 10 * 6e4;
-var LEVEL2 = { info: 1 /* INFO */, warning: 2 /* WARNING */, error: 3 /* ERROR */ };
-var LAUNCHER_REQUESTS = ["launch", "checkFolder", "listPastSessions"];
-var SOURCE = {
-  extension: 1 /* EXTENSION */,
-  prompt: 2 /* PROMPT */,
-  skill: 3 /* SKILL */
-};
-function pastSessionsReply(requestId, all, current, budget) {
-  const shown2 = all.filter((s2) => s2.path !== current).map((s2) => ({
-    path: s2.path,
-    sessionId: s2.id,
-    cwd: s2.cwd,
-    name: s2.name ?? "",
-    firstPrompt: firstLine(promptText(s2.firstMessage)),
-    createdAt: timestampFromDate(s2.created),
-    modifiedAt: timestampFromDate(s2.modified),
-    messageCount: s2.messageCount
-  }));
-  return fitting(shown2.slice().reverse(), budget, (kept) => create(SessionMessageSchema, {
-    body: { case: "pastSessions", value: { requestId, sessions: kept.slice().reverse(), truncated: kept.length < shown2.length } }
-  }));
-}
-
-// extension/src/pircd/machine.ts
-var KEPT2 = 256;
-var LAUNCHES_FILE = "launches.json";
-var KEPT_MS = 10 * 6e4;
-var LAUNCH_COUNTS_MS = 3e4;
-var PI_PACKAGE = "@earendil-works/pi-coding-agent";
-var Machine = class {
-  constructor(o2) {
-    this.o = o2;
-    this.sessionId = `pircd-${o2.instanceId}`;
-    this.load();
-  }
-  o;
-  // Its own session's ID: fixed for its instance.
-  sessionId;
-  answers = /* @__PURE__ */ new Map();
-  seq = 0;
-  // Told when its announcement changed by itself (a Rex server answering
-  // or not), by whoever announces it.
-  onChange;
-  /** A pi's report came. */
-  reported(pi, r2) {
-    pi.report = r2;
-    pi.reportedAt = ++this.seq;
-  }
-  /** Whether its own session is announced now. */
-  get announcing() {
-    return this.o.launcher();
-  }
-  /** Its own session's announcement. */
-  announcement(newest) {
-    const d2 = this.o.launching.describe(this.o.setting(), this.alone(newest));
-    return create(SessionAnnouncementSchema, {
-      hostname: hostname3(),
-      extensionVersion: this.o.version,
-      requests: LAUNCHER_REQUESTS.map(requestName),
-      startsAgents: true,
-      launcher: d2.name,
-      launcherLabel: d2.name ? d2.label : "",
-      launcherDescription: d2.name ? d2.description : "",
-      launcherUnavailable: d2.unavailable ?? "",
-      updateAvailable: this.o.updateAvailable()
-    });
-  }
-  // A launch with no group: the newest pi's command and settings, else the
-  // launcher's saved ones, without a multiplexer to open beside: in a
-  // background session.
-  alone(newest) {
-    if (newest) return { command: newest.command, path: newest.path, shell: newest.shell, env: newest.env, tmuxTmpdir: newest.tmuxTmpdir, rexServer: newest.rexServer };
-    const s2 = this.o.service();
-    if (s2) return { command: [], path: s2.path, shell: s2.env.SHELL ?? "", env: s2.env, tmuxTmpdir: s2.env.TMUX_TMPDIR, rexServer: s2.env.REX_SERVER };
-    const own = envReport(process.env);
-    return { command: [], path: own.path, shell: own.shell, env: own.env, tmuxTmpdir: own.tmuxTmpdir, rexServer: own.rexServer };
-  }
-  // As alone(), with the command that runs pi now when no pi has said it:
-  // the launcher's saved one, looked at again (launch.ts, runnable).
-  async aloneNow(newest) {
-    const r2 = this.alone(newest);
-    if (r2.command.length) return r2;
-    const s2 = this.o.service();
-    if (!s2) return r2;
-    const env = { ...process.env, PATH: s2.path };
-    return { ...r2, command: await (this.o.runnable ?? runnable)(s2.pi?.length ? s2.pi : ["pi"], env) };
-  }
-  /**
-   * A client's request: answered here (launch, check_folder, and anything
-   * for its own session), sent on to a pi with the session ID it runs
-   * (past sessions for its own session), or left to the pi named (false).
-   * `named` is the pi the request names, `pis` every pi reporting.
-   */
-  take(o2) {
-    const body = o2.m.body;
-    const requestId = messageRequestId(o2.m);
-    const reporting = o2.pis.filter((p2) => p2.report);
-    const newest = reporting.sort((a2, b2) => (b2.reportedAt ?? 0) - (a2.reportedAt ?? 0))[0];
-    if (body.case === "launch") return this.launch(o2, body.value, requestId, newest, reporting);
-    if (!o2.own && !o2.named?.report) return false;
-    switch (body.case) {
-      case "checkFolder": {
-        const f2 = launchFolder(body.value.path);
-        o2.deliver("problem" in f2 ? errorReply(requestId, 4 /* INVALID */, f2.problem) : accepted(requestId));
-        return true;
-      }
-      case "listPastSessions": {
-        if (!o2.own) return false;
-        if (newest) {
-          o2.toPi(newest, o2.m, o2.deliver);
-          return true;
-        }
-        void this.pastWithoutPi(requestId, body.value.allFolders).then(o2.deliver);
-        return true;
-      }
-      default:
-        if (!o2.own) return false;
-        o2.deliver(errorReply(requestId, 4 /* INVALID */, "this only starts agents"));
-        return true;
-    }
-  }
-  // A launch runs once per client and request ID: a repeat gets the
-  // answer kept, or waits for the one under way, here or (after a
-  // restart) in the pircd before, and one whose new pi is announced
-  // already is not run again. A pi that has not reported launches itself,
-  // its answer kept here too.
-  launch(o2, value, requestId, newest, reporting) {
-    const key2 = `${Buffer.from(o2.clientKey).toString("hex")}/${requestId}`;
-    const seen = this.answers.get(key2);
-    if (seen?.reply) {
-      o2.deliver(seen.reply);
-      return true;
-    }
-    if (seen?.here) return true;
-    if (seen) {
-      this.keep(key2, { at: seen.at, here: true });
-      void this.interrupted(requestId, seen.at, o2.announced).then((reply) => {
-        this.keep(key2, { at: seen.at, reply, here: true });
-        o2.deliver(reply);
-      });
-      return true;
-    }
-    if (o2.announced?.(requestId)) {
-      const reply = accepted(requestId);
-      this.keep(key2, { at: Date.now(), reply, here: true });
-      o2.deliver(reply);
-      return true;
-    }
-    if (!o2.own && !o2.named?.report) {
-      if (!o2.passOn) return false;
-      const at3 = Date.now();
-      this.keep(key2, { at: at3, here: true });
-      o2.passOn((reply) => {
-        if (reply.body.case === "error" && reply.body.value.code === 7 /* SESSION_GONE */) this.forget(key2);
-        else this.keep(key2, { at: at3, reply, here: true });
-        o2.deliver(reply);
-      });
-      return true;
-    }
-    const at2 = Date.now();
-    this.keep(key2, { at: at2, here: true });
-    void (async () => {
-      let reply;
-      try {
-        const at3 = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
-        const report = at3.command.length ? at3 : { ...at3, command: (await this.aloneNow(newest?.report)).command };
-        if (!report.command.length) throw new Error("no pi has run here since pircd started, so it does not know how to run pi: start one");
-        const extra = (this.o.agentArgs ?? agentArgs)("pi");
-        await this.o.launching.launch(this.o.setting(), extra.length ? { ...report, command: [...report.command, ...extra] } : report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
-        reply = accepted(requestId);
-        this.o.log(`launched ${requestId} in ${value.cwd}`);
-      } catch (e) {
-        reply = errorReply(requestId, 4 /* INVALID */, e.message);
-        this.o.log(`launch ${requestId}: ${e.message}`);
-      }
-      this.keep(key2, { at: at2, reply, here: true });
-      o2.deliver(reply);
-    })();
-    return true;
-  }
-  /**
-   * Starts an agent's command (its manifest's recipe) as a launch starts
-   * pi: beside the newest pi reporting, else in the background, through
-   * the launcher named (a v2 client's choice), else the one set.
-   */
-  async launchAgent(newest, launcher, command, env, req) {
-    const base = newest ?? this.alone(void 0);
-    const setting2 = launcher === "rex" || launcher === "tmux" || launcher === "herdr" ? { kind: launcher } : this.o.setting();
-    const opened = await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
-    this.o.log(`launched ${req.launchId}: ${command[0]} in ${req.cwd}`);
-    return opened;
-  }
-  /** What a new agent gets on top of its terminal's environment (Launching.env). */
-  startEnv(r2, launchId) {
-    return this.o.launching.env(r2, launchId);
-  }
-  /** The launchers here a v2 client may name, and the one set. */
-  launchers(path2) {
-    const all = [
-      { id: "rex", name: "Rex" },
-      { id: "tmux", name: "tmux" },
-      { id: "herdr", name: "herdr" }
-    ];
-    return all.filter((l2) => onPath(l2.id, path2));
-  }
-  /** The launcher a launch naming none would use, beside the newest pi reporting: the setting's, as it would decide. */
-  defaultLauncher(newest) {
-    return this.o.launching.describe(this.o.setting(), newest ?? this.alone(void 0)).name;
-  }
-  // A launch the pircd before this one began and did not answer: it
-  // counts if its pi is announced in time.
-  async interrupted(requestId, at2, announced) {
-    while (!announced?.(requestId) && Date.now() < at2 + LAUNCH_COUNTS_MS) await new Promise((r2) => setTimeout(r2, 500));
-    if (announced?.(requestId)) return accepted(requestId);
-    return errorReply(requestId, 4 /* INVALID */, "pircd restarted during this launch, which may have started an agent: look for it before asking again");
-  }
-  // The pi named, with the command and settings of the newest pi of its group.
-  besideGroup(named2, reporting) {
-    const group = groupOf(named2.report);
-    const same2 = reporting.filter((p2) => groupOf(p2.report) === group).sort((a2, b2) => (b2.reportedAt ?? 0) - (a2.reportedAt ?? 0))[0];
-    return same2?.report ?? named2.report;
-  }
-  async pastWithoutPi(requestId, allFolders) {
-    const s2 = this.o.service();
-    try {
-      const all = await (this.o.listWithoutPi ?? listThroughPi)(s2 ? await savedPi(s2) : [], s2?.env ?? {}, allFolders);
-      return pastSessionsReply(requestId, all, void 0, this.o.maxPayloadBytes - 1024);
-    } catch (e) {
-      this.o.log(`past sessions: ${e.message}`);
-      return errorReply(requestId, 13 /* PI_FAILED */, "past sessions need a pi running here");
-    }
-  }
-  keep(key2, v2) {
-    this.answers.delete(key2);
-    this.answers.set(key2, v2);
-    if (this.answers.size > KEPT2) this.answers.delete(this.answers.keys().next().value);
-    this.save();
-  }
-  forget(key2) {
-    if (this.answers.delete(key2)) this.save();
-  }
-  // Launches kept by the pircd before, none of them under way here.
-  load() {
-    const f2 = this.o.launchesFile;
-    if (!f2) return;
-    let saved;
-    try {
-      saved = JSON.parse(readFileSync9(f2, "utf8"));
-    } catch {
-      return;
-    }
-    for (const [key2, v2] of Object.entries(saved)) {
-      if (typeof v2?.at !== "number" || Date.now() - v2.at > KEPT_MS) continue;
-      let reply;
-      try {
-        reply = typeof v2.reply === "string" ? fromBinary(SessionMessageSchema, Buffer.from(v2.reply, "base64")) : void 0;
-      } catch {
-        continue;
-      }
-      this.answers.set(key2, { at: v2.at, reply, here: false });
-    }
-  }
-  save() {
-    const f2 = this.o.launchesFile;
-    if (!f2) return;
-    const out = {};
-    for (const [key2, v2] of this.answers) if (Date.now() - v2.at <= KEPT_MS) out[key2] = { at: v2.at, ...v2.reply ? { reply: Buffer.from(messageBytes(v2.reply)).toString("base64") } : {} };
-    try {
-      writeFileSync8(`${f2}.tmp`, JSON.stringify(out), { mode: 384 });
-      renameSync8(`${f2}.tmp`, f2);
-    } catch (e) {
-      this.o.log(`${f2}: ${e.message}`);
-    }
-  }
-};
-function groupOf(r2) {
-  if (r2.rex) return `rex\0${r2.rex.server}\0${r2.rex.sessionId}`;
-  if (r2.herdr) return `herdr\0${r2.herdr.socket}\0${r2.herdr.workspace}`;
-  if (r2.tmux) return `tmux\0${r2.tmux.socket}\0${r2.tmux.session}`;
-  return "";
-}
-async function savedPi(s2) {
-  if (s2.pi?.length) return s2.pi;
-  const pi = onPath("pi", s2.path);
-  return pi ? [pi] : [];
-}
-async function listThroughPi(command, env, allFolders) {
-  const root = piPackage(command);
-  if (!root) throw new Error("pi's package was not found");
-  const main2 = JSON.parse(readFileSync9(join10(root, "package.json"), "utf8")).main ?? "dist/index.js";
-  for (const [k2, v2] of Object.entries(env)) if (/^PI_/.test(k2)) process.env[k2] = v2;
-  const pi = await import(pathToFileURL(join10(root, main2)).href);
-  if (typeof pi.SessionManager?.listAll !== "function") throw new Error("this pi gives no way to list its sessions");
-  void allFolders;
-  return pi.SessionManager.listAll();
-}
-function piPackage(command) {
-  for (const part of [...command].reverse()) {
-    if (!part.startsWith("/") || !existsSync4(part)) continue;
-    let dir;
-    try {
-      dir = dirname8(realpathSync3(part));
-    } catch {
-      continue;
-    }
-    for (; dir !== dirname8(dir); dir = dirname8(dir)) {
-      const pkg = join10(dir, "package.json");
-      if (!existsSync4(pkg)) continue;
-      try {
-        if (JSON.parse(readFileSync9(pkg, "utf8")).name === PI_PACKAGE) return dir;
-      } catch {
-      }
-    }
-  }
-  return void 0;
-}
-var messageBytes = (m2) => toBinary(SessionMessageSchema, m2);
 
 // extension/src/pircd/selfhosted.ts
 var SelfHosted = class {
@@ -21396,9 +21628,9 @@ var SelfHosted = class {
 
 // extension/src/pircd/server.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
-import { appendFileSync as appendFileSync2, readFileSync as readFileSync10, renameSync as renameSync9, statSync as statSync7, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync9 } from "node:fs";
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync12, renameSync as renameSync9, statSync as statSync9, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
 import { createServer } from "node:net";
-import { join as join11 } from "node:path";
+import { join as join14 } from "node:path";
 var PING_MS = 15e3;
 var MISSED_PINGS = 3;
 var TOUCH_MS = 1e4;
@@ -21415,7 +21647,7 @@ var Pircd = class {
     this.me = { ...id, socket: o2.paths.socket, version: o2.version };
     this.identity = folderIdentity(o2.accountDir);
     privateDir(o2.paths.stateDir, o2.uid);
-    this.instanceId = keptInstance(join11(o2.paths.stateDir, INSTANCE_FILE));
+    this.instanceId = keptInstance(join14(o2.paths.stateDir, INSTANCE_FILE));
   }
   o;
   server;
@@ -21439,7 +21671,7 @@ var Pircd = class {
    * live pircd has it.
    */
   async start() {
-    const pidPath = join11(this.o.paths.stateDir, PID_FILE);
+    const pidPath = join14(this.o.paths.stateDir, PID_FILE);
     if (this.o.service && !await this.standDown(pidPath)) {
       this.log("the pircd running did not stand down; the service starts this again");
       this.o.exit(75);
@@ -21506,7 +21738,7 @@ var Pircd = class {
     });
     server.on("error", (e) => this.log(`socket: ${e.message}`));
     this.server = server;
-    this.inode = statSync7(this.o.paths.socket).ino;
+    this.inode = statSync9(this.o.paths.socket).ino;
   }
   // Node removes a Unix socket's path whenever its server closes, even if
   // another socket is there by then: close it only if the path is still
@@ -21517,7 +21749,7 @@ var Pircd = class {
     this.server = void 0;
     let ours = true;
     try {
-      ours = statSync7(this.o.paths.socket).ino === this.inode;
+      ours = statSync9(this.o.paths.socket).ino === this.inode;
     } catch {
       ours = true;
     }
@@ -21654,7 +21886,7 @@ var Pircd = class {
       if (moved) return this.stop(1 /* RECONNECT */, moved, 0);
       this.o.everyCheck?.();
       if (this.o.updated()) return this.stop(1 /* RECONNECT */, "a different PiRC was installed", 75);
-      const pidPath = join11(this.o.paths.stateDir, PID_FILE);
+      const pidPath = join14(this.o.paths.stateDir, PID_FILE);
       const r2 = readRecord(pidPath);
       if (!r2 || r2.pid !== this.me.pid || r2.start !== this.me.start) {
         if (r2 && r2.pid && alive(r2, this.sys)) return this.stop(1 /* RECONNECT */, `another pircd (${r2.pid}) took over`, 0, false);
@@ -21664,7 +21896,7 @@ var Pircd = class {
         }
       }
       try {
-        const s2 = statSync7(this.o.paths.socket);
+        const s2 = statSync9(this.o.paths.socket);
         if (s2.ino !== this.inode) {
           this.log("another socket is at pircd's path; binding again");
           void this.rebind();
@@ -21702,30 +21934,30 @@ var Pircd = class {
       pi.socket.end();
     }
     if (own) {
-      removeRecordOf(join11(this.o.paths.stateDir, PID_FILE), this.me);
+      removeRecordOf(join14(this.o.paths.stateDir, PID_FILE), this.me);
       this.closeServer();
     } else {
       this.server?.unref();
       this.server = void 0;
     }
-    setTimeout(() => this.o.exit(code), 200).unref();
+    setTimeout(() => this.o.exit(code), 200);
   }
 };
 function keptInstance(path2) {
   try {
-    const v3 = readFileSync10(path2, "utf8").trim();
+    const v3 = readFileSync12(path2, "utf8").trim();
     if (/^[0-9a-f]{16}$/.test(v3)) return v3;
   } catch {
   }
   const v2 = randomBytes7(8).toString("hex");
-  writeFileSync9(path2, v2 + "\n", { mode: 384 });
+  writeFileSync10(path2, v2 + "\n", { mode: 384 });
   return v2;
 }
 function fileLog(stateDir) {
-  const path2 = join11(stateDir, LOG_FILE);
+  const path2 = join14(stateDir, LOG_FILE);
   return (line) => {
     try {
-      if (statSync7(path2).size > LOG_LIMIT) renameSync9(path2, `${path2}.1`);
+      if (statSync9(path2).size > LOG_LIMIT) renameSync9(path2, `${path2}.1`);
     } catch {
     }
     appendFileSync2(path2, line + "\n", { mode: 384 });
@@ -21738,7 +21970,8 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.7.1-test.65" : "dev";
+var ownConfig = () => configPath() === defaultConfigPath();
+var VERSION = true ? "0.7.1-test.82" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
@@ -21837,7 +22070,7 @@ function main() {
       service,
       launcher: () => pircdSettings(config).launcher,
       everyCheck,
-      carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: host2.label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, selfHosted: host2, removed: (at2) => saveRemoved(at2), readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
+      carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: host2.label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, agyFind: ownConfig(), selfHosted: host2, removed: (at2) => saveRemoved(at2), readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
     });
     void pircd2.start().catch(fail);
     return;
@@ -21866,7 +22099,7 @@ function main() {
     service,
     launcher: () => pircdSettings(config).launcher,
     everyCheck,
-    carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: loadConfig().label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, model: settings.model, readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
+    carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: loadConfig().label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, agyFind: ownConfig(), model: settings.model, readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
   });
   void pircd.start().catch(fail);
 }
@@ -21884,7 +22117,7 @@ function handOver(dir, log) {
   const args = [process.execPath, ...process.execArgv.filter((a2) => !a2.startsWith("--experimental-transform-types") && a2 !== "--no-warnings"), newer.file, ...process.argv.slice(2)];
   const execve = process.execve;
   if (execve) execve(process.execPath, args, process.env);
-  const child = spawn2(process.execPath, args.slice(1), { stdio: "inherit", env: process.env });
+  const child = spawn3(process.execPath, args.slice(1), { stdio: "inherit", env: process.env });
   for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(sig, () => child.kill(sig));
   child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
   throw new HandedOver();
@@ -21893,7 +22126,7 @@ var HandedOver = class extends Error {
 };
 function updatedCheck(dir, builds = true) {
   const entry = process.argv[1];
-  const built = statSync8(entry);
+  const built = statSync10(entry);
   let fromBuilds = false;
   try {
     fromBuilds = builds && realpathSync4(entry).startsWith(`${realpathSync4(dir)}/`);
@@ -21901,9 +22134,9 @@ function updatedCheck(dir, builds = true) {
   }
   return () => {
     if (builds && newerInstalled(dir, VERSION)) return true;
-    if (fromBuilds && (!existsSync5(entry) || !vouched(dir, VERSION))) return true;
+    if (fromBuilds && (!existsSync6(entry) || !vouched(dir, VERSION))) return true;
     try {
-      const now = statSync8(entry);
+      const now = statSync10(entry);
       return now.mtimeMs !== built.mtimeMs || now.size !== built.size;
     } catch {
       return false;
@@ -21924,6 +22157,7 @@ function selfHosted(host2, machineFor, log, everyCheck) {
   const stop = (code, why) => {
     log(`stopping: ${why}`);
     s2.stop();
+    process.exitCode = code;
     setTimeout(() => process.exit(code), 200).unref();
   };
   setInterval(() => {
