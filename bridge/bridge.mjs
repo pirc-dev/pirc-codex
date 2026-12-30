@@ -17709,7 +17709,10 @@ var PiModel = class {
         handle: str5(r2.alias) || str5(r2.handle) || a2?.handle || ""
       });
     }
-    for (const a2 of seen.values()) if (!out.has(a2.id) && !running.has(a2.id) && !latest.has(a2.id)) out.set(a2.id, a2);
+    for (const a2 of seen.values()) {
+      if (out.has(a2.id) || running.has(a2.id)) continue;
+      out.set(a2.id, a2.sessionFile ? a2 : { ...a2, sessionFile: str5(latest.get(a2.id)?.sessionFile) });
+    }
     return [...out.values()].sort((x2, y2) => (x2.endedAt || x2.startedAt) - (y2.endedAt || y2.startedAt)).slice(-ENDED_SHOWN);
   }
   // A subagent's log, opened at first ask.
@@ -25960,9 +25963,10 @@ async function codexTerminal(pid, env) {
 }
 
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.7.1-test.91" : "dev";
+var VERSION = true ? "0.7.1-test.95" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
+var LEFT_MS = 1e4;
 var MARKS = join11(dirname7(configPath()), "codex-sessions");
 var marks = {
   read(id) {
@@ -26079,6 +26083,7 @@ async function bridge(thread, replaces) {
   if (!claimed) return;
   const release = claimed;
   let terminalsTimer;
+  let leftTimer;
   const socket = join11(CODEX_HOME, "app-server-control", "app-server-control.sock");
   if (!existsSync7(socket)) {
     release();
@@ -26406,6 +26411,7 @@ async function bridge(thread, replaces) {
     closed = true;
     places?.stop();
     clearInterval(terminalsTimer);
+    clearInterval(leftTimer);
     rmSync5(upFile(thread), { force: true });
     if (codex) {
       codex.model.ended(reason, replacedBy);
@@ -26436,6 +26442,7 @@ async function bridge(thread, replaces) {
   }
   let probing = "";
   let probedFrom = "";
+  const LEFT2 = " left";
   let rejoining;
   const sleep2 = (ms4) => new Promise((r2) => setTimeout(r2, ms4));
   function rejoin() {
@@ -26462,25 +26469,42 @@ async function bridge(thread, replaces) {
     if (probing || rejoining || closed || turn) return;
     const t3 = await codexTerminalProc(thread, folderOf(), void 0, () => said).catch(() => void 0);
     if (t3 === void 0) return;
+    await probe(next);
+  }
+  async function probe(marker) {
     const last2 = await request2("thread/turns/list", { threadId: thread, limit: 1, sortDirection: "desc", itemsView: "notLoaded" }).catch(() => void 0);
     probedFrom = String((last2?.data ?? [])[0]?.id ?? "");
-    probing = next;
+    probing = marker;
     try {
       const r2 = await request2("thread/unsubscribe", { threadId: thread });
       if (r2?.status !== "unsubscribed") {
         probing = "";
         return;
       }
-      for (let i2 = 0; i2 < 75 && !closed && probing === next; i2++) {
+      for (let i2 = 0; i2 < 75 && !closed && probing === marker; i2++) {
         await sleep2(1e3);
         const st2 = (await request2("thread/read", { threadId: thread, includeTurns: false }).catch(() => void 0))?.thread?.status?.type;
         if (st2 === "active") break;
       }
-      if (!closed && probing === next) await rejoin();
+      if (!closed && probing === marker) await rejoin();
     } catch (e) {
       s2.log(`whether the terminal left: ${e.message}`);
       await rejoin();
     }
+  }
+  let terminalSeen = false;
+  let sessionFolder = "";
+  async function terminalLeft() {
+    if (probing || rejoining || closed || !sessionFolder) return;
+    const t3 = await codexTerminalProc(thread, sessionFolder, void 0, () => said).catch(() => null);
+    if (t3 === null) return;
+    if (t3 !== void 0) {
+      terminalSeen = true;
+      return;
+    }
+    if (!terminalSeen || turn) return;
+    terminalSeen = false;
+    await probe(LEFT2);
   }
   let folderOf = () => "";
   function markUp() {
@@ -26587,7 +26611,7 @@ async function bridge(thread, replaces) {
         case "serverRequest/resolved":
           return closeAll(String(p2.requestId));
       }
-      if (m2.method === "thread/closed" && probing) return quit(2, probing);
+      if (m2.method === "thread/closed" && probing) return probing === LEFT2 ? quit() : quit(2, probing);
       if (THREAD_GONE.has(m2.method)) return quit();
     } catch (err) {
       s2.host.fail(`codex ${m2.method}`, err);
@@ -26621,6 +26645,9 @@ async function bridge(thread, replaces) {
   s2.state.model = own2;
   if (resumed.reasoningEffort) s2.state.thinking = Object.entries(EFFORT).find(([, v2]) => v2 === resumed.reasoningEffort)?.[0] ?? "medium";
   const t2 = resumed.thread;
+  sessionFolder = String(t2.cwd ?? resumed.cwd ?? "");
+  void terminalLeft();
+  leftTimer = setInterval(() => void terminalLeft(), LEFT_MS);
   const codexModels = models.map((m2) => {
     const l2 = listed2.find((x2) => (x2.model ?? x2.id) === m2.id);
     const efforts = (l2?.supportedReasoningEfforts ?? []).map((e) => String(e.reasoningEffort ?? e)).filter((e) => EFFORTS.includes(e));
