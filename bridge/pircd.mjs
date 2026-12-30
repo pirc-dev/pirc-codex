@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.90. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.91. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -16204,6 +16204,10 @@ var ModelHost = class _ModelHost {
   // A session ends: every client is told, and sends to it are refused.
   end(h2, reason, replacedBy) {
     this.sessions.delete(h2.key);
+    let to = replacedBy ? h2.instance : "";
+    if (replacedBy && ![...this.sessions.values()].some((x2) => x2.instance === h2.instance && x2.session === replacedBy)) {
+      to = [...this.sessions.values()].find((x2) => x2.session === replacedBy)?.instance ?? h2.instance;
+    }
     clearTimeout(h2.doingTimer);
     this.o.onSession?.({ kind: "ended", instance: h2.instance, session: h2.session, state: h2.state, reason, replacedBy });
     this.ended.set(h2.key, h2.seq);
@@ -16212,7 +16216,7 @@ var ModelHost = class _ModelHost {
       c2.subs.delete(h2.key);
       c2.left.delete(h2.key);
       c2.reasons.delete(h2.key);
-      c2.ch.sendV2(h2.key, host({ case: "gone", value: { ref: { instance: h2.instance, session: h2.session }, reason, replacedBy: replacedBy ? { instance: h2.instance, session: replacedBy } : void 0 } }));
+      c2.ch.sendV2(h2.key, host({ case: "gone", value: { ref: { instance: h2.instance, session: h2.session }, reason, replacedBy: replacedBy ? { instance: to, session: replacedBy } : void 0 } }));
     }
     const gone = (id, p2) => {
       if (this.pending.get(id) !== p2) return;
@@ -22006,7 +22010,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.90" : "dev";
+var VERSION = true ? "0.7.1-test.91" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();

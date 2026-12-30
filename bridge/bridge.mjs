@@ -24075,6 +24075,90 @@ function standIn(agent, first) {
   };
 }
 
+// extension/src/codex/commands.ts
+var OWN = [
+  ["exit", "exit Codex", "action:quit"],
+  ["new", "start a new chat during a conversation", "action:clear"],
+  ["status", "show current session configuration and token usage", "computer"],
+  ["model", "choose model and reasoning effort", "setting:model"],
+  ["rename", "rename the current thread", "action:rename", "<name>"],
+  ["fast", "2x speed, increased usage", "computer"],
+  ["presets", "run or save reusable prompts and slash commands", "computer"],
+  ["daybreak", "Learn about broader access for cybersecurity work", "computer"],
+  ["ide", "include current selection, open files, and other context from your IDE", "computer"],
+  ["permissions", "choose what Codex is allowed to do", "computer"],
+  ["keymap", "remap TUI shortcuts", "computer"],
+  ["vim", "toggle Vim mode for the composer", "computer"],
+  ["experimental", "toggle experimental features", "computer"],
+  ["approve", "approve one retry of a recent auto-review denial", "computer"],
+  ["memories", "configure memory use and generation", "computer"],
+  ["skills", "use skills to improve how Codex performs specific tasks", "computer"],
+  ["import", "import setup, this project, and recent chats from Claude Code", "computer"],
+  ["hooks", "view and manage lifecycle hooks", "computer"],
+  ["review", "review my current changes and find issues", "here", "[instructions]"],
+  ["archive", "archive this session", "computer"],
+  ["delete", "permanently delete this session", "computer"],
+  ["resume", "resume a saved chat", "computer"],
+  ["fork", "fork the current chat", "computer"],
+  ["worktree", "start or continue a conversation in a new worktree", "computer"],
+  ["app", "continue this session in the Desktop app", "computer"],
+  ["init", "create an AGENTS.md file with instructions for Codex", "computer"],
+  ["compact", "summarize conversation to prevent hitting the context limit", "action:compact"],
+  ["config", "configure Codex preferences", "computer"],
+  ["recap", "summarize the current conversation now", "computer"],
+  ["plan", "switch to Plan mode", "here", "[prompt]"],
+  ["voice", "start or stop voice", "computer"],
+  ["goal", "use persistent mode for long-running tasks", "computer"],
+  ["persistent", "enable persistent mode", "computer"],
+  ["agents", "open the agent command center", "computer"],
+  ["side", "start a side conversation", "computer"],
+  ["copy", "copy the last response or part of it", "computer"],
+  ["export", "export the conversation as markdown", "computer"],
+  ["raw", "toggle raw scrollback mode for copy-friendly terminal selection", "computer"],
+  ["tui", "choose the TUI mode for the next launch", "computer"],
+  ["diff", "show git diff (including untracked files)", "computer"],
+  ["mention", "mention a file", "computer"],
+  ["daemon", "Manage the local background server", "computer"],
+  ["rc", "manage remote control for the local background server", "computer"],
+  ["warnings", "view retained warnings and diagnostic details", "computer"],
+  ["cd", "change the current working directory", "computer"],
+  ["pwd", "show the current working directory", "computer"],
+  ["usage", "view ChatGPT account analytics", "computer"],
+  ["title", "configure which items appear in the terminal title", "computer"],
+  ["statusline", "configure which items appear in the status line", "computer"],
+  ["theme", "choose a syntax highlighting theme", "computer"],
+  ["pets", "choose or hide the terminal pet", "computer"],
+  ["mcp", "list MCP tools", "computer"],
+  ["plugins", "browse plugins", "computer"],
+  ["logout", "log out of Codex", "computer"],
+  ["feedback", "send logs to maintainers or save a ZIP", "computer"],
+  ["ps", "list background terminals", "computer"],
+  ["stop", "stop all background terminals", "computer"],
+  ["clear", "clear the terminal and start a new chat", "action:clear"]
+];
+function ownCommands() {
+  return OWN.map(([name, description, how, argumentHint]) => ({
+    name,
+    description,
+    kind: 1,
+    ...argumentHint ? { argumentHint } : {},
+    ...how === "computer" ? { atComputer: true } : {},
+    ...how.startsWith("action:") ? { action: how.slice(7) } : {},
+    ...how.startsWith("setting:") ? { setting: how.slice(8) } : {}
+  }));
+}
+function skillCommands(r2) {
+  const out = /* @__PURE__ */ new Map();
+  for (const entry of r2.data ?? []) {
+    for (const s2 of entry.skills ?? []) {
+      if (typeof s2.name !== "string" || typeof s2.path !== "string" || s2.enabled === false || out.has(s2.name)) continue;
+      const description = typeof s2.shortDescription === "string" && s2.shortDescription ? s2.shortDescription : typeof s2.description === "string" ? s2.description : "";
+      out.set(s2.name, { name: s2.name, description, kind: 3, argumentHint: "[prompt]", path: s2.path });
+    }
+  }
+  return [...out.values()].sort((a2, b2) => a2.name.localeCompare(b2.name));
+}
+
 // extension/src/codex/model.ts
 var EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"];
 var THREAD_GONE = /* @__PURE__ */ new Set(["thread/closed", "thread/archived", "thread/deleted"]);
@@ -24133,6 +24217,21 @@ function shownReply(replies) {
 
 ${r2.answer}`).join("\n\n");
 }
+var EMPTY_COMPOSER = ["Ask Codex to do anything", "Explain this codebase", "Summarize recent commits", "Implement {feature}", "Find and fix a bug in @filename", "Write tests for @filename", "Improve documentation in @filename", "Run /review on my current changes", "Use /skills to list available skills"];
+function modeOf(m2) {
+  const kind = m2?.mode;
+  return kind === "plan" || kind === "default" ? kind : "";
+}
+function composerEmpty(screen) {
+  const lines = screen.split("\n");
+  const rules = lines.flatMap((l2, i2) => /^─{20,}/.test(l2) ? [i2] : []);
+  if (rules.length < 2) return void 0;
+  const line2 = lines[rules.at(-2) + 1] ?? "";
+  const m2 = /^›\s?(.*)$/.exec(line2.trimEnd());
+  if (!m2) return void 0;
+  const text = m2[1].trim();
+  return text === "" || EMPTY_COMPOSER.includes(text);
+}
 var CodexSession = class {
   model;
   o;
@@ -24170,6 +24269,24 @@ var CodexSession = class {
   output = /* @__PURE__ */ new Map();
   tokens = { inputTokens: 0n, outputTokens: 0n, cacheReadTokens: 0n, cacheWriteTokens: 0n };
   userN = 0;
+  // The mode set from here, sent with each turn started from here (Codex's
+  // collaboration mode); "" until set, when a turn takes the thread's own.
+  mode = "";
+  // Prompts to send once the turn under way ends.
+  // Prompts queued from here in Codex's own queue, by the id Codex gives
+  // back on the message once it runs (clientUserMessageId).
+  queued = /* @__PURE__ */ new Map();
+  queueN = 0;
+  // Subagents, by their thread: what started each, and how it stands.
+  kids = /* @__PURE__ */ new Map();
+  // A /new or /exit typed from here, until Codex's terminal does it.
+  typed;
+  skills = [];
+  // Commands left running in the background (Codex's background terminals),
+  // by "bg.<thread>.<process id>".
+  terminals = /* @__PURE__ */ new Map();
+  looking = false;
+  lookedOnce = false;
   // Ids of this run, so that history read again names no entry twice.
   runTag = Math.random().toString(36).slice(2, 10);
   constructor(o2) {
@@ -24217,14 +24334,16 @@ var CodexSession = class {
     this.models = models;
     this.current = models.find((m2) => m2.id === resumed.model) ?? models[0];
     this.effort = EFFORTS.includes(resumed.reasoningEffort) ? resumed.reasoningEffort : "";
+    this.mode = modeOf(resumed.collaborationMode);
     const t2 = resumed.thread ?? {};
     this.name = typeof t2.name === "string" ? t2.name : "";
     this.model = new ModelSession({ sessionId: thread, emit: this.o.emit, handler: this.handler(), now: this.o.now });
-    const marks2 = this.o.marks?.read(thread);
+    const marks2 = this.o.marks?.read(thread) ?? (this.o.replaces ? this.o.marks?.read(this.o.replaces) : void 0);
     this.model.info({
       agent: { id: "codex", name: "Codex", adapterVersion: this.o.version },
       name: this.name,
       launchId: this.o.launchId ?? "",
+      replaces: this.o.replaces ?? "",
       folder: String(t2.cwd ?? resumed.cwd ?? ""),
       // Codex resumes a session by its ID (codex resume).
       pastId: thread,
@@ -24233,7 +24352,7 @@ var CodexSession = class {
       state: { status: 1 },
       modelLabel: this.current?.name ?? String(resumed.model ?? ""),
       effortLabel: this.effort,
-      deliveries: [1, 2],
+      deliveries: [1, 2, 3],
       place: placeInfo(this.o.place?.()),
       muted: marks2?.muted === true,
       pinned: marks2?.pinned ?? 0,
@@ -24249,6 +24368,7 @@ var CodexSession = class {
     this.reask(t2.turns ?? []);
     this.state();
     this.actions();
+    this.listCommands();
   }
   // Codex's questions of the latest turn that no message has answered yet,
   // asked again, as Codex's terminal keeps them.
@@ -24275,7 +24395,11 @@ var CodexSession = class {
     const id = this.id(`p.${turn}`);
     if (this.pending.has(id)) return;
     this.pending.set(id, { rpcId: "", answers: /* @__PURE__ */ new Map(), plan: true });
-    const options = [opt("implement", "Yes, implement this plan", 1, { description: "Switch to Default and start coding" }), opt("stay", "No, stay in Plan mode", 4, { description: "Continue planning with the model" })];
+    const options = [
+      opt("implement", "Yes, implement this plan", 1, { description: "Switch to Default and start coding" }),
+      opt("fresh", "Yes, clear context and implement", 1, { description: "Start a fresh chat with the plan, in Codex's terminal" }),
+      opt("stay", "No, stay in Plan mode", 4, { description: "Continue planning with the model" })
+    ];
     this.model.request({ id, title: "Implement this plan?", blocking: true, kind: { case: "planReview", value: { plan: cutText(plan)[0], takesReply: true, options } } });
     this.notify(5, "Codex's plan is ready");
   }
@@ -24322,9 +24446,10 @@ var CodexSession = class {
     if (method === "thread/started" && p2.thread?.parentThreadId && this.family.has(p2.thread.parentThreadId)) this.family.add(p2.thread.id);
     if (p2.item?.type === "collabAgentToolCall") for (const t2 of p2.item.receiverThreadIds ?? []) this.family.add(t2);
     if (method === "serverRequest/resolved") return this.resolved(String(p2.requestId));
+    if (method === "thread/started" && p2.thread?.parentThreadId && this.family.has(p2.thread.parentThreadId)) this.kidStarted(p2.thread);
     if (p2.threadId != null && p2.threadId !== this.thread) {
       if (method === "item/started" && p2.item?.type === "fileChange") this.changing.set(p2.item.id, p2.item.changes ?? []);
-      return;
+      return this.kidNotification(String(p2.threadId), method, p2);
     }
     switch (method) {
       case "turn/started":
@@ -24344,6 +24469,10 @@ var CodexSession = class {
       case "warning":
       case "guardianWarning":
         return this.warn(String(p2.message ?? ""));
+      case "thread/queue/changed":
+        return void this.showQueue();
+      case "thread/settings/updated":
+        return this.settingsSaid(p2.threadSettings ?? {});
       case "configWarning":
       case "deprecationNotice":
         return this.warn([String(p2.summary ?? ""), p2.path ? `In ${p2.path}.` : "", String(p2.details ?? "")].filter((x2) => x2.trim()).join("\n\n"));
@@ -24439,7 +24568,7 @@ var CodexSession = class {
     for (const r2 of [...this.model.state.live?.replies ?? []]) told = this.closeReply(r2.id, this.failed ? 5 : 3, this.failed) || told;
     if (this.failed && !told) this.model.write([{ id: this.id(`f.${t2.id ?? this.turns}`), turnId: this.turnId(), at: at3, kind: { case: "agent", value: { blocks: [], stopReason: 5, error: this.failed } } }]);
     if (this.failed) this.notify(2, `The turn failed: ${this.failed}`);
-    else if (!this.stopped && this.lastReply) this.notify(1, this.lastReply);
+    else if (!this.stopped && this.lastReply && !this.model.state.queue?.entries.length) this.notify(1, this.lastReply);
     this.lastReply = "";
     if (status === "completed" && this.planned) this.offerPlan(String(t2.id ?? this.turns), this.planned);
     this.planned = "";
@@ -24447,6 +24576,7 @@ var CodexSession = class {
     this.setWorking(false);
   }
   itemStarted(item) {
+    if (item.type === "collabAgentToolCall") this.kidsOf(item);
     if (item.type === "fileChange") this.changing.set(item.id, item.changes ?? []);
     const call = toolOf(item);
     if (!call) return;
@@ -24456,6 +24586,8 @@ var CodexSession = class {
     this.model.setTool(id, { status: 2, cancellable: true, turnId: this.turnId() });
   }
   itemCompleted(item) {
+    if (item.type === "collabAgentToolCall") this.kidsOf(item);
+    if (item.type === "subAgentActivity") this.kidActivity(item);
     switch (item.type) {
       case "userMessage":
         return this.userMessage(item);
@@ -24568,7 +24700,9 @@ var CodexSession = class {
     }
     this.withdrawAsked((a2) => !!a2.stale);
     if (!text && !attachments.length) return;
-    const mine = this.sent.shift();
+    const cid = String(item.clientId ?? "");
+    const mine = this.queued.get(cid) ?? this.sent.shift();
+    this.queued.delete(cid);
     const id = this.id(`u${this.userN++}`);
     const shown = mine?.attachments.length ? mine.attachments : attachments;
     this.model.write([{ id, turnId: this.turnId(), at: BigInt(this.now()), ...this.cut(text, (x2) => ({ kind: { case: "user", value: { text: x2, attachments: shown, from: mine ? 2 : 1, client: mine?.client ?? "", idempotencyKey: mine?.key ?? "" } } })) }]);
@@ -24645,7 +24779,8 @@ var CodexSession = class {
           current: this.current?.id ?? "",
           values: this.models.map((m2) => ({ id: m2.id, label: m2.name, reasoning: m2.reasoning, contextWindow: BigInt(m2.contextWindow), images: m2.input.includes("image") }))
         },
-        { id: "effort", name: "Effort", category: 2, scope: 1, kind: 1, known: this.effort !== "", current: this.effort, values: efforts.map((id) => ({ id, label: id })) }
+        { id: "effort", name: "Effort", category: 2, scope: 1, kind: 1, known: this.effort !== "", current: this.effort, values: efforts.map((id) => ({ id, label: id })) },
+        { id: "mode", name: "Mode", category: 3, scope: 1, kind: 1, known: this.mode !== "", current: this.mode, values: [{ id: "default", label: "Default" }, { id: "plan", label: "Plan" }] }
       ]
     });
   }
@@ -24655,6 +24790,8 @@ var CodexSession = class {
       actions: [
         { id: "stop", label: "Stop", available: this.working, unavailableReason: this.working ? "" : "nothing is running" },
         { id: "compact", label: "Compact", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "" },
+        { id: "clear", label: "New chat", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "" },
+        { id: "quit", label: "Quit Codex", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "" },
         { id: "rename", label: "Rename", available: true, takes: [2] },
         { id: "mute", label: "Mute", available: !info?.muted },
         { id: "unmute", label: "Unmute", available: !!info?.muted },
@@ -24824,23 +24961,402 @@ var CodexSession = class {
     if (result === void 0) throw new Refused(INVALID, "no such choice");
     return { pending: p2, result, stop: a2.optionId === "stop" };
   }
+  /** The model, effort and mode a resume of the thread answered with. */
+  resumedWith(r2) {
+    this.settingsSaid({ model: r2.model, effort: r2.reasoningEffort, collaborationMode: r2.collaborationMode });
+  }
+  // The thread's model, effort and mode as Codex now has them, whoever set them.
+  settingsSaid(t2) {
+    const model = this.models.find((m2) => m2.id === t2.model);
+    const effort = EFFORTS.includes(t2.effort) ? String(t2.effort) : this.effort;
+    const mode = modeOf(t2.collaborationMode) || this.mode;
+    if (model === void 0 && effort === this.effort && mode === this.mode) return;
+    if (model && model !== this.current) {
+      this.current = model;
+      this.model.infoChange({ modelLabel: model.name });
+    }
+    this.effort = effort;
+    this.mode = mode;
+    this.settings();
+  }
+  // --- turns, the queue and commands -------------------------------------------
+  // A turn/start's params: the model, effort and mode set from here.
+  startParams(input) {
+    return {
+      threadId: this.thread,
+      input,
+      ...this.current ? { model: this.current.id } : {},
+      ...this.effort ? { effort: this.effort } : {},
+      ...this.mode ? { collaborationMode: { mode: this.mode, settings: { model: this.current?.id ?? "", reasoning_effort: this.effort || null, developer_instructions: null } } } : {}
+    };
+  }
+  // Codex's queue for the thread, from whichever client queued each.
+  async showQueue() {
+    let page2;
+    try {
+      page2 = await this.o.rpc("thread/queue/list", { threadId: this.thread });
+    } catch {
+      return;
+    }
+    const entries = (page2.data ?? []).map((q2) => {
+      const mine = this.queued.get(String(q2.clientUserMessageId ?? ""));
+      const text = (q2.input ?? []).filter((x2) => x2.type === "text").map((x2) => String(x2.text ?? "")).join("\n");
+      return { id: String(q2.id), text: this.userContent(q2.input).text || text, delivery: 3, editable: false, client: mine?.client ?? "" };
+    });
+    this.model.queue({ entries, complete: !page2.nextCursor });
+  }
+  /** Codex's commands as PiRC offers them: its own, then the folder's skills. */
+  listCommands() {
+    if (!this.model) return;
+    this.model.commands({
+      commands: [...ownCommands(), ...this.skills].map((c2) => ({ name: c2.name, description: c2.description, kind: c2.kind, argumentHint: c2.argumentHint ?? "", atComputer: !!c2.atComputer, action: c2.action ?? "", setting: c2.setting ?? "" }))
+    });
+  }
+  /** The skills Codex's app server has for the session's folder. */
+  async refreshSkills() {
+    const folder2 = this.model?.state.info?.folder ?? "";
+    try {
+      this.skills = skillCommands(await this.o.rpc("skills/list", folder2 ? { cwds: [folder2] } : {}));
+    } catch {
+    }
+    this.listCommands();
+  }
+  async runCommand(name, text, files2, client, key4) {
+    if (files2) throw new Refused(INVALID, "a command takes no files");
+    const c2 = ownCommands().find((x2) => x2.name === name) ?? this.skills.find((x2) => x2.name === name);
+    if (!c2) throw new Refused(INVALID, `Codex has no /${name} command`);
+    if (c2.atComputer || c2.action || c2.setting) throw new Refused(NOT_OFFERED, `/${name} runs in Codex's terminal: use it there`);
+    const arg2 = text.trim();
+    if (this.working) throw new Refused(BUSY, `Codex is working: /${name} once the turn ends`);
+    const mine = { client, key: key4, attachments: [] };
+    let input;
+    if (name === "review") {
+      await this.o.rpc("review/start", { threadId: this.thread, target: arg2 ? { type: "custom", instructions: arg2 } : { type: "uncommittedChanges" } });
+      return;
+    }
+    if (name === "plan") {
+      this.mode = "plan";
+      this.settings();
+      if (!arg2) return;
+      input = [{ type: "text", text: arg2, text_elements: [] }];
+    } else if (c2.kind === 3 && c2.path) {
+      input = [{ type: "text", text: `$${name}${arg2 ? ` ${arg2}` : ""}`, text_elements: [] }, { type: "skill", name, path: c2.path }];
+    } else throw new Refused(NOT_OFFERED, `/${name} runs in Codex's terminal: use it there`);
+    this.sent.push(mine);
+    try {
+      await this.o.rpc("turn/start", this.startParams(input));
+    } catch (e) {
+      this.sent = this.sent.filter((x2) => x2 !== mine);
+      throw e;
+    }
+  }
+  // --- Codex's terminal ----------------------------------------------------------
+  // Types /new or /exit into the terminal that shows the session, as the
+  // person would: only while no turn runs and nothing is typed there.
+  async typeCommand(what) {
+    if (this.working) throw new Refused(BUSY, "Codex is working: stop the turn first");
+    const t2 = await this.o.terminal?.();
+    if (typeof t2 === "string") throw new Refused(NOT_OFFERED, t2);
+    if (!t2) {
+      if (what === "quit") return this.o.end?.(1);
+      throw new Refused(NOT_OFFERED, "no Codex terminal shows this session: start a new chat in one");
+    }
+    const screen = await t2.screen();
+    if (screen === void 0) throw new Refused(GONE, "Codex's terminal has gone");
+    const empty = composerEmpty(screen);
+    if (empty === false) throw new Refused(BUSY, "something is typed in Codex's terminal and not sent: send or clear it there first");
+    if (empty === void 0) throw new Refused(BUSY, "Codex's terminal shows a menu or a dialog: close it there first");
+    this.typed = { what, at: this.now() };
+    await t2.type(what === "quit" ? "/exit" : "/new");
+    const sleep2 = (ms4) => new Promise((r2) => setTimeout(r2, ms4));
+    if (what === "quit") {
+      for (let i2 = 0; i2 < 50 && t2.alive(); i2++) await sleep2(100);
+      this.typed = void 0;
+      if (t2.alive()) throw new Refused(FAILED, "Codex's terminal did not exit: quit it there");
+      return this.o.end?.(1);
+    }
+    for (let i2 = 0; i2 < 30 && this.typed; i2++) {
+      const s2 = await t2.screen();
+      if (s2 && /Where should the new conversation run\?/.test(s2)) {
+        if (/›\s*1\.\s*Use current/.test(s2)) await t2.key("enter");
+        else throw new Refused(FAILED, "Codex asks where the new chat runs: answer it there");
+        return;
+      }
+      await sleep2(100);
+    }
+  }
+  // Chooses "Yes, clear context and implement" in the plan question Codex's
+  // terminal shows: Codex starts a new chat with the plan, which then takes
+  // this session's place (newChat).
+  async freshFromPlan() {
+    if (this.working) throw new Refused(BUSY, "Codex is working");
+    const t2 = await this.o.terminal?.();
+    if (typeof t2 === "string") throw new Refused(NOT_OFFERED, t2);
+    if (!t2) throw new Refused(NOT_OFFERED, "no Codex terminal shows this session: start it fresh there");
+    const screen = await t2.screen() ?? "";
+    const n3 = /(\d)\.\s+Yes, clear context and implement/.exec(screen)?.[1];
+    if (!n3) throw new Refused(NOT_OFFERED, "Codex's terminal does not show its plan question: answer it there");
+    this.typed = { what: "clear", at: this.now() };
+    await t2.type(n3, false);
+    await new Promise((r2) => setTimeout(r2, 400));
+    if (/Yes, clear context and implement/.test(await t2.screen() ?? "")) await t2.key("enter");
+  }
+  /**
+   * The terminal's "Implement this plan?", while it shows it: a choice is
+   * typed as its number there, and Codex carries it out as when chosen in
+   * the terminal; none (a prompt with words instead, or put aside) closes
+   * it with Esc. Whether the terminal took the choice.
+   */
+  async planAnsweredThere(choice) {
+    const t2 = await this.o.terminal?.();
+    if (!t2 || typeof t2 === "string") return false;
+    const screen = await t2.screen() ?? "";
+    if (!/Implement this plan\?/.test(screen)) return false;
+    const label = choice === "implement" ? "Yes, implement this plan" : choice === "stay" ? "No, stay in Plan mode" : void 0;
+    const n3 = label ? new RegExp(`(\\d)\\.\\s+${label}`).exec(screen)?.[1] : void 0;
+    if (n3) {
+      await t2.type(n3, false);
+      await new Promise((r2) => setTimeout(r2, 400));
+      if (/Implement this plan\?/.test(await t2.screen() ?? "")) await t2.key("enter");
+    } else {
+      await t2.key("escape");
+    }
+    await new Promise((r2) => setTimeout(r2, 300));
+    return !!n3 && !/Implement this plan\?/.test(await t2.screen() ?? "");
+  }
+  /**
+   * A new thread of Codex's started: whether it is the new chat typed from
+   * here (/new), in this session's folder, which then takes its place.
+   */
+  newChat(cwd) {
+    const t2 = this.typed;
+    if (t2?.what !== "clear" || this.now() - t2.at > 3e4 || cwd !== (this.model.state.info?.folder ?? "")) return false;
+    this.typed = void 0;
+    return true;
+  }
+  // --- background terminals -----------------------------------------------------
+  /**
+   * Codex's background terminals of the session and its subagents, as
+   * tasks: the bridge asks every few seconds while a turn runs or any are
+   * known (Codex says nothing when one starts or ends).
+   */
+  async lookAtTerminals() {
+    if (this.looking || !this.model) return;
+    if (this.lookedOnce && !this.working && !this.terminals.size && ![...this.kids.values()].some((k2) => !k2.endedAt)) return;
+    this.looking = true;
+    this.lookedOnce = true;
+    try {
+      const seen = /* @__PURE__ */ new Set();
+      for (const thread of [this.thread, ...this.kids.keys()]) {
+        let page2;
+        try {
+          page2 = await this.o.rpc("thread/backgroundTerminals/list", { threadId: thread });
+        } catch {
+          continue;
+        }
+        for (const t2 of page2.data ?? []) {
+          const id = `bg.${thread}.${t2.processId}`;
+          seen.add(id);
+          if (this.terminals.has(id)) continue;
+          this.terminals.set(id, { thread, process: String(t2.processId), command: String(t2.command ?? ""), cwd: String(t2.cwd ?? ""), startedAt: this.now(), stopping: false });
+          this.writeTerminal(id);
+        }
+      }
+      for (const [id, t2] of this.terminals) {
+        if (seen.has(id)) continue;
+        this.terminals.delete(id);
+        this.writeTerminal(id, t2, t2.stopping ? 2 : 1);
+      }
+    } finally {
+      this.looking = false;
+    }
+  }
+  writeTerminal(id, t2 = this.terminals.get(id), stopReason2 = 0) {
+    const [cut2] = cutText(t2.command);
+    this.model.child({
+      id,
+      parentId: t2.thread === this.thread ? "" : t2.thread,
+      kind: 3,
+      title: cut2.split("\n")[0].slice(0, 200),
+      detail: t2.cwd,
+      task: cut2,
+      state: stopReason2 ? { status: 1, stopReason: stopReason2 } : { status: 2 },
+      canStop: !stopReason2,
+      startedAt: BigInt(t2.startedAt),
+      endedAt: stopReason2 ? BigInt(this.now()) : 0n
+    });
+  }
+  async stopTerminal(id) {
+    const t2 = this.terminals.get(id);
+    if (!t2) throw new Refused(GONE, "that command has ended");
+    t2.stopping = true;
+    let r2;
+    try {
+      r2 = await this.o.rpc("thread/backgroundTerminals/terminate", { threadId: t2.thread, processId: t2.process });
+    } catch (e) {
+      t2.stopping = false;
+      throw e;
+    }
+    if (!r2?.terminated) {
+      t2.stopping = false;
+      throw new Refused(GONE, "Codex no longer runs that command");
+    }
+    await this.lookAtTerminals();
+  }
+  // --- subagents -----------------------------------------------------------------
+  // Codex's spawn calls name the subagents' threads, with what each was
+  // asked and how each stands.
+  kidsOf(item) {
+    for (const id of item.receiverThreadIds ?? []) {
+      this.family.add(id);
+      let k2 = this.kids.get(id);
+      if (!k2 && item.tool !== "spawnAgent") continue;
+      if (!k2) {
+        k2 = { title: "Subagent", detail: "", task: String(item.prompt ?? ""), model: String(item.model ?? ""), turn: "", startedAt: this.now(), endedAt: 0, stopReason: 0, error: "", stopping: false };
+        this.kids.set(id, k2);
+      }
+      const st2 = (item.agentsStates ?? {})[id];
+      if (st2?.status && !["pendingInit", "running"].includes(st2.status) && !k2.endedAt) {
+        k2.endedAt = this.now();
+        k2.stopReason = st2.status === "completed" ? 1 : st2.status === "interrupted" || st2.status === "shutdown" ? 2 : 3;
+        k2.error = st2.status === "errored" ? String(st2.message ?? "") : "";
+      } else if (st2?.status === "running" && k2.endedAt) {
+        k2.endedAt = 0;
+        k2.stopReason = 0;
+      }
+      this.writeKid(id);
+    }
+  }
+  // Codex's own account of a subagent (multi-agent v2): started, and how it
+  // ended; its path ("/root/<task name>") names it.
+  kidActivity(item) {
+    const id = String(item.agentThreadId ?? "");
+    if (!id) return;
+    this.family.add(id);
+    let k2 = this.kids.get(id);
+    if (!k2) {
+      k2 = { title: "Subagent", detail: "", task: "", model: String(item.model ?? ""), turn: "", startedAt: this.now(), endedAt: 0, stopReason: 0, error: "", stopping: false };
+      this.kids.set(id, k2);
+    }
+    const name = String(item.agentPath ?? "").split("/").filter(Boolean).at(-1);
+    if (name && k2.title === "Subagent") k2.title = name.replace(/_/g, " ");
+    if (item.kind === "completed" || item.kind === "interrupted") {
+      k2.endedAt ||= this.now();
+      k2.stopReason ||= item.kind === "completed" ? 1 : 2;
+      k2.turn = "";
+    }
+    this.writeKid(id);
+  }
+  kidStarted(t2) {
+    const id = String(t2.id ?? "");
+    if (!id) return;
+    this.family.add(id);
+    const k2 = this.kids.get(id) ?? { title: "Subagent", detail: "", task: "", model: String(t2.model ?? ""), turn: "", startedAt: this.now(), endedAt: 0, stopReason: 0, error: "", stopping: false };
+    const name = String(t2.agentNickname ?? "") || String(t2.agentRole ?? "");
+    if (name) k2.title = name;
+    if (t2.agentRole) k2.detail = String(t2.agentRole);
+    this.kids.set(id, k2);
+    this.writeKid(id);
+  }
+  kidNotification(id, method, p2) {
+    const k2 = this.kids.get(id);
+    if (!k2) return;
+    switch (method) {
+      case "turn/started":
+        k2.turn = String(p2.turn?.id ?? "");
+        k2.endedAt = 0;
+        k2.stopReason = 0;
+        k2.error = "";
+        return this.writeKid(id);
+      case "turn/completed": {
+        const st2 = String(p2.turn?.status ?? "completed");
+        k2.turn = "";
+        k2.endedAt = this.now();
+        k2.stopReason = st2 === "interrupted" || k2.stopping ? 2 : st2 === "failed" ? 3 : 1;
+        k2.error = st2 === "failed" ? turnError(p2.turn ?? {}) : "";
+        k2.stopping = false;
+        return this.writeKid(id);
+      }
+      case "item/completed":
+        return this.kidItem(id, p2.item ?? {});
+    }
+  }
+  // A subagent's item, in its own log once done.
+  kidItem(kid, item) {
+    const base = this.id(`k.${kid}.${item.id}`);
+    if (this.model.entry(base) || this.model.entry(`${base}:r`)) return;
+    const at3 = BigInt(this.now());
+    const out = [];
+    if (item.type === "userMessage") {
+      const { text } = this.userContent(item.content);
+      const [t2, cut2] = cutText(text);
+      out.push({ id: base, at: at3, cut: cut2, kind: { case: "user", value: { text: t2, from: 4 } } });
+    } else if (item.type === "agentMessage") {
+      const [t2] = cutText(String(item.text ?? ""));
+      if (t2) out.push({ id: base, at: at3, kind: { case: "agent", value: { blocks: [{ kind: 1, text: t2 }], stopReason: 1 } } });
+    } else if (item.type === "reasoning") {
+      const text = reasoningText(item);
+      if (text) out.push({ id: base, at: at3, kind: { case: "agent", value: { blocks: [{ kind: 2, text: cutText(text)[0] }], stopReason: 1 } } });
+    } else {
+      const call = toolOf(item);
+      if (!call) return;
+      out.push(this.callEntry(base, call, "", at3), this.resultEntry(base, item, "", at3));
+    }
+    if (out.length) this.model.write(out, { childId: kid });
+  }
+  writeKid(id) {
+    const k2 = this.kids.get(id);
+    this.model.child({
+      id,
+      kind: 1,
+      title: k2.title,
+      detail: k2.detail,
+      task: k2.task.slice(0, 16 * 1024),
+      model: k2.model,
+      state: k2.endedAt ? { status: 1, stopReason: k2.stopReason, error: k2.error } : { status: 2 },
+      canStop: !k2.endedAt && !!k2.turn,
+      hasEntries: true,
+      startedAt: BigInt(k2.startedAt),
+      endedAt: BigInt(k2.endedAt)
+    });
+  }
+  // Stops a subagent's turn, as Codex's own interruptAgent does.
+  async stopKid(id) {
+    const k2 = this.kids.get(id);
+    if (!k2) throw new Refused(GONE, "that task has ended");
+    if (k2.endedAt || !k2.turn) throw new Refused(GONE, "that subagent is not working");
+    k2.stopping = true;
+    try {
+      await this.o.rpc("turn/interrupt", { threadId: id, turnId: k2.turn });
+    } catch (e) {
+      k2.stopping = false;
+      throw e;
+    }
+  }
   // --- clients' commands --------------------------------------------------------
   handler() {
     const rpc = (method, params) => this.o.rpc(method, params);
     return {
       other: async (c2) => {
+        if (c2.body.case === "child") {
+          const { childId, change } = c2.body.value;
+          if (change !== 1) throw new Refused(NOT_OFFERED, "a Codex subagent is told things by Codex, not from here");
+          return childId.startsWith("bg.") ? this.stopTerminal(childId) : this.stopKid(childId);
+        }
         const { ref, offset } = bytesAsked(c2);
         const path2 = this.photos.get(ref);
         return bytesReply(path2 ? this.o.readPhoto?.(path2) : void 0, path2 ? photoType(path2) : "", offset);
       },
       prompt: async (p2, client, key4) => {
+        if (p2.command) return this.runCommand(p2.command, p2.text, p2.attachments.length > 0, client, key4);
         const photos = p2.attachments.filter((at3) => at3.mediaType.startsWith("image/") && !at3.path);
         const others = p2.attachments.filter((at3) => !at3.mediaType.startsWith("image/") || at3.path);
         if (others.length && !this.o.saveFile) throw new Refused(NOT_OFFERED, "Codex takes photos only here");
         if (!p2.text.trim() && !p2.attachments.length) throw new Refused(INVALID, "an empty prompt");
-        if (p2.delivery > 2) throw new Refused(NOT_OFFERED, "Codex takes a prompt now or into the turn under way");
+        if (p2.delivery > 3) throw new Refused(NOT_OFFERED, "Codex takes a prompt now, into the turn under way, or after it");
         const steer = p2.delivery === 2;
-        if (this.working && !steer) throw new Refused(BUSY, "Codex is working: steer, or wait for the turn to end");
+        const later = p2.delivery === 3 && this.working;
+        if (this.working && !steer && !later) throw new Refused(BUSY, "Codex is working: steer, queue it for after the turn, or wait for the turn to end");
         let files2;
         try {
           files2 = others.map((at3) => this.o.saveFile(this.model.sessionId, client, at3));
@@ -24852,10 +25368,21 @@ var CodexSession = class {
         const input = [...text ? [{ type: "text", text, text_elements: [] }] : [], ...paths.map((path2) => ({ type: "localImage", path: path2 }))];
         const shown = [...images(photos.map((a2) => ({ mimeType: a2.mediaType, data: a2.inline })), (i2) => this.photoRef(paths[i2])), ...files2.map(fileShown)];
         const mine = { client, key: key4, attachments: shown };
+        if (later) {
+          const cid = `pirc-${this.o.version}-${this.now()}-${this.queueN++}`;
+          this.queued.set(cid, mine);
+          try {
+            await rpc("thread/queue/add", { threadId: this.thread, clientUserMessageId: cid, input });
+          } catch (e) {
+            this.queued.delete(cid);
+            throw e;
+          }
+          return void this.showQueue();
+        }
         this.sent.push(mine);
         try {
           if (this.working && this.turn) await rpc("turn/steer", { threadId: this.thread, expectedTurnId: this.turn, input });
-          else await rpc("turn/start", { threadId: this.thread, input, ...this.current ? { model: this.current.id } : {}, ...this.effort ? { effort: this.effort } : {} });
+          else await rpc("turn/start", this.startParams(input));
         } catch (e) {
           this.sent = this.sent.filter((x2) => x2 !== mine);
           throw e;
@@ -24864,6 +25391,13 @@ var CodexSession = class {
       answer: async (a2, r2, client) => {
         const plan = this.pending.get(r2.id);
         if (plan?.plan) {
+          if (!a2.dismiss && a2.optionId === "fresh") {
+            await this.freshFromPlan();
+            this.pending.delete(r2.id);
+            this.model.closeRequest(r2.id, ANSWERED, client);
+            this.state();
+            return;
+          }
           const go = !a2.dismiss && a2.optionId === "implement";
           const said = !a2.dismiss && !a2.optionId ? a2.reply.trim() : "";
           if (!a2.dismiss && !go && a2.optionId !== "stay" && !said) throw new Refused(INVALID, "no such choice");
@@ -24871,8 +25405,16 @@ var CodexSession = class {
           this.pending.delete(r2.id);
           this.model.closeRequest(r2.id, a2.dismiss ? DISMISSED : ANSWERED, a2.dismiss ? "" : client);
           this.state();
-          if (!go && !said) return;
           const mine = { client, key: "", attachments: [] };
+          if (go) this.sent.push(mine);
+          const there = !a2.dismiss && await this.planAnsweredThere(go ? "implement" : said ? void 0 : "stay").catch(() => false);
+          if (go && this.mode) {
+            this.mode = "default";
+            this.settings();
+          }
+          if (there && go) return;
+          if (go) this.sent = this.sent.filter((x2) => x2 !== mine);
+          if (!go && !said) return;
           this.sent.push(mine);
           const mode = go ? { collaborationMode: { mode: "default", settings: { model: this.current?.id ?? "", reasoning_effort: this.effort || null, developer_instructions: null } } } : {};
           try {
@@ -24900,7 +25442,7 @@ var CodexSession = class {
           this.sent.push(mine);
           try {
             if (this.working && this.turn) await rpc("turn/steer", { threadId: this.thread, expectedTurnId: this.turn, input });
-            else await rpc("turn/start", { threadId: this.thread, input, ...this.current ? { model: this.current.id } : {}, ...this.effort ? { effort: this.effort } : {} });
+            else await rpc("turn/start", this.startParams(input));
           } catch (e) {
             pending.answered = void 0;
             this.sent = this.sent.filter((x2) => x2 !== mine);
@@ -24916,6 +25458,9 @@ var CodexSession = class {
         if (id === "model") {
           this.current = this.models.find((m2) => m2.id === value) ?? this.current;
           this.model.infoChange({ modelLabel: this.current?.name ?? value });
+        } else if (id === "mode") {
+          if (value !== "default" && value !== "plan") throw new Refused(INVALID, "no such mode");
+          this.mode = value;
         } else {
           this.effort = value;
           this.model.infoChange({ effortLabel: value });
@@ -24935,6 +25480,10 @@ var CodexSession = class {
           case "compact":
             await rpc("thread/compact/start", { threadId: this.thread });
             return;
+          case "clear":
+            return this.typeCommand("clear");
+          case "quit":
+            return this.typeCommand("quit");
           case "rename": {
             const name = a2.text.trim();
             if (!name) throw new Refused(INVALID, "a name, please");
@@ -25362,6 +25911,10 @@ var look = {
   }
 };
 async function codexPlace(thread, folder2, l2 = look, said = () => []) {
+  const t2 = await codexTerminalProc(thread, folder2, l2, said);
+  return t2 && typeof t2 !== "string" ? l2.place(t2.env, t2.pid) : void 0;
+}
+async function codexTerminalProc(thread, folder2, l2 = look, said = () => []) {
   const procs = [];
   for (const line2 of (await l2.run("ps", ["-A", "-ww", "-o", "pid=,ppid=,args="], process.env)).split("\n")) {
     const m2 = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line2);
@@ -25378,11 +25931,36 @@ async function codexPlace(thread, folder2, l2 = look, said = () => []) {
     const texts = said();
     i2 = texts.length ? shownOn(texts, await Promise.all(c2.map((t2, j2) => l2.screen(envs[j2], t2.pid).catch(() => void 0)))) : void 0;
   }
-  return i2 === void 0 ? void 0 : l2.place(envs[i2], c2[i2].pid);
+  if (i2 === void 0) return "several Codex terminals in this folder may show this session: do it in its own";
+  return { pid: c2[i2].pid, env: envs[i2] };
+}
+async function codexTerminal(pid, env) {
+  const o2 = await openedOf(env, pid).catch(() => void 0);
+  if (!o2) return "Codex's terminal is not in Rex, tmux or herdr, which PiRC can type into";
+  const p2 = paneOf(o2, runTool);
+  return {
+    pid,
+    screen: async () => (await p2.read().catch(() => void 0))?.screen,
+    async type(text, enter = true) {
+      await p2.text(text, false);
+      if (!enter) return;
+      await new Promise((r2) => setTimeout(r2, 400));
+      await p2.key("enter");
+    },
+    key: (k2) => p2.key(k2),
+    alive() {
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  };
 }
 
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.7.1-test.90" : "dev";
+var VERSION = true ? "0.7.1-test.91" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
 var MARKS = join11(dirname7(configPath()), "codex-sessions");
@@ -25432,10 +26010,11 @@ async function hook() {
   const e = JSON.parse(input || "{}");
   if (e.session_id) startBridge(e.session_id);
 }
-function startBridge(thread) {
-  const child = spawn2(process.execPath, [fileURLToPath(import.meta.url), thread], { detached: true, stdio: "ignore", env: process.env });
+function startBridge(thread, replaces) {
+  const child = spawn2(process.execPath, [fileURLToPath(import.meta.url), thread, ...replaces ? [replaces] : []], { detached: true, stdio: "ignore", env: process.env });
   child.unref();
 }
+var upFile = (thread) => join11(tmpdir3(), "pirc-codex-up", `${thread}.up`);
 function claim(thread) {
   const dir = join11(process.env.PLUGIN_DATA || join11(tmpdir3(), "pirc-codex"), "bridges");
   mkdirSync8(dir, { recursive: true, mode: 448 });
@@ -25494,11 +26073,12 @@ function claim(thread) {
   };
 }
 var EFFORT = { off: "none", minimal: "minimal", low: "low", medium: "medium", high: "high", xhigh: "xhigh" };
-async function bridge(thread) {
+async function bridge(thread, replaces) {
   for (const k2 of PLACE_KEYS) delete process.env[k2];
   const claimed = claim(thread);
   if (!claimed) return;
   const release = claimed;
+  let terminalsTimer;
   const socket = join11(CODEX_HOME, "app-server-control", "app-server-control.sock");
   if (!existsSync7(socket)) {
     release();
@@ -25596,6 +26176,7 @@ async function bridge(thread) {
         connected: (sendFrame, version) => {
           toPircd = sendFrame;
           adapter.onConnected(version);
+          markUp();
         },
         lost: () => {
           toPircd = void 0;
@@ -25779,6 +26360,17 @@ async function bridge(thread) {
     const what = p2.message ?? p2.request?.message ?? "asks for input";
     return choose(id, `MCP server ${p2.serverName}: ${what} (answer it at the computer)`, [{ label: "Decline", reply: { action: "decline" } }]);
   }
+  async function resume() {
+    const r2 = await request2("thread/resume", { threadId: thread, excludeTurns: true });
+    const turns2 = [];
+    let cursor = null;
+    do {
+      const page2 = await request2("thread/turns/list", { threadId: thread, cursor, limit: 100, sortDirection: "asc", itemsView: "full" });
+      turns2.push(...page2.data ?? []);
+      cursor = page2.nextCursor ?? null;
+    } while (cursor);
+    return { ...r2, thread: { ...r2.thread ?? {}, turns: turns2 } };
+  }
   let unsaved = false;
   let following;
   function follow() {
@@ -25786,7 +26378,7 @@ async function bridge(thread) {
       for (let i2 = 0; i2 < 60 && unsaved && !closed; i2++) {
         let r2;
         try {
-          r2 = await request2("thread/resume", { threadId: thread });
+          r2 = await resume();
         } catch (e) {
           if (!/no rollout/.test(e.message)) return quit();
           await new Promise((res) => setTimeout(res, 500));
@@ -25794,6 +26386,7 @@ async function bridge(thread) {
         }
         unsaved = false;
         s2.log("followed from its first turn");
+        codex?.resumedWith(r2);
         const turns2 = r2.thread?.turns ?? [];
         codex?.catchUp(turns2);
         loadHistory(turns2);
@@ -25808,12 +26401,14 @@ async function bridge(thread) {
     return following;
   }
   let closed = false;
-  function quit() {
+  function quit(reason = 1, replacedBy = "") {
     if (closed) return;
     closed = true;
     places?.stop();
+    clearInterval(terminalsTimer);
+    rmSync5(upFile(thread), { force: true });
     if (codex) {
-      codex.model.ended(1);
+      codex.model.ended(reason, replacedBy);
       adapter.remove(codex.model.sessionId);
     }
     s2.end();
@@ -25832,6 +26427,70 @@ async function bridge(thread) {
       s2.closeQuestion(`${id}:${n3}:other`);
     }
   }
+  async function handOver(next) {
+    rmSync5(upFile(next), { force: true });
+    startBridge(next, thread);
+    for (let i2 = 0; i2 < 50 && !closed && !existsSync7(upFile(next)); i2++) await new Promise((r2) => setTimeout(r2, 100));
+    await request2("thread/unsubscribe", { threadId: thread }).catch(() => void 0);
+    quit(2, next);
+  }
+  let probing = "";
+  let probedFrom = "";
+  let rejoining;
+  const sleep2 = (ms4) => new Promise((r2) => setTimeout(r2, ms4));
+  function rejoin() {
+    if (!probing) return rejoining ?? Promise.resolve();
+    probing = "";
+    rejoining ??= (async () => {
+      try {
+        const r2 = await resume();
+        const turns2 = r2.thread?.turns ?? [];
+        const since = turns2.findIndex((t3) => t3.id === probedFrom);
+        codex?.catchUp(since >= 0 ? turns2.slice(since + 1) : probedFrom ? [] : turns2);
+      } catch (e) {
+        s2.log(`following the session again: ${e.message}`);
+        quit();
+      } finally {
+        rejoining = void 0;
+      }
+    })();
+    return rejoining;
+  }
+  async function leftFor(next) {
+    if (probing || rejoining || closed || turn) return;
+    await sleep2(2e3);
+    if (probing || rejoining || closed || turn) return;
+    const t3 = await codexTerminalProc(thread, folderOf(), void 0, () => said).catch(() => void 0);
+    if (t3 === void 0) return;
+    const last2 = await request2("thread/turns/list", { threadId: thread, limit: 1, sortDirection: "desc", itemsView: "notLoaded" }).catch(() => void 0);
+    probedFrom = String((last2?.data ?? [])[0]?.id ?? "");
+    probing = next;
+    try {
+      const r2 = await request2("thread/unsubscribe", { threadId: thread });
+      if (r2?.status !== "unsubscribed") {
+        probing = "";
+        return;
+      }
+      for (let i2 = 0; i2 < 75 && !closed && probing === next; i2++) {
+        await sleep2(1e3);
+        const st2 = (await request2("thread/read", { threadId: thread, includeTurns: false }).catch(() => void 0))?.thread?.status?.type;
+        if (st2 === "active") break;
+      }
+      if (!closed && probing === next) await rejoin();
+    } catch (e) {
+      s2.log(`whether the terminal left: ${e.message}`);
+      await rejoin();
+    }
+  }
+  let folderOf = () => "";
+  function markUp() {
+    if (!toPircd || !codex) return;
+    try {
+      mkdirSync8(dirname7(upFile(thread)), { recursive: true, mode: 448 });
+      writeFileSync7(upFile(thread), String(process.pid), { mode: 384 });
+    } catch {
+    }
+  }
   ws.on("message", (data) => {
     let m2;
     try {
@@ -25847,12 +26506,19 @@ async function bridge(thread) {
       return;
     }
     const p2 = m2.params ?? {};
-    if (m2.method === "thread/started" && p2.thread && !p2.thread.ephemeral && !p2.thread.parentThreadId && typeof p2.thread.id === "string" && p2.thread.id !== thread) startBridge(p2.thread.id);
+    if (m2.method === "thread/started" && p2.thread && !p2.thread.ephemeral && !p2.thread.parentThreadId && typeof p2.thread.id === "string" && p2.thread.id !== thread) {
+      const cwd = String(p2.thread.cwd ?? "");
+      if (codex?.newChat(cwd)) void handOver(p2.thread.id);
+      else {
+        startBridge(p2.thread.id);
+        if (cwd === folderOf()) void leftFor(p2.thread.id);
+      }
+    }
     if (unsaved && m2.method === "thread/status/changed" && p2.threadId === thread && p2.status?.type === "active") void follow();
     try {
       if (codex) {
         if (m2.id !== void 0) codex.onRequest(m2.id, m2.method, p2);
-        else codex.onNotification(m2.method, p2);
+        else if (!(m2.method === "thread/closed" && probing)) codex.onNotification(m2.method, p2);
       }
     } catch (err) {
       s2.host.fail(`codex model ${m2.method}`, err);
@@ -25921,6 +26587,7 @@ async function bridge(thread) {
         case "serverRequest/resolved":
           return closeAll(String(p2.requestId));
       }
+      if (m2.method === "thread/closed" && probing) return quit(2, probing);
       if (THREAD_GONE.has(m2.method)) return quit();
     } catch (err) {
       s2.host.fail(`codex ${m2.method}`, err);
@@ -25932,7 +26599,7 @@ async function bridge(thread) {
   send({ method: "initialized" });
   let resumed;
   try {
-    resumed = await request2("thread/resume", { threadId: thread });
+    resumed = await resume();
   } catch (e) {
     if (!/no rollout/.test(e.message)) throw e;
   }
@@ -25973,18 +26640,34 @@ async function bridge(thread) {
     const c2 = new CodexSession({
       version: VERSION,
       emit: (b2) => adapter.emitter(c2.model.sessionId)(b2),
-      rpc: request2,
+      // Followed again first, should the bridge have let go of it (leftFor).
+      rpc: async (method, params) => {
+        if (probing || rejoining) await rejoin();
+        return request2(method, params);
+      },
       respond: (id, result2) => send({ id, result: result2 }),
       savePhoto,
       readPhoto,
       saveFile: (sessionId, client, a2) => a2.path ? files.takeFile(sessionId || "session", client, a2.name, a2.mediaType, a2.path) : files.saveWhole(sessionId || "session", client, a2.name, a2.mediaType, a2.inline),
-      launchId: process.env[LAUNCH_ENV],
+      launchId: replaces ? "" : process.env[LAUNCH_ENV],
+      replaces,
       marks,
-      place: () => p2.current
+      place: () => p2.current,
+      terminal: async () => {
+        const t3 = await codexTerminalProc(thread, folder2, void 0, () => said).catch(() => void 0);
+        return t3 && typeof t3 !== "string" ? codexTerminal(t3.pid, t3.env) : t3;
+      },
+      end: (reason, replacedBy) => {
+        void request2("thread/unsubscribe", { threadId: thread }).catch(() => void 0).finally(() => quit(reason, replacedBy ?? ""));
+      }
     });
     c2.start(thread, resumed, codexModels);
     codex = c2;
+    folderOf = () => folder2;
+    void c2.refreshSkills();
     adapter.add(c2.model);
+    markUp();
+    terminalsTimer = setInterval(() => void c2.lookAtTerminals().catch((e) => s2.log(`background terminals: ${e.message}`)), 3e3);
     p2.watch();
   }
   s2.start({ sessionId: thread, cwd: t2.cwd ?? resumed.cwd, file: t2.path ?? "", name: t2.name ?? void 0, echo: false });
@@ -26003,8 +26686,9 @@ async function bridge(thread) {
   }
 }
 var arg = process.argv[2];
+var replacing = process.argv[3];
 if (arg === "--hook") await hook();
-else if (arg) await bridge(arg);
+else if (arg) await bridge(arg, replacing && /^[\w-]+$/.test(replacing) ? replacing : void 0);
 else {
   console.error("usage: node bridge.mjs --hook | <thread id>");
   process.exit(2);
