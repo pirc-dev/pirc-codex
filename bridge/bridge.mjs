@@ -8208,6 +8208,68 @@ var CommandReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_lo
 var HistoryPageSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 31);
 var PastSessionsReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 33);
 
+// protocol/agents.json
+var agents_default = [
+  {
+    id: "pi",
+    name: "pi",
+    bridged: false,
+    mark: {
+      w: 4,
+      h: 4,
+      d: "M0 0h3v1H0zM0 1h1v3H0zM2 1h1v1H2zM1 2h1v1H1zM3 2h1v2H3z",
+      crisp: true
+    },
+    reload: "pi/reload"
+  },
+  {
+    id: "claude-code",
+    name: "Claude Code",
+    bridged: true,
+    mark: {
+      w: 100,
+      h: 100,
+      d: "m19.6 66.5 19.7-11 .3-1-.3-.5h-1l-3.3-.2-11.2-.3L14 53l-9.5-.5-2.4-.5L0 49l.2-1.5 2-1.3 2.9.2 6.3.5 9.5.6 6.9.4L38 49.1h1.6l.2-.7-.5-.4-.4-.4L29 41l-10.6-7-5.6-4.1-3-2-1.5-2-.6-4.2 2.7-3 3.7.3.9.2 3.7 2.9 8 6.1L37 36l1.5 1.2.6-.4.1-.3-.7-1.1L33 25l-6-10.4-2.7-4.3-.7-2.6c-.3-1-.4-2-.4-3l3-4.2L28 0l4.2.6L33.8 2l2.6 6 4.1 9.3L47 29.9l2 3.8 1 3.4.3 1h.7v-.5l.5-7.2 1-8.7 1-11.2.3-3.2 1.6-3.8 3-2L61 2.6l2 2.9-.3 1.8-1.1 7.7L59 27.1l-1.5 8.2h.9l1-1.1 4.1-5.4 6.9-8.6 3-3.5L77 13l2.3-1.8h4.3l3.1 4.7-1.4 4.9-4.4 5.6-3.7 4.7-5.3 7.1-3.2 5.7.3.4h.7l12-2.6 6.4-1.1 7.6-1.3 3.5 1.6.4 1.6-1.4 3.4-8.2 2-9.6 2-14.3 3.3-.2.1.2.3 6.4.6 2.8.2h6.8l12.6 1 3.3 2 1.9 2.7-.3 2-5.1 2.6-6.8-1.6-16-3.8-5.4-1.3h-.8v.4l4.6 4.5 8.3 7.5L89 80.1l.5 2.4-1.3 2-1.4-.2-9.2-7-3.6-3-8-6.8h-.5v.7l1.8 2.7 9.8 14.7.5 4.5-.7 1.4-2.6 1-2.7-.6-5.8-8-6-9-4.7-8.2-.5.4-2.9 30.2-1.3 1.5-3 1.2-2.5-2-1.4-3 1.4-6.2 1.6-8 1.3-6.4 1.2-7.9.7-2.6v-.2H49L43 72l-9 12.3-7.2 7.6-1.7.7-3-1.5.3-2.8L24 86l10-12.8 6-7.9 4-4.6-.1-.5h-.3L17.2 77.4l-4.7.6-2-2 .2-3 1-1 8-5.5Z",
+      crisp: false
+    },
+    colour: "#d97757",
+    reload: "claude-code/reload"
+  },
+  {
+    id: "codex",
+    name: "Codex",
+    bridged: true,
+    mark: {
+      w: 48,
+      h: 48,
+      d: "M18.41,17.316 L18.41,12.796 C18.41,12.416 18.554,12.13 18.886,11.94 L27.972,6.708 C29.21,5.994 30.684,5.662 32.206,5.662 C37.914,5.662 41.53,10.086 41.53,14.794 C41.53,15.128 41.53,15.508 41.482,15.888 L32.062,10.37 C31.5397542,10.0375415 30.8722458,10.0375415 30.35,10.37 L18.41,17.316 L18.41,17.316 Z M39.628,34.916 L39.628,24.12 C39.628,23.454 39.342,22.98 38.77,22.646 L26.83,15.7 L30.73,13.464 C31.0188733,13.2739334 31.3931267,13.2739334 31.682,13.464 L40.768,18.698 C43.386,20.218 45.146,23.454 45.146,26.594 C45.146,30.21 43.006,33.54 39.626,34.92 L39.628,34.916 Z M15.604,25.406 L11.704,23.122 C11.37,22.932 11.226,22.646 11.226,22.266 L11.226,11.798 C11.226,6.708 15.126,2.854 20.408,2.854 C22.408,2.854 24.262,3.52 25.832,4.71 L16.46,10.134 C15.89,10.466 15.604,10.942 15.604,11.608 L15.604,25.404 L15.604,25.406 Z M24,30.256 L18.41,27.116 L18.41,20.456 L24,17.316 L29.59,20.456 L29.59,27.116 L24,30.256 Z M27.592,44.716 C25.592,44.716 23.738,44.052 22.168,42.862 L31.54,37.438 C32.11,37.106 32.396,36.63 32.396,35.964 L32.396,22.168 L36.344,24.452 C36.678,24.642 36.82,24.928 36.82,25.308 L36.82,35.774 C36.82,40.864 32.872,44.718 27.592,44.718 L27.592,44.716 Z M16.318,34.11 L7.23,28.876 C4.614,27.354 2.85394606,24.12 2.85394606,20.98 C2.84138414,17.3303634 5.04271676,14.0374609 8.42,12.654 L8.42,23.5 C8.42,24.166 8.706,24.642 9.276,24.976 L21.17,31.874 L17.27,34.11 C16.9812848,34.3005936 16.6067152,34.3005936 16.318,34.11 Z M15.794,41.91 C10.418,41.91 6.47,37.868 6.47,32.872 C6.47,32.492 6.518,32.112 6.564,31.732 L15.936,37.152 C16.508,37.486 17.078,37.486 17.648,37.152 L29.588,30.256 L29.588,34.776 C29.588,35.156 29.448,35.442 29.114,35.632 L20.028,40.864 C18.79,41.578 17.316,41.91 15.794,41.91 L15.794,41.91 Z M27.592,47.57 C33.2430671,47.5704567 38.1142662,43.5945819 39.246,38.058 C44.574,36.678 48,31.68 48,26.592 C48,23.262 46.574,20.028 44.004,17.696 C44.242,16.696 44.384,15.698 44.384,14.7 C44.384,7.898 38.866,2.806 32.492,2.806 C31.208,2.806 29.972,2.996 28.732,3.426 C26.5119959,1.24081719 23.5250149,0.0111371972 20.41,0 C14.7583195,0 9.8869063,3.97662306 8.756,9.514 C3.426,10.894 0,15.89 0,20.98 C0,24.312 1.426,27.546 3.996,29.876 C3.758,30.876 3.616,31.876 3.616,32.874 C3.616,39.676 9.134,44.766 15.508,44.766 C16.792,44.766 18.028,44.576 19.268,44.148 C21.4882591,46.3340282 24.476207,47.5638107 27.592,47.574 L27.592,47.57 Z",
+      crisp: false
+    }
+  },
+  {
+    id: "agy",
+    name: "Antigravity",
+    bridged: true,
+    mark: {
+      w: 24,
+      h: 24,
+      d: "M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z",
+      crisp: false
+    }
+  }
+];
+
+// protocol/agents.ts
+var AGENTS = agents_default;
+var BY_ID = new Map(AGENTS.map((a2) => [a2.id, a2]));
+function agent(id) {
+  const a2 = BY_ID.get(id);
+  if (!a2) throw new Error(`no agent ${id} in protocol/agents.json`);
+  return a2;
+}
+var BRIDGED = new Map(AGENTS.filter((a2) => a2.bridged).map((a2) => [a2.name, a2.id]));
+var RELOADS = AGENTS.flatMap((a2) => a2.reload ? [a2.reload] : []);
+
 // node_modules/.pnpm/ws@8.22.0/node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
 var import_extension = __toESM(require_extension(), 1);
@@ -17372,6 +17434,7 @@ var Subagents = class {
 };
 
 // extension/src/pi/model.ts
+var PI = agent("pi");
 var CODE = {
   [4 /* INVALID */]: INVALID,
   [5 /* TOO_LARGE */]: INVALID,
@@ -17773,7 +17836,7 @@ var PiModel = class {
     const before2 = this.announced;
     this.announced = a2;
     this.model.infoChange({
-      agent: { id: "pi", name: "pi", version: a2.piVersion, adapterVersion: a2.extensionVersion },
+      agent: { id: PI.id, name: PI.name, version: a2.piVersion, adapterVersion: a2.extensionVersion },
       name: a2.name,
       firstPrompt: a2.firstPrompt,
       folder: a2.cwd,
@@ -23597,11 +23660,11 @@ function cleanEnv(env, model = false) {
 }
 
 // extension/src/agent/standin.ts
-function standIn(agent, first) {
-  const SUPPORTED = new Set(agent.requests.map(requestName));
-  const host = Host.succeeding(void 0, randomBytes7(8).toString("hex"), { pi: agent.name, extension: `${agent.version} (${agent.name} bridge)` });
-  host.builtins = agent.builtins ?? [];
-  const log = (s2) => host.log(`${agent.name}: ${s2}`);
+function standIn(agent2, first) {
+  const SUPPORTED = new Set(agent2.requests.map(requestName));
+  const host = Host.succeeding(void 0, randomBytes7(8).toString("hex"), { pi: agent2.name, extension: `${agent2.version} (${agent2.name} bridge)` });
+  host.builtins = agent2.builtins ?? [];
+  const log = (s2) => host.log(`${agent2.name}: ${s2}`);
   const entries = [];
   let leaf = null;
   const state = {
@@ -23659,7 +23722,7 @@ function standIn(agent, first) {
     },
     theme: {}
   };
-  const notSupported = (what) => () => Promise.reject(new Error(`${what} is not available for a ${agent.name} session`));
+  const notSupported = (what) => () => Promise.reject(new Error(`${what} is not available for a ${agent2.name} session`));
   let pendingCompact;
   const ctx = {
     mode: "tui",
@@ -23671,24 +23734,24 @@ function standIn(agent, first) {
       return state.model;
     },
     modelRegistry: {
-      getAvailable: () => agent.models(),
-      find: (provider, id) => agent.models().find((m2) => m2.provider === provider && m2.id === id)
+      getAvailable: () => agent2.models(),
+      find: (provider, id) => agent2.models().find((m2) => m2.provider === provider && m2.id === id)
     },
     sessionManager,
     ui,
     isIdle: () => !state.working,
-    abort: () => agent.abort(),
+    abort: () => agent2.abort(),
     compact: (o2) => {
       pendingCompact = o2;
       live()?.onCompactStart();
-      void agent.compact(o2.customInstructions).then((r2) => {
+      void agent2.compact(o2.customInstructions).then((r2) => {
         const p2 = pendingCompact;
         pendingCompact = void 0;
         if (!r2.ok) {
           live()?.onCompactEnd();
           return p2?.onError?.(new Error(r2.text || "compaction failed"));
         }
-        const summary2 = `Conversation compacted by ${agent.name}.`;
+        const summary2 = `Conversation compacted by ${agent2.name}.`;
         const id = append({ type: "compaction", summary: summary2, tokensBefore: state.context ?? 0, firstKeptEntryId: leaf });
         live()?.onCompact({ id, timestamp: (/* @__PURE__ */ new Date()).toISOString(), summary: summary2, tokensBefore: state.context ?? 0 });
         p2?.onComplete?.();
@@ -23727,17 +23790,17 @@ function standIn(agent, first) {
     getSessionName: () => state.name,
     setSessionName: (name) => {
       state.name = name;
-      agent.rename(name);
+      agent2.rename(name);
     },
     getThinkingLevel: () => state.thinking,
     setThinkingLevel: (level) => {
       state.thinking = level;
-      agent.setThinking(level);
+      agent2.setThinking(level);
       live()?.onAnnouncementChanged();
     },
     setModel: async (m2) => {
       state.model = m2;
-      await agent.setModel(m2);
+      await agent2.setModel(m2);
       live()?.onAnnouncementChanged();
       return true;
     },
@@ -23756,7 +23819,7 @@ function standIn(agent, first) {
   async function sendPrompt(content, deliverAs) {
     const parts = typeof content === "string" ? [{ type: "text", text: content }] : content;
     live()?.onInput();
-    const r2 = await agent.prompt(parts, deliverAs === "steer" && state.working);
+    const r2 = await agent2.prompt(parts, deliverAs === "steer" && state.working);
     if (!r2.ok) return log(`prompt failed: ${r2.text}`);
     if (echo) endMessage(userMessage(typeof content === "string" ? content : parts));
   }
@@ -23766,7 +23829,7 @@ function standIn(agent, first) {
     const message = {
       role: "assistant",
       content: [],
-      api: agent.api,
+      api: agent2.api,
       provider: state.model.provider,
       model,
       usage: emptyUsage(),
@@ -23860,7 +23923,7 @@ function standIn(agent, first) {
       if (thinking) content.push({ type: "thinking", thinking });
       if (text) content.push({ type: "text", text });
       for (const u2 of toolUses) content.push({ type: "toolCall", id: u2.id, name: u2.name, arguments: u2.input ?? {} });
-      append({ type: "message", message: { role: "assistant", content, api: agent.api, provider: state.model.provider, model: state.model.id, usage: emptyUsage(), stopReason: toolUses.length ? "toolUse" : "stop", timestamp: Date.now() } });
+      append({ type: "message", message: { role: "assistant", content, api: agent2.api, provider: state.model.provider, model: state.model.id, usage: emptyUsage(), stopReason: toolUses.length ? "toolUse" : "stop", timestamp: Date.now() } });
     },
     toolResult: (id, name, text, isError) => append({ type: "message", message: { role: "toolResult", toolCallId: id, toolName: name, content: [{ type: "text", text }], isError, timestamp: Date.now() } })
   };
@@ -23910,7 +23973,7 @@ function standIn(agent, first) {
     const to = reportsTo;
     if (!to) return;
     const r2 = await ownReport(process.env, [], () => tmuxAt(process.env), () => herdrAt(process.env), () => rexHere(process.env, run)).catch(() => void 0);
-    if (r2 && agent.pid) r2.agentPid = agent.pid;
+    if (r2 && agent2.pid) r2.agentPid = agent2.pid;
     if (r2 && to === reportsTo) to.sendFrame(reportFrame(r2));
   }
   host.places.listen(() => void report());
@@ -23923,7 +23986,7 @@ function standIn(agent, first) {
       paths: pircdPaths(config, pircdSettings(config)),
       uid: process.getuid?.() ?? -1,
       instanceId: host.instanceId,
-      version: agent.version,
+      version: agent2.version,
       expected: () => {
         try {
           return { accountId: readInfo(dir).accountId, signingKey: signingKeyOf(readSecrets(dir).signing) };
@@ -23932,13 +23995,13 @@ function standIn(agent, first) {
         }
       },
       enabled: () => pircdSettings(config).enabled && hasAccount(dir),
-      command: () => agent.pircd && existsSync6(agent.pircd) ? [process.execPath, agent.pircd] : ["/usr/bin/false"],
+      command: () => agent2.pircd && existsSync6(agent2.pircd) ? [process.execPath, agent2.pircd] : ["/usr/bin/false"],
       // The bridge's pircd joins the computer's builds, so that the newest
       // installed runs (pircd/builds.ts); agent.version is the PiRC release.
-      ...agent.pircd ? { build: { version: agent.version, file: agent.pircd } } : {},
-      ...agent.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
+      ...agent2.pircd ? { build: { version: agent2.version, file: agent2.pircd } } : {},
+      ...agent2.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
       // The model's settings reach the pircd it starts only with the model on.
-      env: cleanEnv(process.env, !!agent.model && pircdSettings(config).model),
+      env: cleanEnv(process.env, !!agent2.model && pircdSettings(config).model),
       systemd: process.platform === "linux" && existsSync6(`/run/user/${process.getuid?.() ?? -1}/systemd/private`),
       cwd: homedir6(),
       log: (line2) => host.log(line2),
@@ -23950,46 +24013,46 @@ function standIn(agent, first) {
             mode = 0 /* UNSPECIFIED */;
             reportsTo = st2.welcome.version >= 3 ? l2 : void 0;
             void report();
-            if (st2.welcome.version >= 4 && agent.model) {
-              agent.status("shared on PiRC");
-              agent.model.connected((f2) => l2.sendFrame(f2), st2.welcome.version);
+            if (st2.welcome.version >= 4 && agent2.model) {
+              agent2.status("shared on PiRC");
+              agent2.model.connected((f2) => l2.sendFrame(f2), st2.welcome.version);
               return host.usePircd({ kind: "waiting" });
             }
-            agent.model?.lost();
+            agent2.model?.lost();
             if (st2.welcome.version >= 2) {
-              agent.status("shared on PiRC");
+              agent2.status("shared on PiRC");
               return host.usePircd(carried(st2.welcome));
             }
-            agent.status("PiRC: this computer's pircd is too old");
+            agent2.status("PiRC: this computer's pircd is too old");
             return;
           case "connecting":
             reportsTo = void 0;
-            agent.model?.lost();
-            agent.status("PiRC: connecting");
+            agent2.model?.lost();
+            agent2.status("PiRC: connecting");
             return host.usePircd({ kind: "waiting" });
           case "direct":
             reportsTo = void 0;
-            agent.model?.lost();
-            agent.status(st2.why === "pircd is turned off" ? agent.offline(hasAccount(dir)) : `PiRC: ${st2.why}`);
+            agent2.model?.lost();
+            agent2.status(st2.why === "pircd is turned off" ? agent2.offline(hasAccount(dir)) : `PiRC: ${st2.why}`);
             return host.usePircd({ kind: "waiting" });
           case "stopped":
             reportsTo = void 0;
-            agent.model?.lost();
-            agent.status(`PiRC: ${st2.why}`);
+            agent2.model?.lost();
+            agent2.status(`PiRC: ${st2.why}`);
             return host.usePircd({ kind: "stopped", why: st2.why });
         }
       },
       onFrame: (f2) => {
-        if (agent.model?.frame(f2)) return;
+        if (agent2.model?.frame(f2)) return;
         const k2 = f2.kind;
         switch (k2.case) {
           case "relay":
             host.pircdRelayState(k2.value);
             if (k2.value.mode === mode || l2.state.kind !== "connected") return;
             mode = k2.value.mode;
-            if (mode === 2 /* DIRECT */) agent.status("PiRC: not shared on this relay");
+            if (mode === 2 /* DIRECT */) agent2.status("PiRC: not shared on this relay");
             else {
-              agent.status("shared on PiRC");
+              agent2.status("shared on PiRC");
               host.usePircd(carried(l2.state.welcome));
             }
             return;
@@ -24165,6 +24228,7 @@ function skillCommands(r2) {
 // extension/src/codex/model.ts
 var EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"];
 var THREAD_GONE = /* @__PURE__ */ new Set(["thread/closed", "thread/archived", "thread/deleted"]);
+var SELF = agent("codex");
 var REPLY_START = "<send_user_message_question_reply>";
 var REPLY_END = "</send_user_message_question_reply>";
 function formQuestions(qs) {
@@ -24343,7 +24407,7 @@ var CodexSession = class {
     this.model = new ModelSession({ sessionId: thread, emit: this.o.emit, handler: this.handler(), now: this.o.now });
     const marks2 = this.o.marks?.read(thread) ?? (this.o.replaces ? this.o.marks?.read(this.o.replaces) : void 0);
     this.model.info({
-      agent: { id: "codex", name: "Codex", adapterVersion: this.o.version },
+      agent: { id: SELF.id, name: SELF.name, adapterVersion: this.o.version },
       name: this.name,
       launchId: this.o.launchId ?? "",
       replaces: this.o.replaces ?? "",
@@ -24397,10 +24461,10 @@ var CodexSession = class {
     if ([...this.pending.values()].some((q2) => q2.asked)) return;
     const id = this.id(`p.${turn}`);
     if (this.pending.has(id)) return;
-    this.pending.set(id, { rpcId: "", answers: /* @__PURE__ */ new Map(), plan: true });
+    this.pending.set(id, { rpcId: "", answers: /* @__PURE__ */ new Map(), plan: true, text: plan });
     const options = [
       opt("implement", "Yes, implement this plan", 1, { description: "Switch to Default and start coding" }),
-      opt("fresh", "Yes, clear context and implement", 1, { description: "Start a fresh chat with the plan, in Codex's terminal" }),
+      opt("fresh", "Yes, clear context and implement", 1, { description: "Start a fresh chat with the plan" }),
       opt("stay", "No, stay in Plan mode", 4, { description: "Continue planning with the model" })
     ];
     this.model.request({ id, title: "Implement this plan?", blocking: true, kind: { case: "planReview", value: { plan: cutText(plan)[0], takesReply: true, options } } });
@@ -25062,7 +25126,7 @@ var CodexSession = class {
     if (typeof t2 === "string") throw new Refused(NOT_OFFERED, t2);
     if (!t2) {
       if (what === "quit") return this.o.end?.(1);
-      throw new Refused(NOT_OFFERED, "no Codex terminal shows this session: start a new chat in one");
+      return this.startChat();
     }
     const screen = await t2.screen();
     if (screen === void 0) throw new Refused(GONE, "Codex's terminal has gone");
@@ -25091,11 +25155,12 @@ var CodexSession = class {
   // Chooses "Yes, clear context and implement" in the plan question Codex's
   // terminal shows: Codex starts a new chat with the plan, which then takes
   // this session's place (newChat).
-  async freshFromPlan() {
+  // With no terminal, Codex's server starts it, with the plan.
+  async freshFromPlan(plan) {
     if (this.working) throw new Refused(BUSY, "Codex is working");
     const t2 = await this.o.terminal?.();
     if (typeof t2 === "string") throw new Refused(NOT_OFFERED, t2);
-    if (!t2) throw new Refused(NOT_OFFERED, "no Codex terminal shows this session: start it fresh there");
+    if (!t2) return this.startChat(plan, "default");
     const screen = await t2.screen() ?? "";
     const n3 = /(\d)\.\s+Yes, clear context and implement/.exec(screen)?.[1];
     if (!n3) throw new Refused(NOT_OFFERED, "Codex's terminal does not show its plan question: answer it there");
@@ -25126,6 +25191,23 @@ var CodexSession = class {
     }
     await new Promise((r2) => setTimeout(r2, 300));
     return !!n3 && !/Implement this plan\?/.test(await t2.screen() ?? "");
+  }
+  // A new chat in Codex's server, with this session's model, effort and
+  // mode (or the one given), to take its place once started (newChat).
+  async startChat(plan, mode = this.mode) {
+    if (!this.o.startChat) throw new Refused(NOT_OFFERED, "no Codex terminal shows this session: start a new chat in one");
+    this.typed = { what: "clear", at: this.now() };
+    try {
+      await this.o.startChat({
+        ...this.current ? { model: this.current.id } : {},
+        ...this.effort ? { effort: this.effort } : {},
+        ...mode ? { collaborationMode: { mode, settings: { model: this.current?.id ?? "", reasoning_effort: this.effort || null, developer_instructions: null } } } : {},
+        ...plan ? { plan } : {}
+      });
+    } catch (e) {
+      this.typed = void 0;
+      throw new Refused(FAILED, `Codex did not start the new chat: ${e.message}`);
+    }
   }
   /**
    * A new thread of Codex's started: whether it is the new chat typed from
@@ -25395,7 +25477,7 @@ var CodexSession = class {
         const plan = this.pending.get(r2.id);
         if (plan?.plan) {
           if (!a2.dismiss && a2.optionId === "fresh") {
-            await this.freshFromPlan();
+            await this.freshFromPlan(plan.text ?? "");
             this.pending.delete(r2.id);
             this.model.closeRequest(r2.id, ANSWERED, client);
             this.state();
@@ -25937,6 +26019,14 @@ async function codexTerminalProc(thread, folder2, l2 = look, said = () => []) {
   if (i2 === void 0) return "several Codex terminals in this folder may show this session: do it in its own";
   return { pid: c2[i2].pid, env: envs[i2] };
 }
+function chatEmpty(screen) {
+  const lines = screen.split("\n");
+  const rules = lines.flatMap((l2, i2) => /^─{20,}/.test(l2) ? [i2] : []);
+  if (rules.length < 2 || !/^›/.test(lines[rules.at(-2) + 1] ?? "")) return void 0;
+  const above = lines.slice(0, rules.at(-2));
+  if (!above.some((l2) => /OpenAI Codex \(v/.test(l2))) return false;
+  return !above.some((l2) => /^\s*[›•]\s/.test(l2));
+}
 async function codexTerminal(pid, env) {
   const o2 = await openedOf(env, pid).catch(() => void 0);
   if (!o2) return "Codex's terminal is not in Rex, tmux or herdr, which PiRC can type into";
@@ -25963,7 +26053,8 @@ async function codexTerminal(pid, env) {
 }
 
 // extension/src/codex/bridge.ts
-var VERSION = true ? "0.7.1-test.95" : "dev";
+var SELF2 = agent("codex");
+var VERSION = true ? "0.7.1-test.97" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
 var LEFT_MS = 1e4;
@@ -26016,6 +26107,14 @@ async function hook() {
 }
 function startBridge(thread, replaces) {
   const child = spawn2(process.execPath, [fileURLToPath(import.meta.url), thread, ...replaces ? [replaces] : []], { detached: true, stdio: "ignore", env: process.env });
+  child.unref();
+}
+function startChatBridge(replaces, o2) {
+  const dir = join11(tmpdir3(), "pirc-codex-start");
+  mkdirSync8(dir, { recursive: true, mode: 448 });
+  const file = join11(dir, `${replaces}.${process.pid}.${Date.now()}.json`);
+  writeFileSync7(file, JSON.stringify(o2), { mode: 384 });
+  const child = spawn2(process.execPath, [fileURLToPath(import.meta.url), "--start", replaces, file], { detached: true, stdio: "ignore", env: process.env });
   child.unref();
 }
 var upFile = (thread) => join11(tmpdir3(), "pirc-codex-up", `${thread}.up`);
@@ -26077,11 +26176,16 @@ function claim(thread) {
   };
 }
 var EFFORT = { off: "none", minimal: "minimal", low: "low", medium: "medium", high: "high", xhigh: "xhigh" };
-async function bridge(thread, replaces) {
+async function bridge(threadId, replaces, startFile) {
   for (const k2 of PLACE_KEYS) delete process.env[k2];
-  const claimed = claim(thread);
-  if (!claimed) return;
-  const release = claimed;
+  let thread = startFile ? "" : threadId;
+  let release = () => {
+  };
+  if (thread) {
+    const claimed = claim(thread);
+    if (!claimed) return;
+    release = claimed;
+  }
   let terminalsTimer;
   let leftTimer;
   const socket = join11(CODEX_HOME, "app-server-control", "app-server-control.sock");
@@ -26110,7 +26214,7 @@ async function bridge(thread, replaces) {
   const adapter = new ModelAdapter(
     { sendFrame: (f2) => toPircd?.(f2) ?? false },
     () => create(ManifestSchema, {
-      agent: { id: "codex", name: "Codex", adapterVersion: VERSION },
+      agent: { id: SELF2.id, name: SELF2.name, adapterVersion: VERSION },
       launchCommand: CODEX ? [CODEX] : [],
       resumeArgs: ["resume", "{}"],
       minor: MODEL_MINOR
@@ -26138,7 +26242,7 @@ async function bridge(thread, replaces) {
   let turn;
   const s2 = standIn(
     {
-      name: "Codex",
+      name: SELF2.name,
       version: VERSION,
       requests: ["prompt", "abort", "setModel", "setThinkingLevel", "compact", "rename", "answer", "attachmentChunk", "historyRequest", "listModels", "statsRequest", "setMuted", "setPinned", "setHidden"],
       models: () => models,
@@ -26422,7 +26526,7 @@ async function bridge(thread, replaces) {
     ws.close();
     setTimeout(() => process.exit(0), 500).unref();
   }
-  const family = /* @__PURE__ */ new Set([thread]);
+  const family = new Set(thread ? [thread] : []);
   function noteChild(item) {
     if (item?.type === "collabAgentToolCall") for (const t3 of item.receiverThreadIds ?? []) family.add(t3);
   }
@@ -26433,9 +26537,12 @@ async function bridge(thread, replaces) {
       s2.closeQuestion(`${id}:${n3}:other`);
     }
   }
-  async function handOver(next) {
-    rmSync5(upFile(next), { force: true });
-    startBridge(next, thread);
+  let kept = {};
+  let chatStarted;
+  async function handOver(next, started2 = !!chatStarted) {
+    if (!started2) rmSync5(upFile(next), { force: true });
+    if (!started2) startBridge(next, thread);
+    chatStarted = void 0;
     for (let i2 = 0; i2 < 50 && !closed && !existsSync7(upFile(next)); i2++) await new Promise((r2) => setTimeout(r2, 100));
     await request2("thread/unsubscribe", { threadId: thread }).catch(() => void 0);
     quit(2, next);
@@ -26469,6 +26576,11 @@ async function bridge(thread, replaces) {
     if (probing || rejoining || closed || turn) return;
     const t3 = await codexTerminalProc(thread, folderOf(), void 0, () => said).catch(() => void 0);
     if (t3 === void 0) return;
+    if (typeof t3 !== "string" && !unsaved) {
+      const term = await codexTerminal(t3.pid, t3.env).catch(() => void 0);
+      const screen = term && typeof term !== "string" ? await term.screen().catch(() => void 0) : void 0;
+      if (screen !== void 0 && chatEmpty(screen) && !probing && !closed) return handOver(next, true);
+    }
     await probe(next);
   }
   async function probe(marker) {
@@ -26529,11 +26641,15 @@ async function bridge(thread, replaces) {
       else w2?.resolve(m2.result);
       return;
     }
+    if (!thread) return;
     const p2 = m2.params ?? {};
+    if (m2.method === "thread/settings/updated" && p2.threadId === thread && p2.threadSettings) kept = { approvalPolicy: p2.threadSettings.approvalPolicy, sandboxPolicy: p2.threadSettings.sandboxPolicy };
     if (m2.method === "thread/started" && p2.thread && !p2.thread.ephemeral && !p2.thread.parentThreadId && typeof p2.thread.id === "string" && p2.thread.id !== thread) {
       const cwd = String(p2.thread.cwd ?? "");
-      if (codex?.newChat(cwd)) void handOver(p2.thread.id);
-      else {
+      if (codex?.newChat(cwd)) {
+        chatStarted?.();
+        void handOver(p2.thread.id);
+      } else {
         startBridge(p2.thread.id);
         if (cwd === folderOf()) void leftFor(p2.thread.id);
       }
@@ -26621,10 +26737,32 @@ async function bridge(thread, replaces) {
   ws.on("error", (e) => s2.log(`socket: ${e.message}`));
   await request2("initialize", { clientInfo: { name: "pirc", title: "PiRC", version: VERSION }, capabilities: { experimentalApi: true } });
   send({ method: "initialized" });
+  if (startFile) {
+    let o2;
+    try {
+      o2 = JSON.parse(readFileSync7(startFile, "utf8"));
+    } finally {
+      rmSync5(startFile, { force: true });
+    }
+    const r2 = await request2("thread/start", { cwd: o2.cwd, ...o2.model ? { model: o2.model } : {}, sessionStartSource: "clear" });
+    thread = String(r2?.thread?.id ?? "");
+    const claimed = thread ? claim(thread) : void 0;
+    if (!claimed) return quit();
+    release = claimed;
+    family.add(thread);
+    const set = { ...o2.approvalPolicy ? { approvalPolicy: o2.approvalPolicy } : {}, ...o2.sandboxPolicy ? { sandboxPolicy: o2.sandboxPolicy } : {}, ...o2.effort ? { effort: o2.effort } : {}, ...o2.collaborationMode ? { collaborationMode: o2.collaborationMode } : {} };
+    if (Object.keys(set).length) await request2("thread/settings/update", { threadId: thread, ...set }).catch(() => void 0);
+    const prompt = o2.plan ? String((await request2("thread/prepareApprovedPlan", { threadId: thread, markdown: o2.plan }))?.prompt ?? "") : "";
+    if (prompt) await request2("turn/start", { threadId: thread, input: [{ type: "text", text: prompt, text_elements: [] }], ...o2.model ? { model: o2.model } : {}, ...o2.effort ? { effort: o2.effort } : {}, ...o2.collaborationMode ? { collaborationMode: o2.collaborationMode } : {} });
+  }
   let resumed;
   try {
     resumed = await resume();
   } catch (e) {
+    if (/active writer/.test(e.message)) {
+      s2.log("its Codex runs without the shared background server (started with -c, --enable or --disable): not shared");
+      return quit();
+    }
     if (!/no rollout/.test(e.message)) throw e;
   }
   if (!resumed) {
@@ -26644,6 +26782,7 @@ async function bridge(thread, replaces) {
   if (!models.some((m2) => m2.id === own2.id)) models.unshift(own2);
   s2.state.model = own2;
   if (resumed.reasoningEffort) s2.state.thinking = Object.entries(EFFORT).find(([, v2]) => v2 === resumed.reasoningEffort)?.[0] ?? "medium";
+  kept = { approvalPolicy: resumed.approvalPolicy, sandboxPolicy: resumed.sandbox };
   const t2 = resumed.thread;
   sessionFolder = String(t2.cwd ?? resumed.cwd ?? "");
   void terminalLeft();
@@ -26684,6 +26823,17 @@ async function bridge(thread, replaces) {
         const t3 = await codexTerminalProc(thread, folder2, void 0, () => said).catch(() => void 0);
         return t3 && typeof t3 !== "string" ? codexTerminal(t3.pid, t3.env) : t3;
       },
+      startChat: (o2) => new Promise((resolve4, reject) => {
+        const timer = setTimeout(() => {
+          chatStarted = void 0;
+          reject(new Error("it did not start in time"));
+        }, 2e4);
+        chatStarted = () => {
+          clearTimeout(timer);
+          resolve4();
+        };
+        startChatBridge(thread, { ...o2, cwd: folder2, ...kept });
+      }),
       end: (reason, replacedBy) => {
         void request2("thread/unsubscribe", { threadId: thread }).catch(() => void 0).finally(() => quit(reason, replacedBy ?? ""));
       }
@@ -26715,6 +26865,7 @@ async function bridge(thread, replaces) {
 var arg = process.argv[2];
 var replacing = process.argv[3];
 if (arg === "--hook") await hook();
+else if (arg === "--start" && replacing && /^[\w-]+$/.test(replacing) && process.argv[4]) await bridge("", replacing, process.argv[4]);
 else if (arg) await bridge(arg, replacing && /^[\w-]+$/.test(replacing) ? replacing : void 0);
 else {
   console.error("usage: node bridge.mjs --hook | <thread id>");
