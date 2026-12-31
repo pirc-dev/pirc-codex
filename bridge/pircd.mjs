@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.109. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.110. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -21321,6 +21321,7 @@ var HISTORY_PAGE = 200;
 var CHUNKS_KEPT_MS = 10 * 6e4;
 var KEPT_MAX = 1e3;
 var PENDING_MAX = 4096;
+var REPORT_WAIT_MS = 3e3;
 function agentCommand(m2, l2, extra = []) {
   const fill = (args, v2) => args.map((a2) => a2.replaceAll("{}", v2));
   return [...m2.launchCommand, ...extra, ...l2.name && m2.nameArgs.length ? fill(m2.nameArgs, l2.name) : [], ...l2.resume ? fill(m2.resumeArgs, l2.resume) : []];
@@ -21725,7 +21726,7 @@ ${who}
       return "headless";
     }
     if (!this.o.machine) throw new Error("this pircd does not launch");
-    return this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
+    return this.o.machine.launchAgent(await this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
   }
   // pi's manifest, with the command that runs it, for listing its saved
   // sessions with pi's own package while no pi runs.
@@ -21895,8 +21896,14 @@ ${who}
     return { sessionId: m2.sessionId, announcement: () => m2.announcement(this.newestReport()) };
   }
   // The settings a launch beside an instance takes: the newest pi of its
-  // group, else the newest pi.
-  reportBeside(instance) {
+  // group, else the newest pi. An instance connected that has yet to
+  // report (a moment after it starts) is waited for, a while.
+  async reportBeside(instance) {
+    for (let t2 = 0; instance && t2 < REPORT_WAIT_MS; t2 += 100) {
+      const asking = [...this.pis].filter((p2) => p2.instanceId === instance);
+      if (!asking.length || asking.some((p2) => p2.report) || asking.every((p2) => (p2.version ?? 3) < 3)) break;
+      await new Promise((r2) => setTimeout(r2, 100));
+    }
     const reporting = [...this.pis].filter((p2) => p2.report);
     const named2 = reporting.find((p2) => p2.instanceId === instance);
     if (!named2 || !this.o.machine) return this.newestReport();
@@ -22479,7 +22486,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.109" : "dev";
+var VERSION = true ? "0.7.1-test.110" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
