@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.103. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.107. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -17666,6 +17666,10 @@ function run(cmd, args, env) {
     execFile(cmd, args, { env, timeout: DETECT_MS, encoding: "utf8" }, (err, out) => err ? reject2(err) : resolve3(out));
   });
 }
+var TOOL_MS = 5e3;
+var runTool = (cmd, args, env) => new Promise(
+  (resolve3, reject2) => execFile(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
+);
 function vars(flag, env) {
   return Object.entries(env).flatMap(([k2, v2]) => [flag, `${k2}=${v2}`]);
 }
@@ -17774,11 +17778,27 @@ async function paneNow(t2, r2) {
   if (id !== r2.tmux.pane) throw new Error("the agent's tmux pane has gone");
   return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session };
 }
+function tmuxEnvPart(env) {
+  return env.TMUX && env.TMUX_PANE ? { tmux: { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" } } : void 0;
+}
+async function tmuxAt(env) {
+  if (!env.TMUX || !env.TMUX_PANE) return void 0;
+  const [session = "", window2 = ""] = (await runTool("tmux", ["display-message", "-p", "-t", env.TMUX_PANE, "#{session_name}	#{window_name}"], env)).replace(/\n$/, "").split("	");
+  return { session, window: window2 };
+}
 var tmux = {
   kind: "tmux",
   name: "tmux",
   envKeys: ["TMUX", "TMUX_PANE"],
   paneKey: "TMUX_PANE",
+  envPart: tmuxEnvPart,
+  // Unnamed where tmux does not answer: still beside this pane.
+  async ownPart(env) {
+    const part = tmuxEnvPart(env);
+    if (!part?.tmux) return void 0;
+    const at2 = await tmuxAt(env).catch(() => void 0);
+    return { tmux: { ...part.tmux, session: at2?.session ?? "", window: at2?.window ?? "" } };
+  },
   async locate(env) {
     const place = await tmuxPlace(env);
     return place && { place };
@@ -18035,12 +18055,20 @@ function rexFollow(env = process.env, start = spawn) {
     };
   };
 }
+function rexPart(at2) {
+  return { rex: { server: at2.server, block: at2.block, sessionId: at2.sessionId, session: at2.session, window: at2.window } };
+}
 var rex = {
   kind: "rex",
   name: "Rex",
   envKeys: ["REX_BLOCK", "REX_SERVER", "REX_SESSION"],
   paneKey: "REX_BLOCK",
   follow: (env) => rexFollow(env),
+  envPart: () => void 0,
+  async ownPart(env, pid) {
+    const at2 = await rexHere(env, run, void 0, pid);
+    return at2 && rexPart(at2);
+  },
   // Only where the block is still there and runs the process (../rex.ts, rexHere).
   async locate(env, pid) {
     const at2 = await rexHere(env, run, void 0, pid);
@@ -18343,11 +18371,35 @@ function opened(socket, made) {
   const pane = herdrOpened(made);
   return pane ? { kind: "herdr", socket, pane } : void 0;
 }
+function herdrEnvPart(env) {
+  return env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID ? { herdr: { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" } } : void 0;
+}
+var REPORT_MS = 5e3;
+async function herdrAt(env) {
+  const part = herdrEnvPart(env)?.herdr;
+  if (!part) return void 0;
+  const s2 = herdrSession(part.socket);
+  const timer = setTimeout(() => s2.close(), REPORT_MS);
+  try {
+    const { pane } = await s2.ask("pane.current", { caller_pane_id: part.pane });
+    return pane?.workspace_id;
+  } finally {
+    clearTimeout(timer);
+    s2.close();
+  }
+}
 var herdr = {
   kind: "herdr",
   name: "herdr",
   envKeys: ["HERDR_ENV", "HERDR_SOCKET_PATH", "HERDR_PANE_ID"],
   paneKey: "HERDR_PANE_ID",
+  envPart: herdrEnvPart,
+  // Unnamed where herdr does not answer: still beside this pane.
+  async ownPart(env) {
+    const part = herdrEnvPart(env);
+    if (!part?.herdr) return void 0;
+    return { herdr: { ...part.herdr, workspace: await herdrAt(env).catch(() => void 0) ?? "" } };
+  },
   async locate(env) {
     const place = await herdrPlace(env);
     return place && { place };
@@ -18551,10 +18603,9 @@ async function latestOnNpm(source, get = fetch) {
 }
 
 // extension/src/launching.ts
-import { execFile as execFile4, spawn as spawnChild } from "node:child_process";
+import { spawn as spawnChild } from "node:child_process";
 import { homedir as homedir5 } from "node:os";
 var COMMAND_TIMEOUT_MS = 5e3;
-var TMUX_MS = 5e3;
 var REX_KNOWN_MS = 3e4;
 function parseLaunch(v2) {
   if (v2 === void 0 || v2 === null || v2 === "auto") return { kind: "auto" };
@@ -18573,9 +18624,6 @@ function parseLaunch(v2) {
   }
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
-var runTool = (cmd, args, env) => new Promise(
-  (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
-);
 var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
   constructor(o2 = {}) {
@@ -18811,14 +18859,16 @@ function signalGroup(child, sig) {
   }
 }
 var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
-function envReport(env, command = [], rex2) {
+function envReport(env, command = [], found) {
+  const r2 = baseReport(env, command);
+  for (const p2 of found ? [found] : nearestFirst().map((t2) => t2.envPart(env))) if (p2) return { ...r2, ...p2 };
+  return r2;
+}
+function baseReport(env, command) {
   const r2 = { command, path: env.PATH ?? "", shell: env.SHELL ?? "", env: {} };
   for (const [k2, v2] of Object.entries(env)) if (v2 !== void 0 && /^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") r2.env[k2] = v2;
   if (env.TMUX_TMPDIR) r2.tmuxTmpdir = env.TMUX_TMPDIR;
   if (env.REX_SERVER) r2.rexServer = env.REX_SERVER;
-  if (rex2) r2.rex = { server: rex2.server, block: rex2.block, sessionId: rex2.sessionId, session: rex2.session, window: rex2.window };
-  else if (env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID) r2.herdr = { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" };
-  else if (env.TMUX && env.TMUX_PANE) r2.tmux = { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" };
   return r2;
 }
 
@@ -20774,9 +20824,9 @@ function quitCommand(idempotencyKey = randomBytes5(16).toString("hex")) {
 }
 
 // extension/src/relocate.ts
-import { execFile as execFile5 } from "node:child_process";
+import { execFile as execFile4 } from "node:child_process";
 import { basename as basename4 } from "node:path";
-var TOOL_MS = 5e3;
+var TOOL_MS2 = 5e3;
 var QUIT_MS = 5e3;
 var TERM_MS = 5e3;
 var POLL_MS = 100;
@@ -20786,7 +20836,7 @@ function isShell2(name) {
   return SHELLS2.has(basename4(name.replace(/^-/, "")));
 }
 var runTool2 = (cmd, args, env) => new Promise(
-  (resolve3, reject2) => execFile5(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
+  (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS2, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
 );
 function quote(s2) {
   return /^[\w@%+=:,./-]+$/.test(s2) ? s2 : `'${s2.replaceAll("'", `'\\''`)}'`;
@@ -22363,7 +22413,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.103" : "dev";
+var VERSION = true ? "0.7.1-test.107" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
