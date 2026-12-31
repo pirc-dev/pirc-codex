@@ -24634,6 +24634,32 @@ function standIn(agent2, first) {
   };
 }
 
+// extension/src/model/latest.ts
+function previewText(text, attachments) {
+  if (text) return text.slice(0, 300);
+  const photos = attachments.filter((a2) => a2.mediaType.startsWith("image/")).length;
+  const files2 = attachments.length - photos;
+  if (files2) return files2 > 1 ? `${files2} files` : `A file: ${attachments.find((a2) => !a2.mediaType.startsWith("image/")).name}`;
+  return photos > 1 ? `${photos} images` : photos ? "An image" : "";
+}
+function historyLatest(entries) {
+  const at3 = (i2) => {
+    for (; i2 >= 0; i2--) if (entries[i2].at) return BigInt(entries[i2].at);
+    return 0n;
+  };
+  for (let i2 = entries.length - 1; i2 >= 0; i2--) {
+    const k2 = entries[i2].kind;
+    if (k2?.case === "user") {
+      const text = previewText(k2.value.text ?? "", k2.value.attachments ?? []);
+      if (text) return { from: k2.value.from || 1, text, at: at3(i2) };
+    } else if (k2?.case === "agent") {
+      const text = (k2.value.blocks ?? []).filter((b2) => b2.kind === 1).map((b2) => b2.text ?? "").join("\n");
+      if (text) return { from: 0, text: text.slice(0, 300), at: at3(i2) };
+    }
+  }
+  return void 0;
+}
+
 // extension/src/codex/commands.ts
 var OWN = [
   ["exit", "exit Codex", "action:quit"],
@@ -24999,6 +25025,8 @@ var CodexSession = class {
       }
     }
     this.model.write(out);
+    const latest = historyLatest(out);
+    if (latest) this.model.infoChange({ latest });
   }
   // --- what the app server says -----------------------------------------------
   /** A notification of the app server's, for this session's threads. */
@@ -26189,13 +26217,6 @@ function photoType(path2) {
   const ext = /\.([a-z0-9]+)$/.exec(path2)?.[1] ?? "png";
   return `image/${ext === "jpg" ? "jpeg" : ext}`;
 }
-function previewText(text, attachments) {
-  if (text) return text.slice(0, 300);
-  const photos = attachments.filter((a2) => a2.mediaType.startsWith("image/")).length;
-  const files2 = attachments.length - photos;
-  if (files2) return files2 > 1 ? `${files2} files` : `A file: ${attachments.find((a2) => !a2.mediaType.startsWith("image/")).name}`;
-  return photos > 1 ? `${photos} images` : photos ? "An image" : "";
-}
 function turnError(t2) {
   const e = t2.error ?? {};
   const message = String(e.message ?? "").trim() || "the turn failed";
@@ -26367,7 +26388,7 @@ async function codexTerminal(pid, env) {
 
 // extension/src/codex/bridge.ts
 var SELF2 = agent("codex");
-var VERSION = true ? "0.7.1-test.101" : "dev";
+var VERSION = true ? "0.7.1-test.103" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
 var LEFT_MS = 1e4;
