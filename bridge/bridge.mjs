@@ -24184,7 +24184,7 @@ function cleanEnv(env, model = false) {
 // extension/src/agent/standin.ts
 function standIn(agent2, first) {
   const SUPPORTED = new Set(agent2.requests.map(requestName));
-  const host = Host.succeeding(void 0, randomBytes7(8).toString("hex"), { pi: agent2.name, extension: `${agent2.version} (${agent2.name} bridge)` });
+  const host = Host.succeeding(void 0, agent2.instanceId || randomBytes7(8).toString("hex"), { pi: agent2.name, extension: `${agent2.version} (${agent2.name} bridge)` });
   host.builtins = agent2.builtins ?? [];
   const log = (s2) => host.log(`${agent2.name}: ${s2}`);
   const entries = [];
@@ -26418,7 +26418,7 @@ async function codexTerminal(pid, env) {
 
 // extension/src/codex/bridge.ts
 var SELF2 = agent("codex");
-var VERSION = true ? "0.7.1-test.107" : "dev";
+var VERSION = true ? "0.7.1-test.109" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
 var LEFT_MS = 1e4;

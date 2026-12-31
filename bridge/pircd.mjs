@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.107. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.109. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -3722,7 +3722,7 @@ var require_websocket_server = __commonJS({
 
 // extension/src/pircd-cli.ts
 import { spawn as spawn4 } from "node:child_process";
-import { existsSync as existsSync6, realpathSync as realpathSync4, statSync as statSync10 } from "node:fs";
+import { existsSync as existsSync6, realpathSync as realpathSync4, statSync as statSync11 } from "node:fs";
 
 // extension/src/account.ts
 import { createHash, createPrivateKey, createPublicKey, randomBytes, sign } from "node:crypto";
@@ -19570,7 +19570,7 @@ async function agyPastSessions(list, home = agyHome(), skip = () => false) {
 
 // extension/src/pircd/agy-find.ts
 import { spawn as spawn2 } from "node:child_process";
-import { existsSync as existsSync4, readFileSync as readFileSync8, readlinkSync } from "node:fs";
+import { existsSync as existsSync4, readFileSync as readFileSync8, readlinkSync, statSync as statSync7 } from "node:fs";
 import { homedir as homedir8 } from "node:os";
 import { basename as basename3, join as join12 } from "node:path";
 
@@ -19591,10 +19591,14 @@ function running(name) {
   }
 }
 
+// extension/src/agy/takeover.ts
+var TAKEOVER_ENV = { instance: "PIRC_AGY_INSTANCE", session: "PIRC_AGY_SESSION", started: "PIRC_AGY_STARTED" };
+
 // extension/src/pircd/agy-find.ts
 var PANE_KEYS = [...terminals().flatMap((t2) => t2.envKeys), "ANTIGRAVITY_CLI_HOME"];
 var FIND_MS = 5e3;
 var RETRY_MS = 6e4;
+var STARTED_SLACK_MS = 2e3;
 async function findAgys(f2, tried) {
   const bridge = f2.bridge();
   if (!bridge) return [];
@@ -19605,7 +19609,10 @@ async function findAgys(f2, tried) {
     seen.add(p2.pid);
     const at2 = tried.get(p2.pid);
     if (at2 !== void 0 && f2.now() - at2 < RETRY_MS) continue;
-    if (f2.claimed(p2.pid)) continue;
+    if (f2.claimed(p2.pid)) {
+      if (await freshen(f2, p2.pid, bridge, tried)) out.push(p2.pid);
+      continue;
+    }
     const env = await f2.env(p2.pid);
     if (!env || !terminals().some((t2) => env[t2.paneKey])) continue;
     const cwd = await f2.cwd(p2.pid);
@@ -19619,6 +19626,29 @@ async function findAgys(f2, tried) {
   }
   for (const pid of tried.keys()) if (!seen.has(pid)) tried.delete(pid);
   return out;
+}
+async function freshen(f2, pid, bridge, tried) {
+  const holder = f2.holder?.(pid);
+  const written = f2.written?.();
+  if (!holder || written === void 0) return false;
+  const started = await f2.startedAt?.(holder);
+  if (started === void 0 || started >= written - STARTED_SLACK_MS) return false;
+  const held = f2.sessionOf?.(holder);
+  if (!held?.idle) return false;
+  const env = await f2.env(pid);
+  const cwd = await f2.cwd(pid);
+  if (!env || !cwd) return false;
+  const pane = {};
+  for (const k2 of PANE_KEYS) if (env[k2]) pane[k2] = env[k2];
+  tried.set(pid, f2.now());
+  f2.log(`agy ${pid}: its bridge ${holder} predates the installed one, which takes its session ${held.sessionId} over`);
+  f2.start([process.execPath, bridge, "--takeover", String(holder), String(pid), cwd], { ...pane, [TAKEOVER_ENV.instance]: held.instance, [TAKEOVER_ENV.session]: held.sessionId, [TAKEOVER_ENV.started]: String(held.startedAt) });
+  return true;
+}
+function etimeMs(etime) {
+  const m2 = /^\s*(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)\s*$/.exec(etime);
+  if (!m2) return void 0;
+  return (((Number(m2[1] ?? 0) * 24 + Number(m2[2] ?? 0)) * 60 + Number(m2[3])) * 60 + Number(m2[4])) * 1e3;
 }
 function agyBridge(home = homedir8()) {
   const b2 = join12(home, ".gemini", "config", "plugins", "pirc", "bridge", "bridge.mjs");
@@ -19643,7 +19673,7 @@ function psEnv(line, keys = PANE_KEYS) {
   }
   return out;
 }
-function systemFinder(log) {
+function systemFinder(log, sessionOf) {
   const linux = process.platform === "linux";
   const uid = process.getuid?.() ?? 0;
   return {
@@ -19680,6 +19710,30 @@ function systemFinder(log) {
     },
     claimed: (pid) => running(agyClaim(pid)),
     bridge: () => agyBridge(),
+    holder(pid) {
+      try {
+        return Number(readFileSync8(join12(STATE, `${agyClaim(pid)}.pid`), "utf8")) || void 0;
+      } catch {
+        return void 0;
+      }
+    },
+    async startedAt(pid) {
+      try {
+        const ms3 = etimeMs(await run2("ps", ["-o", "etime=", "-p", String(pid)]));
+        return ms3 === void 0 ? void 0 : Date.now() - ms3;
+      } catch {
+        return void 0;
+      }
+    },
+    written() {
+      const b2 = agyBridge();
+      try {
+        return b2 ? statSync7(b2).mtimeMs : void 0;
+      } catch {
+        return void 0;
+      }
+    },
+    sessionOf,
     start(command, env) {
       const c2 = spawn2(command[0], command.slice(1), { env: { PATH: process.env.PATH ?? "", HOME: homedir8(), ...env }, detached: true, stdio: "ignore" });
       c2.on("error", (e) => log(`agy bridge: ${e.message}`));
@@ -19691,7 +19745,7 @@ function systemFinder(log) {
 }
 
 // extension/src/pircd/builds.ts
-import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync8, readdirSync as readdirSync4, readFileSync as readFileSync9, realpathSync as realpathSync3, renameSync as renameSync6, rmSync as rmSync5, statSync as statSync7 } from "node:fs";
+import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync8, readdirSync as readdirSync4, readFileSync as readFileSync9, realpathSync as realpathSync3, renameSync as renameSync6, rmSync as rmSync5, statSync as statSync8 } from "node:fs";
 import { dirname as dirname6, join as join13 } from "node:path";
 var BUILD_FILE = "pircd.js";
 var SOURCES_FILE = "sources";
@@ -19732,7 +19786,7 @@ function publishBuild(dir, version, file) {
   const target = join13(dir, version, BUILD_FILE);
   mkdirSync8(join13(dir, version), { recursive: true, mode: 448 });
   if (realpathSync3(file).startsWith(`${realpathSync3(dir)}/`)) return;
-  const st2 = statSync7(file);
+  const st2 = statSync8(file);
   const line = `${realpathSync3(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
   if (!sourcesOf(dir, version).includes(line)) appendFileSync(join13(dir, version, SOURCES_FILE), `${line}
 `, { mode: 384 });
@@ -19792,7 +19846,7 @@ function vouched(dir, version) {
   return sourcesOf(dir, version).some((l2) => {
     const [path2, size, mtime] = l2.split("	");
     try {
-      const st2 = statSync7(path2);
+      const st2 = statSync8(path2);
       return String(st2.size) === size && String(Math.trunc(st2.mtimeMs)) === mtime;
     } catch {
       return false;
@@ -19802,8 +19856,8 @@ function vouched(dir, version) {
 function sameFile(a2, b2) {
   try {
     if (realpathSync3(a2) === realpathSync3(b2)) return true;
-    const x2 = statSync7(a2);
-    const y2 = statSync7(b2);
+    const x2 = statSync8(a2);
+    const y2 = statSync8(b2);
     return x2.dev === y2.dev && x2.ino === y2.ino;
   } catch {
     return false;
@@ -19998,13 +20052,13 @@ ${key2}`;
 };
 
 // extension/src/pircd/known.ts
-import { accessSync as accessSync3, constants as constants5, mkdirSync as mkdirSync9, readFileSync as readFileSync10, renameSync as renameSync7, statSync as statSync8, writeFileSync as writeFileSync8 } from "node:fs";
+import { accessSync as accessSync3, constants as constants5, mkdirSync as mkdirSync9, readFileSync as readFileSync10, renameSync as renameSync7, statSync as statSync9, writeFileSync as writeFileSync8 } from "node:fs";
 import { dirname as dirname7, isAbsolute as isAbsolute2 } from "node:path";
 var KNOWN_FILE = "agents.json";
 function present(part, i2) {
   if (!isAbsolute2(part)) return true;
   try {
-    if (!statSync8(part).isFile()) return false;
+    if (!statSync9(part).isFile()) return false;
     accessSync3(part, i2 === 0 ? constants5.X_OK : constants5.R_OK);
     return true;
   } catch {
@@ -21390,7 +21444,7 @@ var Carry = class {
   }
   async start() {
     if (this.o.machine && this.o.agyFind) {
-      const finder = systemFinder(this.o.log);
+      const finder = systemFinder(this.o.log, (pid) => this.heldBy(pid));
       const tried = /* @__PURE__ */ new Map();
       let looking = false;
       this.agyTimer = setInterval(() => {
@@ -21710,6 +21764,18 @@ ${who}
     return true;
   }
   // --- Pis ----------------------------------------------------------------
+  // The one session the link of a bridge process holds on the model, for
+  // agy's bridges taking another's over (agy-find.ts).
+  heldBy(pid) {
+    const pi = [...this.pis].find((p2) => p2.pid === pid);
+    if (!pi) return void 0;
+    const held = this.model.held().filter((h2) => h2.instance === pi.instanceId);
+    if (held.length !== 1) return void 0;
+    const { session, state } = held[0];
+    const info = state.info;
+    const idle = info?.state?.status === 1 && !state.requests.length && !info.openRequests;
+    return { instance: pi.instanceId, sessionId: session, idle, startedAt: info?.startedAt ?? 0n };
+  }
   /** A pi greeted at version 2 or later. */
   add(pi) {
     this.pis.add(pi);
@@ -22070,7 +22136,7 @@ var SelfHosted = class {
 
 // extension/src/pircd/server.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
-import { appendFileSync as appendFileSync2, readFileSync as readFileSync12, renameSync as renameSync9, statSync as statSync9, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync12, renameSync as renameSync9, statSync as statSync10, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
 import { createServer } from "node:net";
 import { join as join14 } from "node:path";
 var PING_MS = 15e3;
@@ -22180,7 +22246,7 @@ var Pircd = class {
     });
     server.on("error", (e) => this.log(`socket: ${e.message}`));
     this.server = server;
-    this.inode = statSync9(this.o.paths.socket).ino;
+    this.inode = statSync10(this.o.paths.socket).ino;
   }
   // Node removes a Unix socket's path whenever its server closes, even if
   // another socket is there by then: close it only if the path is still
@@ -22191,7 +22257,7 @@ var Pircd = class {
     this.server = void 0;
     let ours = true;
     try {
-      ours = statSync9(this.o.paths.socket).ino === this.inode;
+      ours = statSync10(this.o.paths.socket).ino === this.inode;
     } catch {
       ours = true;
     }
@@ -22239,7 +22305,7 @@ var Pircd = class {
       this.send(pi, { case: "welcome", value: { version: v2, accountId: this.o.account?.accountId ?? new Uint8Array(), signingKey: this.o.account?.signingKey ?? new Uint8Array(), pircdVersion: this.o.version, instanceId: this.instanceId, pid: process.pid, minor: v2 >= 4 ? MODEL_MINOR : 0 } });
       this.log(`pi ${pi.instanceId} (PiRC ${k2.value.extensionVersion}, pid ${k2.value.pid}) connected at version ${v2} (${this.connected()} connected)`);
       if (v2 >= 2 && this.carry && pi.instanceId) {
-        pi.carried = { instanceId: pi.instanceId, version: v2, send: (kind) => this.send(pi, kind), sessions: /* @__PURE__ */ new Map(), at: 0 };
+        pi.carried = { instanceId: pi.instanceId, pid: k2.value.pid, version: v2, send: (kind) => this.send(pi, kind), sessions: /* @__PURE__ */ new Map(), at: 0 };
         this.carry.add(pi.carried);
       }
       if (v2 >= 4 && this.carry && pi.instanceId) {
@@ -22338,7 +22404,7 @@ var Pircd = class {
         }
       }
       try {
-        const s2 = statSync9(this.o.paths.socket);
+        const s2 = statSync10(this.o.paths.socket);
         if (s2.ino !== this.inode) {
           this.log("another socket is at pircd's path; binding again");
           void this.rebind();
@@ -22399,7 +22465,7 @@ function fileLog(stateDir) {
   const path2 = join14(stateDir, LOG_FILE);
   return (line) => {
     try {
-      if (statSync9(path2).size > LOG_LIMIT) renameSync9(path2, `${path2}.1`);
+      if (statSync10(path2).size > LOG_LIMIT) renameSync9(path2, `${path2}.1`);
     } catch {
     }
     appendFileSync2(path2, line + "\n", { mode: 384 });
@@ -22413,7 +22479,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.107" : "dev";
+var VERSION = true ? "0.7.1-test.109" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
@@ -22568,7 +22634,7 @@ var HandedOver = class extends Error {
 };
 function updatedCheck(dir, builds = true) {
   const entry = process.argv[1];
-  const built = statSync10(entry);
+  const built = statSync11(entry);
   let fromBuilds = false;
   try {
     fromBuilds = builds && realpathSync4(entry).startsWith(`${realpathSync4(dir)}/`);
@@ -22578,7 +22644,7 @@ function updatedCheck(dir, builds = true) {
     if (builds && newerInstalled(dir, VERSION)) return true;
     if (fromBuilds && (!existsSync6(entry) || !vouched(dir, VERSION))) return true;
     try {
-      const now = statSync10(entry);
+      const now = statSync11(entry);
       return now.mtimeMs !== built.mtimeMs || now.size !== built.size;
     } catch {
       return false;
