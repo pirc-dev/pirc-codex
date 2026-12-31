@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.97. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.100. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -378,26 +378,26 @@ var require_permessage_deflate = __commonJS({
             value = value[0];
             if (key2 === "client_max_window_bits") {
               if (value !== true) {
-                const num = +value;
-                if (!Number.isInteger(num) || num < 8 || num > 15) {
+                const num2 = +value;
+                if (!Number.isInteger(num2) || num2 < 8 || num2 > 15) {
                   throw new TypeError(
                     `Invalid value for parameter "${key2}": ${value}`
                   );
                 }
-                value = num;
+                value = num2;
               } else if (!this._isServer) {
                 throw new TypeError(
                   `Invalid value for parameter "${key2}": ${value}`
                 );
               }
             } else if (key2 === "server_max_window_bits") {
-              const num = +value;
-              if (!Number.isInteger(num) || num < 8 || num > 15) {
+              const num2 = +value;
+              if (!Number.isInteger(num2) || num2 < 8 || num2 > 15) {
                 throw new TypeError(
                   `Invalid value for parameter "${key2}": ${value}`
                 );
               }
-              value = num;
+              value = num2;
             } else if (key2 === "client_no_context_takeover" || key2 === "server_no_context_takeover") {
               if (value !== true) {
                 throw new TypeError(
@@ -1111,8 +1111,8 @@ var require_receiver = __commonJS({
           return;
         }
         const buf = this.consume(8);
-        const num = buf.readUInt32BE(0);
-        if (num > Math.pow(2, 53 - 32) - 1) {
+        const num2 = buf.readUInt32BE(0);
+        if (num2 > Math.pow(2, 53 - 32) - 1) {
           const error = this.createError(
             RangeError,
             "Unsupported WebSocket frame: payload length > 2^53 - 1",
@@ -1123,7 +1123,7 @@ var require_receiver = __commonJS({
           cb(error);
           return;
         }
-        this._payloadLength = num * Math.pow(2, 32) + buf.readUInt32BE(4);
+        this._payloadLength = num2 * Math.pow(2, 32) + buf.readUInt32BE(4);
         this.haveLength(cb);
       }
       /**
@@ -3592,8 +3592,8 @@ var require_websocket_server = __commonJS({
             req
           };
           if (this.options.verifyClient.length === 2) {
-            this.options.verifyClient(info, (verified, code, message, headers) => {
-              if (!verified) {
+            this.options.verifyClient(info, (verified2, code, message, headers) => {
+              if (!verified2) {
                 return abortHandshake(socket, code || 401, message, headers);
               }
               this.completeUpgrade(
@@ -3721,7 +3721,7 @@ var require_websocket_server = __commonJS({
 });
 
 // extension/src/pircd-cli.ts
-import { spawn as spawn3 } from "node:child_process";
+import { spawn as spawn4 } from "node:child_process";
 import { existsSync as existsSync6, realpathSync as realpathSync4, statSync as statSync10 } from "node:fs";
 
 // extension/src/account.ts
@@ -12812,11 +12812,11 @@ function int32FromJson(json3) {
     if (json3.trim().length !== json3.length) {
       return json3;
     }
-    const num = Number(json3);
-    if (Number.isNaN(num)) {
+    const num2 = Number(json3);
+    if (Number.isNaN(num2)) {
       return json3;
     }
-    return num;
+    return num2;
   }
   return json3;
 }
@@ -13101,13 +13101,13 @@ function checkList(sodium, input) {
   const signature = bytes2.subarray(0, SIGNATURE_BYTES);
   const body = bytes2.subarray(SIGNATURE_BYTES);
   const signedId = mode === "first" ? new Uint8Array(0) : input.accountId;
-  let verified = false;
+  let verified2 = false;
   try {
-    verified = sodium.crypto_sign_verify_detached(signature, framed(LIST_CONTEXT, signedId, body), input.phoneKey);
+    verified2 = sodium.crypto_sign_verify_detached(signature, framed(LIST_CONTEXT, signedId, body), input.phoneKey);
   } catch {
-    verified = false;
+    verified2 = false;
   }
-  if (!verified) return { result: "refused", reason: "signature" };
+  if (!verified2) return { result: "refused", reason: "signature" };
   let list;
   try {
     list = fromBinary(ListBodySchema, body);
@@ -13249,12 +13249,12 @@ function sealWithNonces(sodium, input, nonceFor) {
   const computer = list.devices.find((d2) => d2.role === ROLE_COMPUTER && equal(d2.signingKey, slot.computerKey));
   if (!computer) return { copies: [], skipped: [] };
   if (!equal(sodium.crypto_scalarmult_base(boxSecretKey), computer.boxKey)) throw new TypeError("seal: the box secret key is not this computer's");
-  const cut = {};
-  for (const [k2, cap] of Object.entries(caps)) cut[k2] = utf8Cut(fields[k2], cap);
+  const cut2 = {};
+  for (const [k2, cap] of Object.entries(caps)) cut2[k2] = utf8Cut(fields[k2], cap);
   const details2 = slot.kind === "announcement" ? fields.details : void 0;
   if (details2 !== void 0 && !isBytes(details2)) throw new TypeError("seal: details are bytes");
-  if (details2 && details2.length <= DETAILS_MAX_BYTES) cut.details = details2;
-  const encoded = slot.kind === "announcement" ? toBinary(AnnouncementSchema, create(AnnouncementSchema, cut)) : toBinary(NoticeSchema, create(NoticeSchema, cut));
+  if (details2 && details2.length <= DETAILS_MAX_BYTES) cut2.details = details2;
+  const encoded = slot.kind === "announcement" ? toBinary(AnnouncementSchema, create(AnnouncementSchema, cut2)) : toBinary(NoticeSchema, create(NoticeSchema, cut2));
   const plaintext = concat(prefix(slot.kind, slot), framedNumber(ordering), encoded);
   const recipients = slot.kind === "announcement" ? list.devices.filter((d2) => d2.role === ROLE_CLIENT).map((d2) => ({ d: d2, key: d2.boxKey })) : list.devices.filter((d2) => d2.role === ROLE_CLIENT && d2.notificationKey.length === KEY_BYTES3).map((d2) => ({ d: d2, key: d2.notificationKey }));
   const out = { copies: [], skipped: [] };
@@ -13346,13 +13346,13 @@ function openNames(sodium, input) {
   }
   if (plaintext.length < SIGNATURE_BYTES2) return refused("signature");
   const body = plaintext.subarray(SIGNATURE_BYTES2);
-  let verified = false;
+  let verified2 = false;
   try {
-    verified = sodium.crypto_sign_verify_detached(plaintext.subarray(0, SIGNATURE_BYTES2), framed(NAMES_CONTEXT, input.accountId, body), input.phoneKey);
+    verified2 = sodium.crypto_sign_verify_detached(plaintext.subarray(0, SIGNATURE_BYTES2), framed(NAMES_CONTEXT, input.accountId, body), input.phoneKey);
   } catch {
-    verified = false;
+    verified2 = false;
   }
-  if (!verified) return refused("signature");
+  if (!verified2) return refused("signature");
   let names;
   try {
     names = fromBinary(NamesSchema, body);
@@ -14478,6 +14478,7 @@ var file_pirc_v1alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YxYWxwaGExL
 var SessionAnnouncementSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 0);
 var QuestionSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 4);
 var QuestionnaireItemSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 5);
+var PlaceSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 7);
 var SessionMessageSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 9);
 var ConversationItemSchema = /* @__PURE__ */ messageDesc(file_pirc_v1alpha1_session, 56);
 
@@ -17243,13 +17244,157 @@ function details(a2) {
 }
 
 // extension/src/launch.ts
-import { execFile } from "node:child_process";
+import { execFile as execFile2 } from "node:child_process";
 import { accessSync as accessSync2, constants as constants4, existsSync as existsSync2, statSync as statSync4 } from "node:fs";
 import { homedir as homedir4 } from "node:os";
 import { basename as basename2, join as join8 } from "node:path";
 
-// extension/src/place.ts
+// extension/src/rex.ts
+import { accessSync, constants as constants3, statSync as statSync3 } from "node:fs";
+import { join as join7 } from "node:path";
+var REX_BACKGROUND = "pirc";
+function rexBin(env, find = onPath) {
+  if (env.REX_BIN_DIR?.startsWith("/")) {
+    const own = join7(env.REX_BIN_DIR, "rex");
+    try {
+      accessSync(own, constants3.X_OK);
+      if (statSync3(own).isFile()) return own;
+    } catch {
+    }
+  }
+  return find("rex", env.PATH ?? "");
+}
+function rexServer(server) {
+  return ["--autostart=false", ...server ? ["-S", server] : []];
+}
+function json(out) {
+  return JSON.parse(out);
+}
+async function rexWhere(run3, rex2, env, server, block) {
+  let s2;
+  try {
+    s2 = json(await run3(rex2, [...rexServer(server), "session", "inspect", block, "--json"], env));
+  } catch (e) {
+    if (/not found/i.test(e.message)) return void 0;
+    throw e;
+  }
+  const windows = s2.windows ?? [];
+  for (let i2 = 0; i2 < windows.length; i2++) {
+    const w2 = windows[i2];
+    const blocks = (w2.layers ?? []).flatMap((l2) => l2.blocks ?? []);
+    const b2 = blocks.find((x2) => x2.block_id === block);
+    if (!b2) continue;
+    return {
+      block,
+      sessionId: s2.session_id ?? "",
+      session: s2.label ?? "",
+      windowId: w2.window_id ?? "",
+      window: w2.label ?? "",
+      windowNumber: i2 + 1,
+      pane: blocks.length > 1 ? b2.label ?? "" : ""
+    };
+  }
+  return void 0;
+}
+async function rexEndpoint(run3, rex2, env, server) {
+  const w2 = json(await run3(rex2, [...rexServer(server), "whoami", "--json"], env));
+  if (!w2.endpoint) throw new Error("Rex did not say where its server is");
+  return w2.endpoint;
+}
+async function rexChild(run3, rex2, env, server, block) {
+  const p2 = json(await run3(rex2, [...rexServer(server), "block", "call", "-b", block, "process"], env));
+  return { pid: p2.child?.pid, exit: p2.last_exit ? { code: p2.last_exit.exit_code ?? -1, error: p2.last_exit.error } : void 0 };
+}
+async function ancestry(run3, env, pid = process.pid) {
+  const parent = /* @__PURE__ */ new Map();
+  for (const line of (await run3("ps", ["-A", "-o", "pid=,ppid="], env)).split("\n")) {
+    const [a2, b2] = line.trim().split(/\s+/).map(Number);
+    if (a2 && b2 !== void 0 && !Number.isNaN(b2)) parent.set(a2, b2);
+  }
+  const out = /* @__PURE__ */ new Set();
+  for (let p2 = pid; p2 && !out.has(p2); p2 = parent.get(p2)) out.add(p2);
+  return out;
+}
+var verified = /* @__PURE__ */ new Map();
+var NOT_HERE_MS = 6e4;
+async function rexHere(env, run3, find, pid = process.pid, now = Date.now) {
+  const block = env.REX_BLOCK;
+  if (!block?.startsWith("block:")) return void 0;
+  const rex2 = rexBin(env, find);
+  if (!rex2) return void 0;
+  const given = env.REX_SERVER || void 0;
+  const key2 = `${given ?? ""}\0${block}\0${pid}`;
+  const had = verified.get(key2);
+  if (typeof had === "number" && now() - had < NOT_HERE_MS) return void 0;
+  let server = typeof had === "string" ? had : void 0;
+  if (server === void 0) {
+    let endpoint;
+    try {
+      endpoint = await rexEndpoint(run3, rex2, env, given);
+    } catch {
+      return void 0;
+    }
+    let child;
+    try {
+      child = await rexChild(run3, rex2, env, endpoint, block);
+    } catch (e) {
+      if (!/not found/i.test(e.message)) throw e;
+      verified.set(key2, now());
+      return void 0;
+    }
+    if (!child.pid || !(await ancestry(run3, env, pid)).has(child.pid)) {
+      verified.set(key2, now());
+      return void 0;
+    }
+    verified.set(key2, endpoint);
+    server = endpoint;
+  }
+  const at2 = await rexWhere(run3, rex2, env, server, block);
+  if (!at2) verified.set(key2, now());
+  return at2 && { server, ...at2 };
+}
+function envArgs(env) {
+  return Object.entries(env).flatMap(([k2, v2]) => ["--env", `${k2}=${v2}`]);
+}
+async function rexNewTab(run3, rex2, env, server, near, o2) {
+  const made = json(
+    await run3(rex2, [...rexServer(server), "window", "new", "-s", near, "--shell=none", "--focus=false", "-c", o2.cwd, ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
+  );
+  const block = made.block_ids?.[0];
+  if (!block) throw new Error("Rex did not say which block it opened");
+  if (o2.name && made.window_id) await run3(rex2, [...rexServer(server), "window", "rename", "--", made.window_id, o2.name], env);
+  return block;
+}
+async function rexBackground(run3, rex2, env, named2, o2) {
+  const server = await rexEndpoint(run3, rex2, env, named2);
+  const { sessions = [] } = json(await run3(rex2, [...rexServer(server), "ls", "--json"], env));
+  const there = sessions.find((s2) => s2.label === REX_BACKGROUND && s2.session_id);
+  if (there) return { block: await rexNewTab(run3, rex2, env, server, there.session_id, o2), server };
+  const made = json(
+    await run3(rex2, [...rexServer(server), "new", REX_BACKGROUND, "--shell=none", "-c", o2.cwd, ...o2.name ? [`--window=${o2.name}`] : [], ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
+  );
+  const block = made.initial_windows?.[0]?.block_ids?.[0];
+  if (!block) throw new Error("Rex did not say which block it opened");
+  return { block, server };
+}
+async function rexStarted(run3, rex2, env, server, block, wait) {
+  await wait();
+  let state;
+  try {
+    state = await rexChild(run3, rex2, env, server, block);
+  } catch {
+    state = {};
+  }
+  if (state.pid) return;
+  const status = state.exit && state.exit.code >= 0 ? `, with status ${state.exit.code}` : "";
+  throw new Error(`pi closed as soon as it started${status}; start pi by hand in that folder to see why`);
+}
+
+// extension/src/terminals/herdr.ts
 import { createConnection } from "node:net";
+
+// extension/src/terminals/rex.ts
+import { spawn } from "node:child_process";
 
 // relay-client/keys.ts
 import { createPrivateKey as createPrivateKey2, createPublicKey as createPublicKey2, generateKeyPairSync, randomBytes as randomBytes4, sign as sign2 } from "node:crypto";
@@ -17513,74 +17658,520 @@ var RelayConnection = class {
   }
 };
 
-// extension/src/rex.ts
-import { accessSync, constants as constants3, statSync as statSync3 } from "node:fs";
-import { join as join7 } from "node:path";
-var REX_BACKGROUND = "pirc";
-function rexBin(env, find = onPath) {
-  if (env.REX_BIN_DIR?.startsWith("/")) {
-    const own = join7(env.REX_BIN_DIR, "rex");
-    try {
-      accessSync(own, constants3.X_OK);
-      if (statSync3(own).isFile()) return own;
-    } catch {
-    }
-  }
-  return find("rex", env.PATH ?? "");
+// extension/src/terminals/terminal.ts
+import { execFile } from "node:child_process";
+var DETECT_MS = 2e3;
+function run(cmd, args, env) {
+  return new Promise((resolve3, reject2) => {
+    execFile(cmd, args, { env, timeout: DETECT_MS, encoding: "utf8" }, (err, out) => err ? reject2(err) : resolve3(out));
+  });
 }
-function rexServer(server) {
-  return ["--autostart=false", ...server ? ["-S", server] : []];
-}
-function json(out) {
-  return JSON.parse(out);
-}
-async function rexEndpoint(run3, rex, env, server) {
-  const w2 = json(await run3(rex, [...rexServer(server), "whoami", "--json"], env));
-  if (!w2.endpoint) throw new Error("Rex did not say where its server is");
-  return w2.endpoint;
-}
-async function rexChild(run3, rex, env, server, block) {
-  const p2 = json(await run3(rex, [...rexServer(server), "block", "call", "-b", block, "process"], env));
-  return { pid: p2.child?.pid, exit: p2.last_exit ? { code: p2.last_exit.exit_code ?? -1, error: p2.last_exit.error } : void 0 };
-}
-function envArgs(env) {
-  return Object.entries(env).flatMap(([k2, v2]) => ["--env", `${k2}=${v2}`]);
-}
-async function rexNewTab(run3, rex, env, server, near, o2) {
-  const made = json(
-    await run3(rex, [...rexServer(server), "window", "new", "-s", near, "--shell=none", "--focus=false", "-c", o2.cwd, ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
-  );
-  const block = made.block_ids?.[0];
-  if (!block) throw new Error("Rex did not say which block it opened");
-  if (o2.name && made.window_id) await run3(rex, [...rexServer(server), "window", "rename", "--", made.window_id, o2.name], env);
-  return block;
-}
-async function rexBackground(run3, rex, env, named2, o2) {
-  const server = await rexEndpoint(run3, rex, env, named2);
-  const { sessions = [] } = json(await run3(rex, [...rexServer(server), "ls", "--json"], env));
-  const there = sessions.find((s2) => s2.label === REX_BACKGROUND && s2.session_id);
-  if (there) return { block: await rexNewTab(run3, rex, env, server, there.session_id, o2), server };
-  const made = json(
-    await run3(rex, [...rexServer(server), "new", REX_BACKGROUND, "--shell=none", "-c", o2.cwd, ...o2.name ? [`--window=${o2.name}`] : [], ...envArgs({ ...o2.env, REX_SERVER: server }), "--json", "--", ...o2.command], env)
-  );
-  const block = made.initial_windows?.[0]?.block_ids?.[0];
-  if (!block) throw new Error("Rex did not say which block it opened");
-  return { block, server };
-}
-async function rexStarted(run3, rex, env, server, block, wait) {
-  await wait();
-  let state;
-  try {
-    state = await rexChild(run3, rex, env, server, block);
-  } catch {
-    state = {};
-  }
-  if (state.pid) return;
-  const status = state.exit && state.exit.code >= 0 ? `, with status ${state.exit.code}` : "";
-  throw new Error(`pi closed as soon as it started${status}; start pi by hand in that folder to see why`);
+function vars(flag, env) {
+  return Object.entries(env).flatMap(([k2, v2]) => [flag, `${k2}=${v2}`]);
 }
 
+// extension/src/terminals/tmux.ts
+var BACKGROUND_SESSION = "pirc";
+var TMUX_OPENED = "#{pane_id} #{pane_pid} #{pid}";
+function tmuxOpened(out) {
+  const [pane = "", ...who] = out.trim().split(" ");
+  return who.length === 2 ? { pane, who: who.join(" ") } : { pane };
+}
+function named(name) {
+  return name ? ["-n", name.replaceAll("#", "##")] : [];
+}
+function folder(cwd) {
+  return ["-c", cwd.replaceAll("#", "##")];
+}
+var KEYS = { enter: "Enter", escape: "Escape", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "BSpace" };
+function bin(t2) {
+  return t2.find("tmux", t2.env.PATH ?? "") ?? "tmux";
+}
+async function tmuxPlace(env) {
+  const pane = env.TMUX_PANE;
+  if (!env.TMUX || !pane) return void 0;
+  const out = await run("tmux", ["display-message", "-p", "-t", pane, "#{session_name}	#{window_index}	#{window_name}"], env);
+  const [group, windowNumber, window2] = out.replace(/\n$/, "").split("	");
+  return placeOf({ kind: "tmux", group, window: window2, windowNumber: Number(windowNumber) });
+}
+async function tmuxStarted(t2, tmux2, server, pane) {
+  if (!pane) return;
+  await t2.wait(STARTED_MS);
+  let dead;
+  try {
+    const [id, ...rest] = (await t2.run(tmux2, [...server, "display-message", "-p", "-t", pane, "#{pane_id} #{pane_dead} #{pane_dead_status}"], t2.env)).trim().split(" ");
+    dead = id === pane ? rest.join(" ") : "1";
+  } catch {
+    dead = "1";
+  }
+  if (dead.startsWith("1")) {
+    const status = dead.split(" ")[1];
+    throw new Error(`pi closed as soon as it started${status ? `, with status ${status}` : ""}; start pi by hand in that folder to see why`);
+  }
+}
+async function tmuxBackground(t2, tmux2, tab) {
+  const target = `=${BACKGROUND_SESSION}`;
+  let exists = true;
+  try {
+    await t2.run(tmux2, ["has-session", "-t", target], t2.env);
+  } catch {
+    exists = false;
+  }
+  const opened2 = tmuxOpened(
+    exists ? await t2.run(tmux2, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(tab.name), ...folder(tab.cwd), ...vars("-e", tab.env), "--", ...tab.command], t2.env) : await t2.run(tmux2, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(tab.name), ...folder(tab.cwd), ...vars("-e", tab.env), "--", ...tab.command], t2.env)
+  );
+  return opened2.pane ? { kind: "tmux", tmux: tmux2, server: [], ...opened2, env: t2.env } : void 0;
+}
+function tmuxPane(o2, run3) {
+  const t2 = (args) => run3(o2.tmux, [...o2.server, ...args], o2.env);
+  const FORMAT = "#{pane_id} #{pane_pid} #{pid} #{pane_dead} #{pane_current_command}";
+  const state = async () => {
+    let out;
+    try {
+      out = (await t2(["display-message", "-p", "-t", o2.pane, FORMAT])).trim();
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const [id, panePid, serverPid, dead, ...command] = out.split(" ");
+    if (id !== o2.pane) return void 0;
+    return { id, who: `${panePid} ${serverPid}`, dead: dead === "1", command: command.join(" ") };
+  };
+  let was = o2.who;
+  const now = async () => {
+    const s2 = await state();
+    if (!s2) return void 0;
+    was ??= s2.who;
+    return s2.who === was ? s2 : void 0;
+  };
+  const ready = async () => {
+    const s2 = await now();
+    if (!s2) throw new Refused(GONE3);
+    if (s2.dead) throw new Refused("the agent has ended");
+    if (isShell(s2.command)) throw new Refused(AT_SHELL);
+  };
+  return {
+    async read() {
+      const s2 = await now();
+      if (!s2) return void 0;
+      const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
+      return { screen: screenText(screen), ended: s2.dead };
+    },
+    async key(k2) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, KEYS[k2]]);
+    },
+    async text(x2, enter) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, "-H", ...hexBytes(x2)]);
+      if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
+    }
+  };
+}
+async function paneNow(t2, r2) {
+  const out = await t2.run(bin(t2), ["-S", r2.tmux.socket, "display-message", "-p", "-t", r2.tmux.pane, "#{pane_id} #{pane_pid} #{window_panes} #{window_id} #{window_index} #{session_id} #{window_name}"], t2.env);
+  const [id, pid, panes, window2, index2, session, ...name] = out.replace(/\n$/, "").split(" ");
+  if (id !== r2.tmux.pane) throw new Error("the agent's tmux pane has gone");
+  return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session };
+}
+var tmux = {
+  kind: "tmux",
+  name: "tmux",
+  envKeys: ["TMUX", "TMUX_PANE"],
+  paneKey: "TMUX_PANE",
+  async locate(env) {
+    const place = await tmuxPlace(env);
+    return place && { place };
+  },
+  async openedOf(env) {
+    const cmd = onPath("tmux", env.PATH ?? "");
+    const socket = env.TMUX?.split(",")[0];
+    if (cmd && socket && env.TMUX_PANE) return { kind: "tmux", tmux: cmd, server: ["-S", socket], pane: env.TMUX_PANE, env };
+    return void 0;
+  },
+  in: (r2) => !!r2?.tmux,
+  groupKey: (r2) => `tmux\0${r2.tmux.socket}\0${r2.tmux.session}`,
+  commandGroup: (r2) => ({ kind: "tmux", socket: r2.tmux.socket, session: r2.tmux.session, window: r2.tmux.window }),
+  current: (r2) => r2,
+  groupWords: (r2) => `tmux session ${r2.tmux.session}`,
+  besideWords: (r2, group) => ({ label: "new tmux window", description: `a window in tmux session ${group || r2.tmux.session}` }),
+  where: (group) => `a window in tmux session ${group}`,
+  // A new window after the pi's, in its tmux session and server, left in
+  // the background so that the terminal stays where it is. new-window
+  // takes a window, not a pane, so the pi's pane's window is asked for
+  // first. A name given turns tmux's automatic renaming off for that
+  // window.
+  async openBeside(t2, r2, tab) {
+    const server = ["-S", r2.tmux.socket];
+    const tmux2 = bin(t2);
+    const window2 = (await t2.run(tmux2, [...server, "display-message", "-p", "-t", r2.tmux.pane, "#{window_id}"], t2.env)).trim();
+    if (!window2) throw new Error("tmux did not say which window pi is in");
+    const opened2 = tmuxOpened(await t2.run(tmux2, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(tab.name), ...folder(tab.cwd), ...vars("-e", tab.env), "--", ...tab.command], t2.env));
+    await tmuxStarted(t2, tmux2, server, opened2.pane);
+    return opened2.pane ? { kind: "tmux", tmux: tmux2, server, ...opened2, env: t2.env } : void 0;
+  },
+  pane: (o2, run3) => tmuxPane(o2, run3),
+  async rename(t2, r2, name) {
+    const p2 = await paneNow(t2, r2);
+    if (p2.panes !== 1 || p2.name === name) return false;
+    await t2.run(bin(t2), ["-S", r2.tmux.socket, "rename-window", "-t", p2.window, "--", name.replaceAll("#", "##")], t2.env);
+    return true;
+  },
+  async shape(t2, r2, pid, _ppid, via, how) {
+    const p2 = await paneNow(t2, r2);
+    return { alone: p2.panes === 1, how: how(await via((pp) => pp === p2.pid), p2.pid === pid), label: p2.name, window: p2.window, index: p2.index };
+  },
+  async replace(t2, r2, _shape, s2) {
+    const cmd = bin(t2);
+    await t2.run(cmd, ["-S", r2.tmux.socket, "respawn-pane", "-k", "-t", r2.tmux.pane, ...folder(s2.folder), ...vars("-e", s2.env), "--", ...s2.command], t2.env);
+    await t2.run(cmd, ["-S", r2.tmux.socket, "set-option", "-p", "-u", "-t", r2.tmux.pane, "remain-on-exit"], t2.env).catch(() => "");
+    return tmux.paneOfReport(t2, r2);
+  },
+  async keepPane(t2, r2, shape) {
+    if (shape.how !== "replaced") return;
+    await t2.run(bin(t2), ["-S", r2.tmux.socket, "set-option", "-p", "-t", r2.tmux.pane, "remain-on-exit", "on"], t2.env);
+  },
+  async type(t2, r2, line) {
+    await t2.run(bin(t2), ["-S", r2.tmux.socket, "send-keys", "-t", r2.tmux.pane, "-l", "--", line], t2.env);
+    await t2.run(bin(t2), ["-S", r2.tmux.socket, "send-keys", "-t", r2.tmux.pane, "Enter"], t2.env);
+  },
+  async paneOfReport(t2, r2) {
+    return { kind: "tmux", tmux: bin(t2), server: ["-S", r2.tmux.socket], pane: r2.tmux.pane, env: t2.env };
+  },
+  // Each socket named, and the default server.
+  async groups(tools, reports, base, add) {
+    const sockets = /* @__PURE__ */ new Map();
+    for (const r2 of reports) if (r2.tmux) sockets.set(r2.tmux.socket, r2);
+    const b2 = tools(base);
+    const tmux2 = b2.find("tmux", b2.env.PATH);
+    if (!tmux2) return;
+    for (const [socket, r2] of [...sockets, ["", base]]) {
+      try {
+        const t2 = tools(r2);
+        const server = [...socket ? ["-S", socket] : []];
+        const lines = (await t2.run(tmux2, [...server, "list-sessions", "-F", "#{session_id} #{session_name}"], t2.env)).split("\n").filter(Boolean);
+        if (!lines.length) continue;
+        const path2 = (await t2.run(tmux2, [...server, "display-message", "-p", "-t", lines[0].split(" ")[0], "#{socket_path}"], t2.env)).replace(/\n$/, "");
+        for (const line of lines) {
+          const [id, ...name] = line.split(" ");
+          if (path2 && id) add({ kind: "tmux", name: name.join(" "), server: path2, target: id });
+        }
+      } catch {
+      }
+    }
+  },
+  movesLive: (r2, _shape, g2) => !!r2.tmux && r2.tmux.socket === g2.server,
+  async moveLive(t2, r2, shape, g2) {
+    const tmux2 = bin(t2);
+    if (shape.alone) await t2.run(tmux2, ["-S", r2.tmux.socket, "move-window", "-d", "-s", shape.window, "-t", `${g2.target}:`], t2.env);
+    else await t2.run(tmux2, ["-S", r2.tmux.socket, "break-pane", "-d", "-s", r2.tmux.pane, "-t", `${g2.target}:`], t2.env);
+  },
+  async startIn(t2, g2, s2, name) {
+    const tmux2 = bin(t2);
+    const opened2 = tmuxOpened(await t2.run(tmux2, ["-S", g2.server, "new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${g2.target}:`, ...named(name), ...folder(s2.folder), ...vars("-e", s2.env), "--", ...s2.command], t2.env));
+    return opened2.pane ? { kind: "tmux", tmux: tmux2, server: ["-S", g2.server], ...opened2, env: t2.env } : void 0;
+  }
+};
+
 // extension/src/place.ts
+var MAX_NAME = 128;
+function cut(s2) {
+  return typeof s2 === "string" ? cutUtf8(s2.trim(), MAX_NAME) : "";
+}
+function num(n2) {
+  return typeof n2 === "number" && Number.isInteger(n2) && n2 >= 0 && n2 < 2 ** 32 ? n2 : void 0;
+}
+function placeOf(p2) {
+  const v2 = {
+    kind: cut(p2.kind),
+    group: cut(p2.group),
+    window: cut(p2.window),
+    pane: cut(p2.pane),
+    display: cut(p2.display),
+    groupNumber: num(p2.groupNumber),
+    windowNumber: num(p2.windowNumber)
+  };
+  if (!v2.group && !v2.window && !v2.pane && !v2.display) return void 0;
+  return create(PlaceSchema, v2);
+}
+
+// extension/src/terminals/rex.ts
+var REX_TAIL = 64 * 1024;
+var BLOB_READS = 64;
+var BYTES = { enter: "\r", escape: "\x1B", up: "\x1B[A", down: "\x1B[B", left: "\x1B[D", right: "\x1B[C", tab: "	", backspace: "\x7F" };
+function json2(out) {
+  return JSON.parse(out);
+}
+function rexPlace(at2) {
+  return placeOf({ kind: "rex", group: at2.session, window: at2.window, windowNumber: at2.windowNumber, pane: at2.pane });
+}
+function bin2(t2, missing = "Rex's command is not on the agent's PATH") {
+  const rex2 = rexBin(t2.env, t2.find);
+  if (!rex2) throw new Error(missing);
+  return rex2;
+}
+function rexPane(o2, run3) {
+  const at2 = [...rexServer(o2.server)];
+  const call = async (method, args) => json2(await run3(o2.rex, [...at2, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
+  const process2 = () => call("process");
+  const write = async (data) => {
+    let p2;
+    try {
+      p2 = await process2();
+    } catch (e) {
+      throw NOT_THERE.test(e.message) ? new Refused(GONE3) : e;
+    }
+    if (p2.last_exit) throw new Refused("the agent has ended");
+    if (isShell(p2.foreground?.argv0 ?? p2.foreground?.name)) throw new Refused(AT_SHELL);
+    await run3(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
+  };
+  return {
+    async read() {
+      let text;
+      try {
+        const f2 = await call("format", { trim: true, max_bytes: REX_TAIL });
+        text = f2.content;
+        if (f2.id !== void 0 && f2.eof !== true && f2.total !== void 0 && f2.total > REX_TAIL) {
+          const parts = [];
+          let at3 = f2.total - REX_TAIL;
+          for (let n2 = 0; n2 < BLOB_READS && at3 < f2.total; n2++) {
+            const b2 = await call("blob_read", { id: f2.id, offset: at3, max_bytes: f2.total - at3 });
+            if (!b2.data) break;
+            parts.push(b2.data);
+            at3 += Buffer.byteLength(b2.data, "utf8");
+            if (b2.eof) break;
+          }
+          const tail = parts.join("");
+          text = tail.slice(tail.indexOf("\n") + 1);
+        }
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const p2 = await process2();
+      return { screen: screenText(text), ended: !!p2.last_exit };
+    },
+    key: (k2) => write(BYTES[k2]),
+    text: (t2, enter) => write(enter ? `${t2}\r` : t2)
+  };
+}
+async function windowOf(t2, rex2, r2) {
+  const at2 = r2.rex;
+  let s2;
+  try {
+    s2 = JSON.parse(await t2.run(rex2, [...rexServer(at2.server), "session", "inspect", at2.block, "--json"], t2.env));
+  } catch (e) {
+    if (/not found/i.test(e.message)) return void 0;
+    throw e;
+  }
+  const windows = s2.windows ?? [];
+  for (let i2 = 0; i2 < windows.length; i2++) {
+    const w2 = windows[i2];
+    const blocks = (w2.layers ?? []).flatMap((l2) => l2.blocks ?? []);
+    if (blocks.some((b2) => b2.block_id === at2.block)) return { id: w2.window_id ?? "", label: w2.label ?? "", blocks: blocks.length, index: i2 + 1, session: s2.session_id ?? at2.sessionId };
+  }
+  return void 0;
+}
+var REX_MOVES = /* @__PURE__ */ new Set([
+  "window_label_changed",
+  "session_label_changed",
+  "session_view_changed",
+  "window_created",
+  "window_closed",
+  "block_label_changed",
+  "session_created",
+  "session_removed"
+]);
+function rexMoved(line) {
+  let e;
+  try {
+    e = JSON.parse(line);
+  } catch {
+    return false;
+  }
+  return REX_MOVES.has(String(e?.payload?.event?.type ?? "")) || REX_MOVES.has(String(e?.type ?? ""));
+}
+function rexFollow(env = process.env, start = spawn) {
+  return (p2, moved, ended) => {
+    if (p2.kind !== "rex") return void 0;
+    let stopped = false;
+    let kill = () => {
+    };
+    void (async () => {
+      const at2 = await rexHere(env, run).catch(() => void 0);
+      const rex2 = rexBin(env);
+      if (stopped) return;
+      if (!at2 || !rex2) return ended();
+      const child = start(rex2, [...rexServer(at2.server), "events", "--json"], { env, stdio: ["ignore", "pipe", "ignore"] });
+      child.unref();
+      child.stdout?.unref?.();
+      const onExit = () => child.kill();
+      process.once("exit", onExit);
+      kill = () => {
+        process.off("exit", onExit);
+        child.kill();
+      };
+      let buf = "";
+      child.stdout?.setEncoding("utf8");
+      child.stdout?.on("data", (d2) => {
+        buf += d2;
+        let i2;
+        while ((i2 = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i2);
+          buf = buf.slice(i2 + 1);
+          if (rexMoved(line)) moved();
+        }
+      });
+      child.on("error", () => {
+      });
+      child.on("close", () => {
+        process.off("exit", onExit);
+        if (!stopped) ended();
+      });
+    })();
+    return () => {
+      stopped = true;
+      kill();
+    };
+  };
+}
+var rex = {
+  kind: "rex",
+  name: "Rex",
+  envKeys: ["REX_BLOCK", "REX_SERVER", "REX_SESSION"],
+  paneKey: "REX_BLOCK",
+  follow: (env) => rexFollow(env),
+  // Only where the block is still there and runs the process (../rex.ts, rexHere).
+  async locate(env, pid) {
+    const at2 = await rexHere(env, run, void 0, pid);
+    return { place: at2 && rexPlace(at2), at: at2 };
+  },
+  async openedOf(env, pid) {
+    const at2 = await rexHere(env, run, void 0, pid).catch(() => void 0);
+    const cmd = rexBin(env);
+    return at2 && cmd ? { kind: "rex", rex: cmd, server: at2.server, block: at2.block, env } : void 0;
+  },
+  in: (r2) => !!r2?.rex,
+  groupKey: (r2) => `rex\0${r2.rex.server}\0${r2.rex.sessionId}`,
+  commandGroup: (r2) => ({ kind: "rex", server: r2.rex.server, session: r2.rex.session, sessionId: r2.rex.sessionId, block: r2.rex.block, window: r2.rex.window }),
+  current: (r2, shape) => shape.session ? { ...r2, rex: { ...r2.rex, sessionId: shape.session } } : r2,
+  groupWords: (r2) => `Rex session ${r2.rex.sessionId}`,
+  besideWords(r2, group) {
+    const g2 = group || r2.rex.session;
+    return { label: "new Rex tab", description: g2 ? `a tab in Rex session ${g2}` : "" };
+  },
+  where: (group) => `a tab in Rex session ${group}`,
+  // A new tab in the session that holds the pi's block now, wherever the
+  // block is, left in the background.
+  async openBeside(t2, r2, tab) {
+    const cmd = bin2(t2, "Rex's command is not on the PATH of the pi in Rex");
+    const block = await rexNewTab(t2.run, cmd, t2.env, r2.rex.server, r2.rex.block, tab);
+    await rexStarted(t2.run, cmd, t2.env, r2.rex.server, block, () => t2.wait(STARTED_MS));
+    return { kind: "rex", rex: cmd, server: r2.rex.server, block, env: t2.env };
+  },
+  pane: (o2, run3) => rexPane(o2, run3),
+  async rename(t2, r2, name) {
+    const cmd = bin2(t2);
+    const w2 = await windowOf(t2, cmd, r2);
+    if (!w2 || w2.blocks !== 1 || w2.label === name) return false;
+    await t2.run(cmd, [...rexServer(r2.rex.server), "window", "rename", "--", w2.id, name], t2.env);
+    return true;
+  },
+  async shape(t2, r2, pid, ppid, via, how) {
+    const cmd = bin2(t2);
+    const w2 = await windowOf(t2, cmd, r2);
+    if (!w2) throw new Error("the agent's Rex block has gone");
+    const p2 = JSON.parse(await t2.run(cmd, [...rexServer(r2.rex.server), "block", "call", "-b", r2.rex.block, "process"], t2.env));
+    const chain = new Set([p2.child?.pid, ...(p2.ancestors ?? []).map((a2) => a2.pid)].filter((x2) => !!x2));
+    const v2 = await via((pp) => chain.has(pp));
+    const h2 = v2 === "script" && p2.child?.pid !== ppid ? "beside" : how(v2, p2.child?.pid === pid);
+    return { alone: w2.blocks === 1, how: h2, label: w2.label, window: w2.id, index: w2.index, session: w2.session };
+  },
+  // A tab in its tab's place: where its tab was, or after it, where that
+  // tab is left (it held others).
+  async replace(t2, r2, shape, s2) {
+    const cmd = bin2(t2);
+    const block = await rexNewTab(t2.run, cmd, t2.env, r2.rex.server, r2.rex.sessionId, { cwd: s2.folder, command: s2.command, env: s2.env, name: shape.label });
+    const w2 = await windowOf(t2, cmd, { ...r2, rex: { ...r2.rex, block } });
+    const at2 = shape.alone ? ["--index", String(shape.index)] : ["--after", shape.window];
+    if (w2) await t2.run(cmd, [...rexServer(r2.rex.server), "window", "move", w2.id, "-s", r2.rex.sessionId, ...at2], t2.env).catch(() => "");
+    return { kind: "rex", rex: cmd, server: r2.rex.server, block, env: t2.env };
+  },
+  async keepPane() {
+  },
+  async type(t2, r2, line) {
+    await t2.run(bin2(t2), [...rexServer(r2.rex.server), "block", "call", "-b", r2.rex.block, "write", JSON.stringify({ data: `${line}\r` })], t2.env);
+  },
+  async paneOfReport(t2, r2) {
+    return { kind: "rex", rex: bin2(t2), server: r2.rex.server, block: r2.rex.block, env: t2.env };
+  },
+  // Each server named, and the default one.
+  async groups(tools, reports, base, add) {
+    const servers = /* @__PURE__ */ new Map();
+    for (const r2 of reports) if (r2.rex) servers.set(r2.rex.server, r2);
+    const b2 = tools(base);
+    const cmd = rexBin(b2.env, b2.find);
+    if (!cmd) return;
+    const tried = /* @__PURE__ */ new Set();
+    for (const [server, r2] of [...servers, ["", base]]) {
+      try {
+        const t2 = tools(r2);
+        const endpoint = server || JSON.parse(await t2.run(cmd, [...rexServer(r2.rexServer || void 0), "whoami", "--json"], t2.env)).endpoint || "";
+        if (!endpoint || tried.has(endpoint)) continue;
+        tried.add(endpoint);
+        const { sessions = [] } = JSON.parse(await t2.run(cmd, [...rexServer(endpoint), "ls", "--json"], t2.env));
+        sessions.forEach((s2, i2) => s2.session_id && add({ kind: "rex", name: s2.label ?? "", number: i2 + 1, server: endpoint, target: s2.session_id }));
+      } catch {
+      }
+    }
+  },
+  // Not a tab it shares: the others would go with it.
+  movesLive: (r2, shape, g2) => !!r2.rex && r2.rex.server === g2.server && shape.alone,
+  async moveLive(t2, r2, shape, g2) {
+    await t2.run(bin2(t2), [...rexServer(r2.rex.server), "window", "move", shape.window, "-s", r2.rex.sessionId, "--to", g2.target], t2.env);
+  },
+  async startIn(t2, g2, s2, name) {
+    const cmd = bin2(t2);
+    const block = await rexNewTab(t2.run, cmd, t2.env, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
+    return { kind: "rex", rex: cmd, server: g2.server, block, env: t2.env };
+  }
+};
+
+// extension/src/pane.ts
+var KEYS2 = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right", 7: "tab", 8: "backspace" };
+var SCREEN_LINES = 200;
+var SCREEN_CHARS = 16e3;
+var TEXT_MAX = 1e3;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "fish", "ksh", "mksh", "tcsh", "csh", "nu", "elvish", "xonsh", "login"]);
+function isShell(name) {
+  if (!name) return false;
+  return SHELLS.has(name.replace(/^-/, "").split("/").pop());
+}
+var Refused = class extends Error {
+};
+var GONE3 = "the pane has gone";
+var AT_SHELL = "the agent is no longer running there: its terminal is back at a shell, where keys would run as commands";
+function typable(t2) {
+  return t2.length > 0 && t2.length <= TEXT_MAX && !/[\p{Cc}\p{Cf}]/u.test(t2);
+}
+function screenText(raw) {
+  const lines = raw.replace(/\r\n?/g, "\n").replace(new RegExp("[^\\P{Cc}\\n\\t]|\\p{Cf}", "gu"), "").split("\n").map((l2) => l2.trimEnd());
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  let out = lines.slice(-SCREEN_LINES).join("\n");
+  if (out.length > SCREEN_CHARS) out = out.slice(out.length - SCREEN_CHARS);
+  return out;
+}
+var NOT_THERE = /not.?found|no such|unknown pane|can't find|no server running|no current target|error connecting to/i;
+function hexBytes(t2) {
+  return [...Buffer.from(t2, "utf8")].map((b2) => b2.toString(16).padStart(2, "0"));
+}
+function paneOf(o2, run3) {
+  return terminal(o2.kind).pane(o2, run3);
+}
+
+// extension/src/terminals/herdr.ts
+var HERDR_MS = 5e3;
+var KEYS3 = { enter: "enter", escape: "esc", up: "up", down: "down", left: "left", right: "right", tab: "tab", backspace: "backspace" };
 function herdrSession(path2) {
   const open2 = /* @__PURE__ */ new Set();
   let n2 = 0;
@@ -17632,6 +18223,237 @@ function herdrSession(path2) {
     }
   };
 }
+async function ask(connect, socket, method, params, ms3 = HERDR_MS) {
+  const h2 = connect(socket);
+  const timer = setTimeout(() => h2.close(), ms3);
+  try {
+    return await h2.ask(method, params);
+  } finally {
+    clearTimeout(timer);
+    h2.close();
+  }
+}
+function herdrPane(env) {
+  const path2 = env.HERDR_SOCKET_PATH;
+  const paneId2 = env.HERDR_PANE_ID;
+  if (env.HERDR_ENV !== "1" || !path2 || !paneId2) return void 0;
+  return { socket: process.platform === "win32" ? `\\\\.\\pipe\\${path2}` : path2, paneId: paneId2 };
+}
+async function herdrPlace(env) {
+  const at2 = herdrPane(env);
+  if (!at2) return void 0;
+  const paneId2 = at2.paneId;
+  const h2 = herdrSession(at2.socket);
+  const timer = setTimeout(() => h2.close(), DETECT_MS);
+  try {
+    const { pane } = await h2.ask("pane.current", { caller_pane_id: paneId2 });
+    if (!pane?.workspace_id || !pane.tab_id) return void 0;
+    const [{ workspace }, { tab }] = await Promise.all([
+      h2.ask("workspace.get", { workspace_id: pane.workspace_id }),
+      h2.ask("tab.get", { tab_id: pane.tab_id })
+    ]);
+    return placeOf({
+      kind: "herdr",
+      group: workspace?.label,
+      groupNumber: workspace?.number,
+      window: tab?.label,
+      windowNumber: tab?.number,
+      pane: pane.label
+    });
+  } finally {
+    clearTimeout(timer);
+    h2.close();
+  }
+}
+function herdrOpened(result) {
+  const root = result.layout?.root;
+  return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
+}
+function herdrPaneOf(o2) {
+  const call = (method, params) => ask(herdrSession, o2.socket, method, params);
+  const terminal2 = async () => {
+    let r2;
+    try {
+      r2 = await call("pane.get", { pane_id: o2.pane });
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const pane = r2.pane ?? r2;
+    return pane.pane_id === void 0 || pane.pane_id === o2.pane ? pane.terminal_id ?? "" : void 0;
+  };
+  let was = o2.terminal;
+  const same2 = async () => {
+    const is = await terminal2();
+    if (is === void 0) return false;
+    was ??= is;
+    return is === was;
+  };
+  const ready = async () => {
+    if (!await same2()) throw new Refused(GONE3);
+    const r2 = await call("pane.process_info", { pane_id: o2.pane });
+    const info = r2.process_info ?? r2;
+    const front = info.foreground_processes ?? [];
+    if (front.length && front.every((p2) => isShell(p2.argv0 ?? p2.name))) throw new Refused(AT_SHELL);
+  };
+  return {
+    async read() {
+      if (!await same2()) return void 0;
+      let r2;
+      try {
+        r2 = await call("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const text = r2.read?.text ?? "";
+      return { screen: screenText(text), ended: false };
+    },
+    async key(k2) {
+      await ready();
+      await call("pane.send_keys", { pane_id: o2.pane, keys: [KEYS3[k2]] });
+    },
+    async text(x2, enter) {
+      await ready();
+      await call("pane.send_text", { pane_id: o2.pane, text: x2 });
+      if (enter) await call("pane.send_keys", { pane_id: o2.pane, keys: [KEYS3.enter] });
+    }
+  };
+}
+async function paneNow2(t2, r2) {
+  const { pane } = await ask(t2.herdr, r2.herdr.socket, "pane.current", { caller_pane_id: r2.herdr.pane });
+  return pane;
+}
+async function paneId(t2, r2) {
+  return (await paneNow2(t2, r2))?.pane_id ?? r2.herdr.pane;
+}
+async function tabOf(t2, r2) {
+  const at2 = r2.herdr;
+  const pane = await paneNow2(t2, r2);
+  if (!pane?.tab_id) return void 0;
+  const workspace = pane.workspace_id ?? at2.workspace;
+  const [{ tab }, info, ws] = await Promise.all([
+    ask(t2.herdr, at2.socket, "tab.get", { tab_id: pane.tab_id }),
+    ask(t2.herdr, at2.socket, "pane.process_info", { pane_id: pane.pane_id ?? at2.pane }).catch(() => ({})),
+    ask(t2.herdr, at2.socket, "workspace.get", { workspace_id: workspace }).catch(() => ({}))
+  ]);
+  return { tab: pane.tab_id, workspace, workspaceName: ws.workspace?.label ?? "", label: tab?.label ?? "", panes: tab?.pane_count ?? 0, shell: info.process_info?.shell_pid };
+}
+function opened(socket, made) {
+  const pane = herdrOpened(made);
+  return pane ? { kind: "herdr", socket, pane } : void 0;
+}
+var herdr = {
+  kind: "herdr",
+  name: "herdr",
+  envKeys: ["HERDR_ENV", "HERDR_SOCKET_PATH", "HERDR_PANE_ID"],
+  paneKey: "HERDR_PANE_ID",
+  async locate(env) {
+    const place = await herdrPlace(env);
+    return place && { place };
+  },
+  async openedOf(env) {
+    const h2 = herdrPane(env);
+    return h2 ? { kind: "herdr", socket: h2.socket, pane: h2.paneId } : void 0;
+  },
+  in: (r2) => !!r2?.herdr,
+  groupKey: (r2) => `herdr\0${r2.herdr.socket}\0${r2.herdr.workspace}`,
+  commandGroup: (r2) => ({ kind: "herdr", socket: r2.herdr.socket, workspace: r2.herdr.workspace }),
+  current: (r2, shape) => shape.workspace ? { ...r2, herdr: { ...r2.herdr, workspace: shape.workspace } } : r2,
+  groupWords: (r2) => `herdr workspace ${r2.herdr.workspace}`,
+  besideWords: (_r2, group) => ({ label: "new herdr tab", description: group ? `a tab in herdr workspace ${group}` : "" }),
+  where: (group) => `a tab in herdr workspace ${group}`,
+  // A new tab in the pi's workspace now (a pane moved keeps its first
+  // ID), not focused, labelled with the name if given.
+  async openBeside(t2, r2, tab) {
+    const at2 = r2.herdr;
+    const h2 = t2.herdr(at2.socket);
+    const timer = setTimeout(() => h2.close(), HERDR_MS);
+    try {
+      const { pane } = await h2.ask("pane.current", { caller_pane_id: at2.pane });
+      const workspace = pane?.workspace_id || at2.workspace;
+      if (!workspace) throw new Error("herdr did not say which workspace pi is in");
+      const made = await h2.ask("layout.apply", { workspace_id: workspace, ...tab.name ? { tab_label: tab.name } : {}, focus: false, root: { type: "pane", cwd: tab.cwd, command: tab.command, env: tab.env } });
+      return opened(at2.socket, made);
+    } finally {
+      clearTimeout(timer);
+      h2.close();
+    }
+  },
+  pane: (o2) => herdrPaneOf(o2),
+  async rename(t2, r2, name) {
+    const h2 = await tabOf(t2, r2);
+    if (!h2 || h2.panes !== 1 || h2.label === name) return false;
+    await ask(t2.herdr, r2.herdr.socket, "tab.rename", { tab_id: h2.tab, label: name });
+    return true;
+  },
+  async shape(t2, r2, pid, _ppid, via, how) {
+    const h2 = await tabOf(t2, r2);
+    if (!h2) throw new Error("the agent's herdr pane has gone");
+    return { alone: h2.panes === 1, how: how(await via((pp) => pp === h2.shell), h2.shell === pid), label: h2.label, window: "", index: 0, tab: h2.tab, workspace: h2.workspace, workspaceName: h2.workspaceName };
+  },
+  // Its tab replaced while it lasts (alone, it may have closed with the
+  // agent); else a tab in its workspace; else, the workspace closed with
+  // it, the workspace again by its name, its first tab the agent's.
+  async replace(t2, r2, shape, s2) {
+    if (!shape.tab) throw new Error("beside");
+    const socket = r2.herdr.socket;
+    const root = { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env };
+    if (shape.alone) {
+      const made2 = await ask(t2.herdr, socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).catch(() => void 0);
+      if (made2) return opened(socket, made2);
+    }
+    const made = await ask(t2.herdr, socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).catch(() => void 0);
+    if (made) return opened(socket, made);
+    const ws = await ask(t2.herdr, socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
+    if (!ws.tab?.tab_id) throw new Error("herdr made no workspace");
+    return opened(socket, await ask(t2.herdr, socket, "layout.apply", { tab_id: ws.tab.tab_id, tab_label: shape.label, focus: false, root }));
+  },
+  async keepPane() {
+  },
+  async type(t2, r2, line) {
+    await ask(t2.herdr, r2.herdr.socket, "pane.send_input", { pane_id: await paneId(t2, r2), text: line, keys: ["Enter"] });
+  },
+  async paneOfReport(t2, r2) {
+    return { kind: "herdr", socket: r2.herdr.socket, pane: await paneId(t2, r2).catch(() => r2.herdr.pane) };
+  },
+  // Each socket named: herdr has no default one to ask.
+  async groups(tools, reports, _base, add) {
+    const sockets = /* @__PURE__ */ new Map();
+    for (const r2 of reports) if (r2.herdr) sockets.set(r2.herdr.socket, r2);
+    for (const [socket, r2] of sockets) {
+      try {
+        const { workspaces = [] } = await ask(tools(r2).herdr, socket, "workspace.list", {});
+        for (const w2 of workspaces) if (w2.workspace_id) add({ kind: "herdr", name: w2.label ?? "", number: w2.number, server: socket, target: w2.workspace_id });
+      } catch {
+      }
+    }
+  },
+  movesLive: (r2, _shape, g2) => !!r2.herdr && r2.herdr.socket === g2.server,
+  async moveLive(t2, r2, shape, g2) {
+    await ask(t2.herdr, r2.herdr.socket, "pane.move", { pane_id: await paneId(t2, r2), destination: { type: "new_tab", workspace_id: g2.target, ...shape.label ? { label: shape.label } : {} }, focus: false });
+  },
+  async startIn(t2, g2, s2, name) {
+    return opened(g2.server, await ask(t2.herdr, g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } }));
+  }
+};
+
+// extension/src/terminals/index.ts
+function terminals() {
+  return [rex, tmux, herdr];
+}
+function nearestFirst() {
+  return [rex, herdr, tmux];
+}
+function isKind2(k2) {
+  return terminals().some((t2) => t2.kind === k2);
+}
+function terminal(kind) {
+  return terminals().find((t2) => t2.kind === kind);
+}
+function terminalOf(r2) {
+  return nearestFirst().find((t2) => t2.in(r2));
+}
 
 // extension/src/launch.ts
 var LAUNCH_MS = 5e3;
@@ -17639,7 +18461,7 @@ var STARTED_MS = 2e3;
 var LAUNCH_ENV = "PIRC_LAUNCH";
 function runsPi(command, env) {
   return new Promise(
-    (resolve3) => execFile(
+    (resolve3) => execFile2(
       command[0],
       [...command.slice(1), "--version"],
       { env, timeout: LAUNCH_MS, encoding: "utf8" },
@@ -17698,11 +18520,11 @@ function launchName(name) {
 }
 
 // extension/src/launcher.ts
-import { execFile as execFile2 } from "node:child_process";
+import { execFile as execFile3 } from "node:child_process";
 var RELEASE_CHECK_MS = 6 * 60 * 60 * 1e3;
 var DAY_MS = 24 * 60 * 60 * 1e3;
 var exec = (cmd, args, env = process.env) => new Promise((resolve3, reject2) => {
-  execFile2(cmd, args, { env, timeout: 12e4, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error(`${cmd} ${args[0] ?? ""}: ${(stderr || err.message).trim()}`)) : resolve3(out));
+  execFile3(cmd, args, { env, timeout: 12e4, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error(`${cmd} ${args[0] ?? ""}: ${(stderr || err.message).trim()}`)) : resolve3(out));
 });
 function newerRelease(latest2, loaded2) {
   const parse2 = (v2) => {
@@ -17729,15 +18551,14 @@ async function latestOnNpm(source, get = fetch) {
 }
 
 // extension/src/launching.ts
-import { execFile as execFile3, spawn as spawnChild } from "node:child_process";
+import { execFile as execFile4, spawn as spawnChild } from "node:child_process";
 import { homedir as homedir5 } from "node:os";
-var BACKGROUND_SESSION = "pirc";
 var COMMAND_TIMEOUT_MS = 5e3;
 var TMUX_MS = 5e3;
 var REX_KNOWN_MS = 3e4;
 function parseLaunch(v2) {
   if (v2 === void 0 || v2 === null || v2 === "auto") return { kind: "auto" };
-  if (v2 === "rex" || v2 === "tmux" || v2 === "herdr") return { kind: v2 };
+  if (typeof v2 === "string" && isKind2(v2)) return { kind: v2 };
   const argv = (a2) => Array.isArray(a2) && a2.length > 0 && a2.every((x2) => typeof x2 === "string") && a2[0].length > 0 ? a2 : void 0;
   const text = (t2, max) => typeof t2 === "string" ? t2.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, max) : "";
   const direct = argv(v2);
@@ -17753,7 +18574,7 @@ function parseLaunch(v2) {
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
 var runTool = (cmd, args, env) => new Promise(
-  (resolve3, reject2) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
+  (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
 );
 var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
@@ -17773,39 +18594,37 @@ var Launching = class {
     return (this.o.find ?? onPath)(name, path2);
   }
   // rex: Rex's command when a Rex server answers, for a background session.
-  method(s2, r2, rex) {
+  method(s2, r2, rex2) {
     if (s2.kind === "command") return s2.requests.includes("launch") ? { kind: "command" } : { kind: "none", why: 'the command in host.json "launch" takes no launch request' };
     const auto = s2.kind === "auto";
-    if ((auto || s2.kind === "rex") && r2?.rex) return { kind: "rex-beside", rex: r2.rex };
-    if ((auto || s2.kind === "herdr") && r2?.herdr) return { kind: "herdr-beside", herdr: r2.herdr };
-    if (s2.kind === "herdr") return { kind: "none", why: 'no pi here runs in herdr, which host.json "launch" names' };
-    if ((auto || s2.kind === "tmux") && r2?.tmux) return { kind: "tmux-beside", tmux: r2.tmux };
-    if (s2.kind !== "tmux" && rex) return { kind: "rex-background", rex };
+    for (const t2 of nearestFirst()) if ((auto || s2.kind === t2.kind) && r2 && t2.in(r2)) return { kind: "beside", t: t2, r: r2 };
+    if (s2.kind !== "auto" && s2.kind !== "rex" && s2.kind !== "tmux") return { kind: "none", why: `no pi here runs in ${terminal(s2.kind).name}, which host.json "launch" names` };
+    if (s2.kind !== "tmux" && rex2) return { kind: "rex-background", rex: rex2 };
     if (s2.kind === "rex") return { kind: "none", why: 'no Rex server answers here, which host.json "launch" names: start Rex, or set "launch" in host.json' };
-    const tmux = this.find("tmux", r2?.path || process.env.PATH || "");
-    if (!tmux) return { kind: "none", why: this.rexCommand(r2) ? 'tmux is not installed and no Rex server answers: start Rex or install tmux, or set "launch" in host.json' : 'tmux is not installed: install it, or set "launch" in host.json' };
-    return { kind: "background", tmux };
+    const tmux2 = this.find("tmux", r2?.path || process.env.PATH || "");
+    if (!tmux2) return { kind: "none", why: this.rexCommand(r2) ? 'tmux is not installed and no Rex server answers: start Rex or install tmux, or set "launch" in host.json' : 'tmux is not installed: install it, or set "launch" in host.json' };
+    return { kind: "background", tmux: tmux2 };
   }
   // Whether a background session could open in Rex: the setting allows it
   // and nothing nearer comes first.
   mayRexBackground(s2, r2) {
     if (s2.kind !== "auto" && s2.kind !== "rex") return false;
-    return !r2?.rex && !(s2.kind === "auto" && (r2?.herdr || r2?.tmux));
+    return s2.kind === "auto" ? !terminalOf(r2) : !r2?.rex;
   }
   rexCommand(r2) {
     return rexBin({ PATH: r2?.path || process.env.PATH || "" }, (n2, p2) => this.find(n2, p2));
   }
-  rexKey(rex, r2) {
-    return `${rex}\0${r2?.rexServer ?? ""}`;
+  rexKey(rex2, r2) {
+    return `${rex2}\0${r2?.rexServer ?? ""}`;
   }
   // Asks whether a Rex server answers, once at a time per command and
   // server; a change from what was known is told (onChange).
-  askRex(rex, r2) {
-    const key2 = this.rexKey(rex, r2);
+  askRex(rex2, r2) {
+    const key2 = this.rexKey(rex2, r2);
     const known = this.rexUp.get(key2);
     if (known?.asking) return known.asking;
     const run3 = this.o.run ?? runTool;
-    const asking = run3(rex, [...rexServer(r2?.rexServer), "whoami", "--json"], this.toolEnv(r2)).then(() => true, () => false).then((up) => {
+    const asking = run3(rex2, [...rexServer(r2?.rexServer), "whoami", "--json"], this.toolEnv(r2)).then(() => true, () => false).then((up) => {
       this.rexUp.set(key2, { at: Date.now(), up });
       if (known && known.up !== up) this.o.onChange?.();
       return up;
@@ -17816,20 +18635,20 @@ var Launching = class {
   // As known for describing, asking again when not known lately.
   rexKnown(s2, r2) {
     if (!this.mayRexBackground(s2, r2)) return void 0;
-    const rex = this.rexCommand(r2);
-    if (!rex) return void 0;
-    const known = this.rexUp.get(this.rexKey(rex, r2));
+    const rex2 = this.rexCommand(r2);
+    if (!rex2) return void 0;
+    const known = this.rexUp.get(this.rexKey(rex2, r2));
     if (!known) {
-      this.rexUp.set(this.rexKey(rex, r2), { at: 0, up: false });
-      void this.askRex(rex, r2);
-    } else if (!known.asking && Date.now() - known.at > REX_KNOWN_MS) void this.askRex(rex, r2);
-    return known?.up ? rex : void 0;
+      this.rexUp.set(this.rexKey(rex2, r2), { at: 0, up: false });
+      void this.askRex(rex2, r2);
+    } else if (!known.asking && Date.now() - known.at > REX_KNOWN_MS) void this.askRex(rex2, r2);
+    return known?.up ? rex2 : void 0;
   }
   // As it is now, for a launch.
   async rexNow(s2, r2) {
     if (!this.mayRexBackground(s2, r2)) return void 0;
-    const rex = this.rexCommand(r2);
-    return rex && await this.askRex(rex, r2) ? rex : void 0;
+    const rex2 = this.rexCommand(r2);
+    return rex2 && await this.askRex(rex2, r2) ? rex2 : void 0;
   }
   /** How a new agent beside this report's pi opens; groupName is its group as the place names it. */
   describe(s2, r2, groupName = "") {
@@ -17838,16 +18657,10 @@ var Launching = class {
     switch (m2.kind) {
       case "command":
         return { name: "command", label: s2.kind === "command" ? s2.label : "command", description: s2.kind === "command" ? s2.description : "" };
-      case "rex-beside": {
-        const group = groupName || m2.rex.session;
-        return { name: "rex", label: "new Rex tab", description: group ? `a tab in Rex session ${group}` : "" };
-      }
+      case "beside":
+        return { name: m2.t.kind, ...m2.t.besideWords(m2.r, groupName) };
       case "rex-background":
         return { name: "rex", label: "new Rex session", description: `a tab in Rex session ${REX_BACKGROUND}` };
-      case "herdr-beside":
-        return { name: "herdr", label: "new herdr tab", description: groupName ? `a tab in herdr workspace ${groupName}` : "" };
-      case "tmux-beside":
-        return { name: "tmux", label: "new tmux window", description: `a window in tmux session ${groupName || m2.tmux.session}` };
       case "background":
         return { name: "tmux", label: "new tmux session", description: `a window in tmux session ${BACKGROUND_SESSION}` };
       case "none":
@@ -17892,17 +18705,17 @@ var Launching = class {
       case "command":
         await this.command(s2, r2, { cwd: folder2.path, name: req.name, env });
         return void 0;
-      case "rex-beside":
-        return this.rexBeside(m2.rex, folder2.path, r2.command, env, req.name, r2);
+      case "beside":
+        return m2.t.openBeside(this.tools(r2), r2, { cwd: folder2.path, command: r2.command, env, name: req.name });
       case "rex-background":
         return this.rexBackground(m2.rex, folder2.path, r2.command, env, req.name, r2);
-      case "herdr-beside":
-        return this.herdr(m2.herdr, folder2.path, r2.command, env, req.name);
-      case "tmux-beside":
-        return this.tmux(["-S", m2.tmux.socket], m2.tmux.pane, folder2.path, r2.command, env, req.name, r2);
       case "background":
         return this.background(m2.tmux, folder2.path, r2.command, env, req.name, r2);
     }
+  }
+  // What reaches the programs, for a launch beside or for the report's pi.
+  tools(r2) {
+    return { run: this.o.run ?? runTool, env: this.toolEnv(r2), find: (n2, p2) => this.find(n2, p2), wait: this.o.wait ?? sleep, herdr: herdrSession };
   }
   // The tools' own environment: the pi's PATH, never a $TMUX or Rex
   // variable of pircd's; Rex's server is always named (rexServer), or its
@@ -17914,109 +18727,45 @@ var Launching = class {
     if (process.env.XDG_RUNTIME_DIR) e.XDG_RUNTIME_DIR = process.env.XDG_RUNTIME_DIR;
     return e;
   }
-  // A new tab in the pi's Rex session, found from its block, wherever the
-  // block is now, left in the background.
-  async rexBeside(at2, cwd, command, env, name, r2) {
-    const run3 = this.o.run ?? runTool;
-    const e = this.toolEnv(r2);
-    const rex = this.rexCommand(r2);
-    if (!rex) throw new Error("Rex's command is not on the PATH of the pi in Rex");
-    const block = await rexNewTab(run3, rex, e, at2.server, at2.block, { cwd, command, env, name });
-    await rexStarted(run3, rex, e, at2.server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
-    return { kind: "rex", rex, server: at2.server, block, env: e };
-  }
   // A tab in the background session "pirc" on the Rex server that
   // answers, made if missing.
-  async rexBackground(rex, cwd, command, env, name, r2) {
+  async rexBackground(rex2, cwd, command, env, name, r2) {
     const run3 = this.o.run ?? runTool;
     const e = this.toolEnv(r2);
-    const { block, server } = await rexBackground(run3, rex, e, r2.rexServer, { cwd, command, env, name });
+    const { block, server } = await rexBackground(run3, rex2, e, r2.rexServer, { cwd, command, env, name });
     if (!this.toldRex) {
       this.toldRex = true;
       this.o.log?.(`new agents open in Rex session ${REX_BACKGROUND}: Rex shows it among its sessions`);
     }
-    await rexStarted(run3, rex, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
-    return { kind: "rex", rex, server, block, env: e };
-  }
-  // A new window after the pi's, in its tmux session and server.
-  async tmux(server, pane, cwd, command, env, name, r2) {
-    const run3 = this.o.run ?? runTool;
-    const e = this.toolEnv(r2);
-    const tmux = this.find("tmux", e.PATH) ?? "tmux";
-    const window2 = (await run3(tmux, [...server, "display-message", "-p", "-t", pane, "#{window_id}"], e)).trim();
-    if (!window2) throw new Error("tmux did not say which window pi is in");
-    const opened = tmuxOpened(await run3(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e));
-    await this.started(tmux, server, opened.pane, e);
-    return opened.pane ? { kind: "tmux", tmux, server, ...opened, env: e } : void 0;
+    await rexStarted(run3, rex2, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex: rex2, server, block, env: e };
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
-  async background(tmux, cwd, command, env, name, r2) {
-    const run3 = this.o.run ?? runTool;
-    const e = this.toolEnv(r2);
-    const target = `=${BACKGROUND_SESSION}`;
-    let exists = true;
-    try {
-      await run3(tmux, ["has-session", "-t", target], e);
-    } catch {
-      exists = false;
-    }
-    const opened = tmuxOpened(
-      exists ? await run3(tmux, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e) : await run3(tmux, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)
-    );
+  async background(tmux2, cwd, command, env, name, r2) {
+    const t2 = this.tools(r2);
+    const opened2 = await tmuxBackground(t2, tmux2, { cwd, command, env, name });
     if (!this.toldBackground) {
       this.toldBackground = true;
       this.o.log?.(`new agents open in tmux session ${BACKGROUND_SESSION}: tmux attach -t ${BACKGROUND_SESSION} shows them`);
     }
-    await this.started(tmux, [], opened.pane, e);
-    return opened.pane ? { kind: "tmux", tmux, server: [], ...opened, env: e } : void 0;
-  }
-  // A pi that does not start closes its window, or leaves it dead.
-  async started(tmux, server, pane, e) {
-    if (!pane) return;
-    const run3 = this.o.run ?? runTool;
-    await (this.o.wait ?? sleep)(STARTED_MS);
-    let dead;
-    try {
-      const [id, ...rest] = (await run3(tmux, [...server, "display-message", "-p", "-t", pane, "#{pane_id} #{pane_dead} #{pane_dead_status}"], e)).trim().split(" ");
-      dead = id === pane ? rest.join(" ") : "1";
-    } catch {
-      dead = "1";
-    }
-    if (dead.startsWith("1")) {
-      const status = dead.split(" ")[1];
-      throw new Error(`pi closed as soon as it started${status ? `, with status ${status}` : ""}; start pi by hand in that folder to see why`);
-    }
-  }
-  // A new tab in the pi's herdr workspace, not focused.
-  async herdr(at2, cwd, command, env, name) {
-    const h2 = herdrSession(at2.socket);
-    const timer = setTimeout(() => h2.close(), TMUX_MS);
-    try {
-      const { pane } = await h2.ask("pane.current", { caller_pane_id: at2.pane });
-      const workspace = pane?.workspace_id || at2.workspace;
-      if (!workspace) throw new Error("herdr did not say which workspace pi is in");
-      const made = await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command, env } });
-      const opened = herdrOpened(made);
-      return opened ? { kind: "herdr", socket: at2.socket, pane: opened } : void 0;
-    } finally {
-      clearTimeout(timer);
-      h2.close();
-    }
+    await tmuxStarted(t2, tmux2, [], opened2?.kind === "tmux" ? opened2.pane : "");
+    return opened2;
   }
   // The person's own command: the request's name as its first argument,
   // the request as JSON on standard input, in a process group of its own,
   // judged by its exit.
   command(s2, r2, req) {
-    const group = r2.rex ? { kind: "rex", server: r2.rex.server, session: r2.rex.session, sessionId: r2.rex.sessionId, block: r2.rex.block, window: r2.rex.window } : r2.tmux ? { kind: "tmux", socket: r2.tmux.socket, session: r2.tmux.session, window: r2.tmux.window } : r2.herdr ? { kind: "herdr", socket: r2.herdr.socket, workspace: r2.herdr.workspace } : null;
+    const at2 = terminalOf(r2);
+    const group = at2 ? at2.commandGroup(r2) : null;
     const input = JSON.stringify({ v: 1, cwd: req.cwd, command: r2.command, env: req.env, name: req.name, group }) + "\n";
-    const spawn4 = this.o.spawn ?? spawnChild;
+    const spawn5 = this.o.spawn ?? spawnChild;
     const env = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.home };
     for (const k2 of ["USER", "LANG", "TMPDIR", "PIRC_CONFIG"]) if (process.env[k2]) env[k2] = process.env[k2];
     return new Promise((resolve3, reject2) => {
       let child;
       try {
-        child = spawn4(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
+        child = spawn5(s2.command[0], ["launch", ...s2.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
       } catch (e) {
         return reject2(new Error(`the launch command could not be run: ${e.message}`));
       }
@@ -18055,245 +18804,28 @@ var Launching = class {
     });
   }
 };
-var TMUX_OPENED = "#{pane_id} #{pane_pid} #{pid}";
-function tmuxOpened(out) {
-  const [pane = "", ...who] = out.trim().split(" ");
-  return who.length === 2 ? { pane, who: who.join(" ") } : { pane };
-}
-function herdrOpened(result) {
-  const root = result.layout?.root;
-  return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
-}
 function signalGroup(child, sig) {
   try {
     if (child.pid) process.kill(-child.pid, sig);
   } catch {
   }
 }
-function named(name) {
-  return name ? ["-n", name.replaceAll("#", "##")] : [];
-}
-function folder(cwd) {
-  return ["-c", cwd.replaceAll("#", "##")];
-}
-function vars(env) {
-  return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
-}
 var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
-function envReport(env, command = [], rex) {
+function envReport(env, command = [], rex2) {
   const r2 = { command, path: env.PATH ?? "", shell: env.SHELL ?? "", env: {} };
   for (const [k2, v2] of Object.entries(env)) if (v2 !== void 0 && /^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") r2.env[k2] = v2;
   if (env.TMUX_TMPDIR) r2.tmuxTmpdir = env.TMUX_TMPDIR;
   if (env.REX_SERVER) r2.rexServer = env.REX_SERVER;
-  if (rex) r2.rex = { server: rex.server, block: rex.block, sessionId: rex.sessionId, session: rex.session, window: rex.window };
+  if (rex2) r2.rex = { server: rex2.server, block: rex2.block, sessionId: rex2.sessionId, session: rex2.session, window: rex2.window };
   else if (env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID) r2.herdr = { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" };
   else if (env.TMUX && env.TMUX_PANE) r2.tmux = { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" };
   return r2;
 }
 
 // extension/src/pircd/carry.ts
-import { spawn as spawn2 } from "node:child_process";
+import { spawn as spawn3 } from "node:child_process";
 import { randomBytes as randomBytes6 } from "node:crypto";
 import { homedir as homedir9, hostname as hostname3 } from "node:os";
-
-// extension/src/pane.ts
-var KEYS = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right", 7: "tab", 8: "backspace" };
-var SCREEN_LINES = 200;
-var SCREEN_CHARS = 16e3;
-var TEXT_MAX = 1e3;
-var REX_TAIL = 64 * 1024;
-var BLOB_READS = 64;
-var HERDR_MS = 5e3;
-var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "fish", "ksh", "mksh", "tcsh", "csh", "nu", "elvish", "xonsh", "login"]);
-function isShell(name) {
-  if (!name) return false;
-  return SHELLS.has(name.replace(/^-/, "").split("/").pop());
-}
-var Refused = class extends Error {
-};
-var GONE3 = "the pane has gone";
-var AT_SHELL = "the agent is no longer running there: its terminal is back at a shell, where keys would run as commands";
-function typable(t2) {
-  return t2.length > 0 && t2.length <= TEXT_MAX && !/[\p{Cc}\p{Cf}]/u.test(t2);
-}
-function screenText(raw) {
-  const lines = raw.replace(/\r\n?/g, "\n").replace(new RegExp("[^\\P{Cc}\\n\\t]|\\p{Cf}", "gu"), "").split("\n").map((l2) => l2.trimEnd());
-  while (lines.length && !lines[lines.length - 1]) lines.pop();
-  let out = lines.slice(-SCREEN_LINES).join("\n");
-  if (out.length > SCREEN_CHARS) out = out.slice(out.length - SCREEN_CHARS);
-  return out;
-}
-var NOT_THERE = /not.?found|no such|unknown pane|can't find|no server running|no current target|error connecting to/i;
-var BYTES = { enter: "\r", escape: "\x1B", up: "\x1B[A", down: "\x1B[B", left: "\x1B[D", right: "\x1B[C", tab: "	", backspace: "\x7F" };
-var TMUX = { enter: "Enter", escape: "Escape", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "BSpace" };
-var HERDR = { enter: "enter", escape: "esc", up: "up", down: "down", left: "left", right: "right", tab: "tab", backspace: "backspace" };
-function hexBytes(t2) {
-  return [...Buffer.from(t2, "utf8")].map((b2) => b2.toString(16).padStart(2, "0"));
-}
-function json2(out) {
-  return JSON.parse(out);
-}
-function paneOf(o2, run3) {
-  switch (o2.kind) {
-    case "rex":
-      return rexPane(o2, run3);
-    case "tmux":
-      return tmuxPane(o2, run3);
-    case "herdr":
-      return herdrPane2(o2);
-  }
-}
-function rexPane(o2, run3) {
-  const at2 = [...rexServer(o2.server)];
-  const call = async (method, args) => json2(await run3(o2.rex, [...at2, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
-  const process2 = () => call("process");
-  const write = async (data) => {
-    let p2;
-    try {
-      p2 = await process2();
-    } catch (e) {
-      throw NOT_THERE.test(e.message) ? new Refused(GONE3) : e;
-    }
-    if (p2.last_exit) throw new Refused("the agent has ended");
-    if (isShell(p2.foreground?.argv0 ?? p2.foreground?.name)) throw new Refused(AT_SHELL);
-    await run3(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
-  };
-  return {
-    async read() {
-      let text;
-      try {
-        const f2 = await call("format", { trim: true, max_bytes: REX_TAIL });
-        text = f2.content;
-        if (f2.id !== void 0 && f2.eof !== true && f2.total !== void 0 && f2.total > REX_TAIL) {
-          const parts = [];
-          let at3 = f2.total - REX_TAIL;
-          for (let n2 = 0; n2 < BLOB_READS && at3 < f2.total; n2++) {
-            const b2 = await call("blob_read", { id: f2.id, offset: at3, max_bytes: f2.total - at3 });
-            if (!b2.data) break;
-            parts.push(b2.data);
-            at3 += Buffer.byteLength(b2.data, "utf8");
-            if (b2.eof) break;
-          }
-          const tail = parts.join("");
-          text = tail.slice(tail.indexOf("\n") + 1);
-        }
-      } catch (e) {
-        if (NOT_THERE.test(e.message)) return void 0;
-        throw e;
-      }
-      const p2 = await process2();
-      return { screen: screenText(text), ended: !!p2.last_exit };
-    },
-    key: (k2) => write(BYTES[k2]),
-    text: (t2, enter) => write(enter ? `${t2}\r` : t2)
-  };
-}
-function tmuxPane(o2, run3) {
-  const t2 = (args) => run3(o2.tmux, [...o2.server, ...args], o2.env);
-  const FORMAT = "#{pane_id} #{pane_pid} #{pid} #{pane_dead} #{pane_current_command}";
-  const state = async () => {
-    let out;
-    try {
-      out = (await t2(["display-message", "-p", "-t", o2.pane, FORMAT])).trim();
-    } catch (e) {
-      if (NOT_THERE.test(e.message)) return void 0;
-      throw e;
-    }
-    const [id, panePid, serverPid, dead, ...command] = out.split(" ");
-    if (id !== o2.pane) return void 0;
-    return { id, who: `${panePid} ${serverPid}`, dead: dead === "1", command: command.join(" ") };
-  };
-  let was = o2.who;
-  const now = async () => {
-    const s2 = await state();
-    if (!s2) return void 0;
-    was ??= s2.who;
-    return s2.who === was ? s2 : void 0;
-  };
-  const ready = async () => {
-    const s2 = await now();
-    if (!s2) throw new Refused(GONE3);
-    if (s2.dead) throw new Refused("the agent has ended");
-    if (isShell(s2.command)) throw new Refused(AT_SHELL);
-  };
-  return {
-    async read() {
-      const s2 = await now();
-      if (!s2) return void 0;
-      const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
-      return { screen: screenText(screen), ended: s2.dead };
-    },
-    async key(k2) {
-      await ready();
-      await t2(["send-keys", "-t", o2.pane, TMUX[k2]]);
-    },
-    async text(x2, enter) {
-      await ready();
-      await t2(["send-keys", "-t", o2.pane, "-H", ...hexBytes(x2)]);
-      if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
-    }
-  };
-}
-function herdrPane2(o2) {
-  const ask = async (method, params) => {
-    const h2 = herdrSession(o2.socket);
-    const timer = setTimeout(() => h2.close(), HERDR_MS);
-    try {
-      return await h2.ask(method, params);
-    } finally {
-      clearTimeout(timer);
-      h2.close();
-    }
-  };
-  const terminal = async () => {
-    let r2;
-    try {
-      r2 = await ask("pane.get", { pane_id: o2.pane });
-    } catch (e) {
-      if (NOT_THERE.test(e.message)) return void 0;
-      throw e;
-    }
-    const pane = r2.pane ?? r2;
-    return pane.pane_id === void 0 || pane.pane_id === o2.pane ? pane.terminal_id ?? "" : void 0;
-  };
-  let was = o2.terminal;
-  const same2 = async () => {
-    const is = await terminal();
-    if (is === void 0) return false;
-    was ??= is;
-    return is === was;
-  };
-  const ready = async () => {
-    if (!await same2()) throw new Refused(GONE3);
-    const r2 = await ask("pane.process_info", { pane_id: o2.pane });
-    const info = r2.process_info ?? r2;
-    const front = info.foreground_processes ?? [];
-    if (front.length && front.every((p2) => isShell(p2.argv0 ?? p2.name))) throw new Refused(AT_SHELL);
-  };
-  return {
-    async read() {
-      if (!await same2()) return void 0;
-      let r2;
-      try {
-        r2 = await ask("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
-      } catch (e) {
-        if (NOT_THERE.test(e.message)) return void 0;
-        throw e;
-      }
-      const text = r2.read?.text ?? "";
-      return { screen: screenText(text), ended: false };
-    },
-    async key(k2) {
-      await ready();
-      await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR[k2]] });
-    },
-    async text(x2, enter) {
-      await ready();
-      await ask("pane.send_text", { pane_id: o2.pane, text: x2 });
-      if (enter) await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR.enter] });
-    }
-  };
-}
 
 // extension/src/pircd/pending.ts
 var WAIT_MS2 = 1e4;
@@ -18549,27 +19081,27 @@ function fitItem(item, budget) {
     size = toBinary(ConversationItemSchema, item).length;
   }
   for (let round = 0; size > budget && round < 8; round++) {
-    const cut = (t2) => clip(t2, Math.max(64, Math.floor(t2.length * budget / size / 2)));
+    const cut2 = (t2) => clip(t2, Math.max(64, Math.floor(t2.length * budget / size / 2)));
     switch (b2.case) {
       case "userMessage":
-        b2.value.text = cut(b2.value.text);
+        b2.value.text = cut2(b2.value.text);
         break;
       case "assistantMessage":
-        for (const c2 of b2.value.content) if (typeof c2.body.value === "string") c2.body.value = cut(c2.body.value);
+        for (const c2 of b2.value.content) if (typeof c2.body.value === "string") c2.body.value = cut2(c2.body.value);
         break;
       case "toolCall":
-        b2.value.argumentsJson = cut(b2.value.argumentsJson);
+        b2.value.argumentsJson = cut2(b2.value.argumentsJson);
         break;
       case "toolResult":
-        b2.value.text = cut(b2.value.text);
-        b2.value.diff = cut(b2.value.diff);
+        b2.value.text = cut2(b2.value.text);
+        b2.value.diff = cut2(b2.value.diff);
         break;
       case "compaction":
       case "branchSummary":
-        b2.value.summary = cut(b2.value.summary);
+        b2.value.summary = cut2(b2.value.summary);
         break;
       case "extensionMessage":
-        b2.value.text = cut(b2.value.text);
+        b2.value.text = cut2(b2.value.text);
         break;
     }
     size = toBinary(ConversationItemSchema, item).length;
@@ -18803,10 +19335,10 @@ var Machine = class {
    */
   async launchAgent(newest, launcher, command, env, req) {
     const base = newest ?? this.alone(void 0);
-    const setting2 = launcher === "rex" || launcher === "tmux" || launcher === "herdr" ? { kind: launcher } : this.o.setting();
-    const opened = await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
+    const setting2 = isKind2(launcher) ? { kind: launcher } : this.o.setting();
+    const opened2 = await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
     this.o.log(`launched ${req.launchId}: ${command[0]} in ${req.cwd}`);
-    return opened;
+    return opened2;
   }
   /** What a new agent gets on top of its terminal's environment (Launching.env). */
   startEnv(r2, launchId) {
@@ -18814,12 +19346,7 @@ var Machine = class {
   }
   /** The launchers here a v2 client may name, and the one set. */
   launchers(path2) {
-    const all = [
-      { id: "rex", name: "Rex" },
-      { id: "tmux", name: "tmux" },
-      { id: "herdr", name: "herdr" }
-    ];
-    return all.filter((l2) => onPath(l2.id, path2));
+    return terminals().filter((t2) => onPath(t2.kind, path2)).map((t2) => ({ id: t2.kind, name: t2.name }));
   }
   /** The launcher a launch naming none would use, beside the newest pi reporting: the setting's, as it would decide. */
   defaultLauncher(newest) {
@@ -18892,10 +19419,7 @@ var Machine = class {
   }
 };
 function groupOf(r2) {
-  if (r2.rex) return `rex\0${r2.rex.server}\0${r2.rex.sessionId}`;
-  if (r2.herdr) return `herdr\0${r2.herdr.socket}\0${r2.herdr.workspace}`;
-  if (r2.tmux) return `tmux\0${r2.tmux.socket}\0${r2.tmux.session}`;
-  return "";
+  return terminalOf(r2)?.groupKey(r2) ?? "";
 }
 async function savedPi(s2) {
   if (s2.pi?.length) return s2.pi;
@@ -18995,7 +19519,7 @@ async function agyPastSessions(list, home = agyHome(), skip = () => false) {
 }
 
 // extension/src/pircd/agy-find.ts
-import { spawn } from "node:child_process";
+import { spawn as spawn2 } from "node:child_process";
 import { existsSync as existsSync4, readFileSync as readFileSync8, readlinkSync } from "node:fs";
 import { homedir as homedir8 } from "node:os";
 import { basename as basename3, join as join12 } from "node:path";
@@ -19018,7 +19542,7 @@ function running(name) {
 }
 
 // extension/src/pircd/agy-find.ts
-var PANE_KEYS = ["REX_BLOCK", "REX_SERVER", "REX_SESSION", "TMUX", "TMUX_PANE", "HERDR_ENV", "HERDR_SOCKET_PATH", "HERDR_PANE_ID", "ANTIGRAVITY_CLI_HOME"];
+var PANE_KEYS = [...terminals().flatMap((t2) => t2.envKeys), "ANTIGRAVITY_CLI_HOME"];
 var FIND_MS = 5e3;
 var RETRY_MS = 6e4;
 async function findAgys(f2, tried) {
@@ -19033,7 +19557,7 @@ async function findAgys(f2, tried) {
     if (at2 !== void 0 && f2.now() - at2 < RETRY_MS) continue;
     if (f2.claimed(p2.pid)) continue;
     const env = await f2.env(p2.pid);
-    if (!env || !(env.REX_BLOCK || env.TMUX_PANE || env.HERDR_PANE_ID)) continue;
+    if (!env || !terminals().some((t2) => env[t2.paneKey])) continue;
     const cwd = await f2.cwd(p2.pid);
     if (!cwd) continue;
     const pane = {};
@@ -19053,7 +19577,7 @@ function agyBridge(home = homedir8()) {
 var agyInstalled = (home = homedir8()) => agyBridge(home) !== void 0;
 function run2(cmd, args) {
   return new Promise((ok, no) => {
-    const c2 = spawn(cmd, args, { stdio: ["ignore", "pipe", "ignore"] });
+    const c2 = spawn2(cmd, args, { stdio: ["ignore", "pipe", "ignore"] });
     let out = "";
     c2.stdout.setEncoding("utf8");
     c2.stdout.on("data", (d2) => out += d2);
@@ -19107,7 +19631,7 @@ function systemFinder(log) {
     claimed: (pid) => running(agyClaim(pid)),
     bridge: () => agyBridge(),
     start(command, env) {
-      const c2 = spawn(command[0], command.slice(1), { env: { PATH: process.env.PATH ?? "", HOME: homedir8(), ...env }, detached: true, stdio: "ignore" });
+      const c2 = spawn2(command[0], command.slice(1), { env: { PATH: process.env.PATH ?? "", HOME: homedir8(), ...env }, detached: true, stdio: "ignore" });
       c2.on("error", (e) => log(`agy bridge: ${e.message}`));
       c2.unref();
     },
@@ -19350,7 +19874,7 @@ ${b2.value.past}`);
           return Promise.resolve(create(ComputerReplySchema));
         }
         const v2 = b2.value;
-        const key2 = KEYS[v2.key];
+        const key2 = KEYS2[v2.key];
         if (v2.key && !key2) return Promise.resolve(reject(INVALID2, `no key ${v2.key}`));
         if (key2 && (v2.text || v2.enter)) return Promise.resolve(reject(INVALID2, "a key or text, not both"));
         return this.once(client, r2.idempotencyKey, () => pending.answer(v2.launchId, key2 ? { key: key2 } : { text: v2.text, enter: v2.enter }).then((why) => why ? reject(INVALID2, why) : create(ComputerReplySchema)));
@@ -20168,7 +20692,7 @@ var Moves = class {
     if (!st2?.info) throw new Error("no such session");
     const info = st2.info;
     const r2 = this.o.report(instance);
-    if (!r2 || !(r2.rex || r2.tmux || r2.herdr)) throw new Error("this session's agent runs in none of Rex, tmux and herdr");
+    if (!r2 || !terminalOf(r2)) throw new Error("this session's agent runs in none of Rex, tmux and herdr");
     const pid = r2.agentPid ?? 0;
     if (!pid) throw new Error("this session's agent does not say which process it is: update its PiRC adapter");
     const m2 = this.o.manifest(instance);
@@ -20198,8 +20722,8 @@ ${session}`;
       const r2 = this.o.relocator.current(p2.r, shape);
       await this.o.relocator.keepPane(r2, shape);
       await this.stopFor(instance, session, p2.pid);
-      const opened = shape.how === "beside" ? await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId) : await this.o.relocator.startInPlace(r2, shape, p2.start);
-      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape.label }, opened);
+      const opened2 = shape.how === "beside" ? await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId) : await this.o.relocator.startInPlace(r2, shape, p2.start);
+      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape.label }, opened2);
       this.o.log(`restarted ${p2.agent} ${session} (${shape.how})`);
     });
   }
@@ -20209,7 +20733,7 @@ ${session}`;
       const g2 = (await this.groups()).find((x2) => x2.id === id);
       if (!g2) throw new Error("no such group here now: list them again");
       const reported = this.o.report(instance);
-      if (!reported || !(reported.rex || reported.tmux || reported.herdr)) throw new Error("this session's agent runs in none of Rex, tmux and herdr");
+      if (!reported || !terminalOf(reported)) throw new Error("this session's agent runs in none of Rex, tmux and herdr");
       const pid = reported.agentPid ?? 0;
       const shape = pid ? await this.o.relocator.shape(reported, pid) : void 0;
       const r2 = shape ? this.o.relocator.current(reported, shape) : reported;
@@ -20220,8 +20744,8 @@ ${session}`;
       }
       const p2 = this.prepare(instance, session, launchId);
       await this.stopFor(instance, session, p2.pid);
-      const opened = await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
-      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape?.label ?? "" }, opened);
+      const opened2 = await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
+      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape?.label ?? "" }, opened2);
       this.o.log(`moved ${session} to ${g2.kind} ${g2.name}, starting it again there`);
       return launchId;
     });
@@ -20250,7 +20774,7 @@ function quitCommand(idempotencyKey = randomBytes5(16).toString("hex")) {
 }
 
 // extension/src/relocate.ts
-import { execFile as execFile4 } from "node:child_process";
+import { execFile as execFile5 } from "node:child_process";
 import { basename as basename4 } from "node:path";
 var TOOL_MS = 5e3;
 var QUIT_MS = 5e3;
@@ -20262,14 +20786,14 @@ function isShell2(name) {
   return SHELLS2.has(basename4(name.replace(/^-/, "")));
 }
 var runTool2 = (cmd, args, env) => new Promise(
-  (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
+  (resolve3, reject2) => execFile5(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
 );
 function quote(s2) {
   return /^[\w@%+=:,./-]+$/.test(s2) ? s2 : `'${s2.replaceAll("'", `'\\''`)}'`;
 }
 function typedLine(folder2, command, env) {
-  const vars3 = Object.entries(env).map(([k2, v2]) => quote(`${k2}=${v2}`));
-  return `cd ${quote(folder2)} && env ${[...vars3, ...command.map(quote)].join(" ")}`;
+  const vars2 = Object.entries(env).map(([k2, v2]) => quote(`${k2}=${v2}`));
+  return `cd ${quote(folder2)} && env ${[...vars2, ...command.map(quote)].join(" ")}`;
 }
 function groupId(kind, server, target) {
   return Buffer.from(JSON.stringify([kind, server, target])).toString("base64url");
@@ -20291,26 +20815,16 @@ var Relocator = class {
     if (process.env.LANG) e.LANG = process.env.LANG;
     return e;
   }
-  tmux(r2) {
-    return (this.o.find ?? onPath)("tmux", this.env(r2).PATH) ?? "tmux";
+  // What reaches the programs, for the report's agent.
+  tools(r2) {
+    return { run: (c2, a2, e) => this.run(c2, a2, e), env: this.env(r2), find: this.o.find ?? onPath, wait: (ms3) => this.wait(ms3), herdr: this.o.herdr ?? herdrSession };
   }
-  rex(r2) {
-    const rex = rexBin({ PATH: this.env(r2).PATH }, this.o.find ?? onPath);
-    if (!rex) throw new Error("Rex's command is not on the agent's PATH");
-    return rex;
+  // The program the report's agent runs in.
+  at(r2) {
+    return terminalOf(r2);
   }
   wait(ms3) {
     return (this.o.wait ?? ((n2) => new Promise((r2) => setTimeout(r2, n2))))(ms3);
-  }
-  async herdrAsk(socket, method, params) {
-    const h2 = (this.o.herdr ?? herdrSession)(socket);
-    const timer = setTimeout(() => h2.close(), TOOL_MS);
-    try {
-      return await h2.ask(method, params);
-    } finally {
-      clearTimeout(timer);
-      h2.close();
-    }
   }
   processOf(pid) {
     if (this.o.processOf) return this.o.processOf(pid);
@@ -20328,79 +20842,13 @@ var Relocator = class {
   async rename(r2, name) {
     const n2 = name.trim();
     if (!n2) return false;
-    const e = this.env(r2);
-    if (r2.rex) {
-      const rex = this.rex(r2);
-      const w2 = await this.rexWindow(r2, rex);
-      if (!w2 || w2.blocks !== 1 || w2.label === n2) return false;
-      await this.run(rex, [...rexServer(r2.rex.server), "window", "rename", "--", w2.id, n2], e);
-      return true;
-    }
-    if (r2.tmux) {
-      const t2 = await this.tmuxPane(r2);
-      if (t2.panes !== 1 || t2.name === n2) return false;
-      await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "rename-window", "-t", t2.window, "--", n2.replaceAll("#", "##")], e);
-      return true;
-    }
-    if (r2.herdr) {
-      const h2 = await this.herdrPane(r2);
-      if (!h2 || h2.panes !== 1 || h2.label === n2) return false;
-      await this.herdrAsk(r2.herdr.socket, "tab.rename", { tab_id: h2.tab, label: n2 });
-      return true;
-    }
-    return false;
+    const t2 = this.at(r2);
+    return t2 ? t2.rename(this.tools(r2), r2, n2) : false;
   }
   // --- Where the agent is ------------------------------------------------------
-  async rexWindow(r2, rex) {
-    const at2 = r2.rex;
-    let s2;
-    try {
-      s2 = JSON.parse(await this.run(rex, [...rexServer(at2.server), "session", "inspect", at2.block, "--json"], this.env(r2)));
-    } catch (e) {
-      if (/not found/i.test(e.message)) return void 0;
-      throw e;
-    }
-    const windows = s2.windows ?? [];
-    for (let i2 = 0; i2 < windows.length; i2++) {
-      const w2 = windows[i2];
-      const blocks = (w2.layers ?? []).flatMap((l2) => l2.blocks ?? []);
-      if (blocks.some((b2) => b2.block_id === at2.block)) return { id: w2.window_id ?? "", label: w2.label ?? "", blocks: blocks.length, index: i2 + 1, session: s2.session_id ?? at2.sessionId };
-    }
-    return void 0;
-  }
-  async tmuxPane(r2) {
-    const out = await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "display-message", "-p", "-t", r2.tmux.pane, "#{pane_id} #{pane_pid} #{window_panes} #{window_id} #{window_index} #{session_id} #{window_name}"], this.env(r2));
-    const [id, pid, panes, window2, index2, session, ...name] = out.replace(/\n$/, "").split(" ");
-    if (id !== r2.tmux.pane) throw new Error("the agent's tmux pane has gone");
-    return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session };
-  }
-  // The agent's pane as herdr has it now: a pane moved to another workspace
-  // gets a new ID, and only as the caller does the reported one still find it.
-  async herdrNow(r2) {
-    const at2 = r2.herdr;
-    const { pane } = await this.herdrAsk(at2.socket, "pane.current", { caller_pane_id: at2.pane });
-    return pane;
-  }
-  async herdrPaneId(r2) {
-    return (await this.herdrNow(r2))?.pane_id ?? r2.herdr.pane;
-  }
-  async herdrPane(r2) {
-    const at2 = r2.herdr;
-    const pane = await this.herdrNow(r2);
-    if (!pane?.tab_id) return void 0;
-    const workspace = pane.workspace_id ?? at2.workspace;
-    const [{ tab }, info, ws] = await Promise.all([
-      this.herdrAsk(at2.socket, "tab.get", { tab_id: pane.tab_id }),
-      this.herdrAsk(at2.socket, "pane.process_info", { pane_id: pane.pane_id ?? at2.pane }).catch(() => ({})),
-      this.herdrAsk(at2.socket, "workspace.get", { workspace_id: workspace }).catch(() => ({}))
-    ]);
-    return { tab: pane.tab_id, workspace, workspaceName: ws.workspace?.label ?? "", label: tab?.label ?? "", panes: tab?.pane_count ?? 0, shell: info.process_info?.shell_pid };
-  }
   /** The report, with where the agent is now (`shape`) in place of where it said it was. */
   current(r2, shape) {
-    if (r2.rex && shape.session) return { ...r2, rex: { ...r2.rex, sessionId: shape.session } };
-    if (r2.herdr && shape.workspace) return { ...r2, herdr: { ...r2.herdr, workspace: shape.workspace } };
-    return r2;
+    return this.at(r2)?.current(r2, shape) ?? r2;
   }
   /** How the agent `pid` sits in its pane. */
   async shape(r2, pid) {
@@ -20413,28 +20861,9 @@ var Relocator = class {
       return /(^|\s)-[a-z]*c[a-z]*(\s|$)/.test(p2.args?.replace(/^\S+/, "") ?? "") ? "script" : "typed";
     };
     const howOf = (via, root) => via === "typed" ? "typed" : via === "script" || root ? "replaced" : "beside";
-    if (r2.rex) {
-      const rex = this.rex(r2);
-      const w2 = await this.rexWindow(r2, rex);
-      if (!w2) throw new Error("the agent's Rex block has gone");
-      const p2 = JSON.parse(await this.run(rex, [...rexServer(r2.rex.server), "block", "call", "-b", r2.rex.block, "process"], this.env(r2)));
-      const chain = new Set([p2.child?.pid, ...(p2.ancestors ?? []).map((a2) => a2.pid)].filter((x2) => !!x2));
-      const via = await viaShell((pp) => chain.has(pp));
-      const how = via === "script" && p2.child?.pid !== parent.ppid ? "beside" : howOf(via, p2.child?.pid === pid);
-      return { alone: w2.blocks === 1, how, label: w2.label, window: w2.id, index: w2.index, session: w2.session };
-    }
-    if (r2.tmux) {
-      const t2 = await this.tmuxPane(r2);
-      const how = howOf(await viaShell((pp) => pp === t2.pid), t2.pid === pid);
-      return { alone: t2.panes === 1, how, label: t2.name, window: t2.window, index: t2.index };
-    }
-    if (r2.herdr) {
-      const h2 = await this.herdrPane(r2);
-      if (!h2) throw new Error("the agent's herdr pane has gone");
-      const how = howOf(await viaShell((pp) => pp === h2.shell), h2.shell === pid);
-      return { alone: h2.panes === 1, how, label: h2.label, window: "", index: 0, tab: h2.tab, workspace: h2.workspace, workspaceName: h2.workspaceName };
-    }
-    throw new Error("the agent runs in none of Rex, tmux and herdr");
+    const t2 = this.at(r2);
+    if (!t2) throw new Error("the agent runs in none of Rex, tmux and herdr");
+    return t2.shape(this.tools(r2), r2, pid, parent.ppid, viaShell, howOf);
   }
   // --- Stopping -------------------------------------------------------------
   alive(pid) {
@@ -20474,74 +20903,18 @@ var Relocator = class {
   // --- Restart --------------------------------------------------------------
   /** Starts the agent again in its pane, as `shape` found it before it stopped; the pane it runs in. */
   async startInPlace(r2, shape, s2) {
-    const e = this.env(r2);
-    if (shape.how === "typed") {
-      await this.type(r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
-      return this.paneOf(r2);
+    const t2 = this.at(r2);
+    if (shape.how === "typed" && t2) {
+      await this.wait(PROMPT_MS);
+      await t2.type(this.tools(r2), r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
+      return t2.paneOfReport(this.tools(r2), r2);
     }
-    if (shape.how === "replaced") {
-      if (r2.tmux) {
-        await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "respawn-pane", "-k", "-t", r2.tmux.pane, "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
-        await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "set-option", "-p", "-u", "-t", r2.tmux.pane, "remain-on-exit"], e).catch(() => "");
-        return this.paneOf(r2);
-      }
-      if (r2.rex) {
-        const rex = this.rex(r2);
-        const block = await rexNewTab(this.run.bind(this), rex, e, r2.rex.server, r2.rex.sessionId, { cwd: s2.folder, command: s2.command, env: s2.env, name: shape.label });
-        const w2 = await this.rexWindow({ ...r2, rex: { ...r2.rex, block } }, rex);
-        const at2 = shape.alone ? ["--index", String(shape.index)] : ["--after", shape.window];
-        if (w2) await this.run(rex, [...rexServer(r2.rex.server), "window", "move", w2.id, "-s", r2.rex.sessionId, ...at2], e).catch(() => "");
-        return { kind: "rex", rex, server: r2.rex.server, block, env: e };
-      }
-      if (r2.herdr && shape.tab) {
-        const root = { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env };
-        const opened = (made2) => {
-          const pane = herdrOpened(made2);
-          return pane ? { kind: "herdr", socket: r2.herdr.socket, pane } : void 0;
-        };
-        if (shape.alone) {
-          const made2 = await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).catch(() => void 0);
-          if (made2) return opened(made2);
-        }
-        const made = await this.herdrAsk(r2.herdr.socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).catch(() => void 0);
-        if (made) return opened(made);
-        const ws = await this.herdrAsk(r2.herdr.socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
-        if (!ws.tab?.tab_id) throw new Error("herdr made no workspace");
-        return opened(await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: ws.tab.tab_id, tab_label: shape.label, focus: false, root }));
-      }
-    }
+    if (shape.how === "replaced" && t2) return t2.replace(this.tools(r2), r2, shape, s2);
     throw new Error("beside");
-  }
-  // The agent's own pane, which it starts again in.
-  async paneOf(r2) {
-    const e = this.env(r2);
-    if (r2.tmux) return { kind: "tmux", tmux: this.tmux(r2), server: ["-S", r2.tmux.socket], pane: r2.tmux.pane, env: e };
-    if (r2.rex) return { kind: "rex", rex: this.rex(r2), server: r2.rex.server, block: r2.rex.block, env: e };
-    if (r2.herdr) return { kind: "herdr", socket: r2.herdr.socket, pane: await this.herdrPaneId(r2).catch(() => r2.herdr.pane) };
-    return void 0;
   }
   /** A pane whose program is the agent outlives it, for its program to be replaced (tmux). */
   async keepPane(r2, shape) {
-    if (shape.how !== "replaced" || !r2.tmux) return;
-    await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "set-option", "-p", "-t", r2.tmux.pane, "remain-on-exit", "on"], this.env(r2));
-  }
-  // A line typed into the agent's pane, once its shell shows its prompt.
-  async type(r2, line) {
-    const e = this.env(r2);
-    await this.wait(PROMPT_MS);
-    if (r2.tmux) {
-      await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "send-keys", "-t", r2.tmux.pane, "-l", "--", line], e);
-      await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "send-keys", "-t", r2.tmux.pane, "Enter"], e);
-      return;
-    }
-    if (r2.rex) {
-      await this.run(this.rex(r2), [...rexServer(r2.rex.server), "block", "call", "-b", r2.rex.block, "write", JSON.stringify({ data: `${line}\r` })], e);
-      return;
-    }
-    if (r2.herdr) {
-      await this.herdrAsk(r2.herdr.socket, "pane.send_input", { pane_id: await this.herdrPaneId(r2), text: line, keys: ["Enter"] });
-      return;
-    }
+    await this.at(r2)?.keepPane(this.tools(r2), r2, shape);
   }
   // --- Groups and moving ---------------------------------------------------------
   /** Every group of the servers the reports name, and of the default ones. */
@@ -20555,99 +20928,23 @@ var Relocator = class {
       out.push({ id, ...f2 });
     };
     const base = reports[0] ?? { command: [], path: process.env.PATH ?? "", shell: "", env: {} };
-    const rexServers = /* @__PURE__ */ new Map();
-    for (const r2 of reports) if (r2.rex) rexServers.set(r2.rex.server, r2);
-    const rex = rexBin({ PATH: this.env(base).PATH }, this.o.find ?? onPath);
-    if (rex) {
-      const tried = /* @__PURE__ */ new Set();
-      for (const [server, r2] of [...rexServers, ["", base]]) {
-        try {
-          const e = this.env(r2);
-          const endpoint = server || JSON.parse(await this.run(rex, [...rexServer(r2.rexServer || void 0), "whoami", "--json"], e)).endpoint || "";
-          if (!endpoint || tried.has(endpoint)) continue;
-          tried.add(endpoint);
-          const { sessions = [] } = JSON.parse(await this.run(rex, [...rexServer(endpoint), "ls", "--json"], e));
-          sessions.forEach((s2, i2) => s2.session_id && add({ kind: "rex", name: s2.label ?? "", number: i2 + 1, server: endpoint, target: s2.session_id }));
-        } catch {
-        }
-      }
-    }
-    const sockets = /* @__PURE__ */ new Map();
-    for (const r2 of reports) if (r2.tmux) sockets.set(r2.tmux.socket, r2);
-    const tmux = (this.o.find ?? onPath)("tmux", this.env(base).PATH);
-    if (tmux) {
-      for (const [socket, r2] of [...sockets, ["", base]]) {
-        try {
-          const e = this.env(r2);
-          const server = [...socket ? ["-S", socket] : []];
-          const lines = (await this.run(tmux, [...server, "list-sessions", "-F", "#{session_id} #{session_name}"], e)).split("\n").filter(Boolean);
-          if (!lines.length) continue;
-          const path2 = (await this.run(tmux, [...server, "display-message", "-p", "-t", lines[0].split(" ")[0], "#{socket_path}"], e)).replace(/\n$/, "");
-          for (const line of lines) {
-            const [id, ...name] = line.split(" ");
-            if (path2 && id) add({ kind: "tmux", name: name.join(" "), server: path2, target: id });
-          }
-        } catch {
-        }
-      }
-    }
-    const herdrs = /* @__PURE__ */ new Set();
-    for (const r2 of reports) if (r2.herdr) herdrs.add(r2.herdr.socket);
-    for (const socket of herdrs) {
-      try {
-        const { workspaces = [] } = await this.herdrAsk(socket, "workspace.list", {});
-        for (const w2 of workspaces) if (w2.workspace_id) add({ kind: "herdr", name: w2.label ?? "", number: w2.number, server: socket, target: w2.workspace_id });
-      } catch {
-      }
-    }
+    for (const t2 of terminals()) await t2.groups((r2) => this.tools(r2), reports, base, add);
     return out;
   }
   /** Whether the agent can move to `g` running on: the same server, and not a Rex tab it shares. */
   movesLive(r2, shape, g2) {
-    if (g2.kind === "rex") return !!r2.rex && r2.rex.server === g2.server && shape.alone;
-    if (g2.kind === "tmux") return !!r2.tmux && r2.tmux.socket === g2.server;
-    return !!r2.herdr && r2.herdr.socket === g2.server;
+    return terminal(g2.kind).movesLive(r2, shape, g2);
   }
   /** Moves the agent's tab, or its pane alone, to `g` (movesLive). */
   async moveLive(r2, shape, g2) {
-    const e = this.env(r2);
-    if (g2.kind === "rex" && r2.rex) {
-      await this.run(this.rex(r2), [...rexServer(r2.rex.server), "window", "move", shape.window, "-s", r2.rex.sessionId, "--to", g2.target], e);
-      return;
-    }
-    if (g2.kind === "tmux" && r2.tmux) {
-      const tmux = this.tmux(r2);
-      if (shape.alone) await this.run(tmux, ["-S", r2.tmux.socket, "move-window", "-d", "-s", shape.window, "-t", `${g2.target}:`], e);
-      else await this.run(tmux, ["-S", r2.tmux.socket, "break-pane", "-d", "-s", r2.tmux.pane, "-t", `${g2.target}:`], e);
-      return;
-    }
-    if (g2.kind === "herdr" && r2.herdr) {
-      await this.herdrAsk(r2.herdr.socket, "pane.move", { pane_id: await this.herdrPaneId(r2), destination: { type: "new_tab", workspace_id: g2.target, ...shape.label ? { label: shape.label } : {} }, focus: false });
-      return;
-    }
-    throw new Error("the agent cannot move there running");
+    if (!terminal(g2.kind).in(r2)) throw new Error("the agent cannot move there running");
+    await terminal(g2.kind).moveLive(this.tools(r2), r2, shape, g2);
   }
   /** Starts the agent in a new tab of `g`, labelled `name`. */
   async startIn(g2, base, s2, name) {
-    const r2 = { ...base };
-    const e = this.env(r2);
-    if (g2.kind === "rex") {
-      const rex = this.rex(r2);
-      const block = await rexNewTab(this.run.bind(this), rex, e, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
-      return { kind: "rex", rex, server: g2.server, block, env: e };
-    }
-    if (g2.kind === "tmux") {
-      const tmux = this.tmux(r2);
-      const opened = tmuxOpened(await this.run(tmux, ["-S", g2.server, "new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e));
-      return opened.pane ? { kind: "tmux", tmux, server: ["-S", g2.server], ...opened, env: e } : void 0;
-    }
-    const pane = herdrOpened(await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } }));
-    return pane ? { kind: "herdr", socket: g2.server, pane } : void 0;
+    return terminal(g2.kind).startIn(this.tools({ ...base }), g2, s2, name);
   }
 };
-function vars2(env) {
-  return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
-}
 
 // extension/src/pircd/selfrelay.ts
 var LINGER_MS = 5e3;
@@ -20969,7 +21266,7 @@ var Carry = class {
         manifest: (i2) => this.model.manifestOf(i2),
         agentArgs: (a2) => (o2.agentArgs ?? agentArgs)(a2),
         env: (r2, id) => machine.startEnv(r2, id),
-        beside: (r2, command, extra, folder2, name, id) => machine.launchAgent(r2, r2.rex ? "rex" : r2.herdr ? "herdr" : "tmux", command, extra, { cwd: folder2, name, launchId: id }),
+        beside: (r2, command, extra, folder2, name, id) => machine.launchAgent(r2, terminalOf(r2)?.kind ?? "tmux", command, extra, { cwd: folder2, name, launchId: id }),
         opened: (id, asked, pane) => this.launches?.opened(id, asked, pane && paneOf(pane, runTool)),
         quit: (i2, s2) => this.quitSession(i2, s2),
         log: o2.log
@@ -21298,9 +21595,9 @@ ${who}
       const state = this.model.state(instance, session);
       if (!state) return deliver(errorReply(id, 7 /* SESSION_GONE */, "the session has ended"));
       const p2 = pathOf(state, paged);
-      const { m: h2, cut } = d2.historyOf(state, id, r2.limit, r2.afterEntryId, p2.entries, p2.missing !== "");
+      const { m: h2, cut: cut2 } = d2.historyOf(state, id, r2.limit, r2.afterEntryId, p2.entries, p2.missing !== "");
       const v2 = h2.body.value;
-      if (i2 >= HISTORY_PAGES || !v2.truncated || v2.fromEntry || cut || r2.limit > 0 && v2.items.length >= r2.limit || !p2.missing) return deliver(h2);
+      if (i2 >= HISTORY_PAGES || !v2.truncated || v2.fromEntry || cut2 || r2.limit > 0 && v2.items.length >= r2.limit || !p2.missing) return deliver(h2);
       const page2 = await this.model.older(instance, session, p2.missing, HISTORY_PAGE);
       if (!page2 || !page2.entries.some((e) => !paged.has(e.id))) i2 = HISTORY_PAGES;
       for (const e of page2?.entries ?? []) paged.set(e.id, e);
@@ -21309,8 +21606,8 @@ ${who}
   // An agent started by its manifest's recipe: a terminal agent through
   // the launcher, a headless one as pircd's own child.
   async launchAgent(l2) {
-    const opened = await this.launchOpening(l2);
-    if (opened !== "headless") this.launches?.opened(l2.launchId, { agent: l2.agent, folder: l2.path, name: l2.name }, opened && paneOf(opened, runTool), opened ? "" : "this launcher does not say which pane it opened, so its screen cannot be shown");
+    const opened2 = await this.launchOpening(l2);
+    if (opened2 !== "headless") this.launches?.opened(l2.launchId, { agent: l2.agent, folder: l2.path, name: l2.name }, opened2 && paneOf(opened2, runTool), opened2 ? "" : "this launcher does not say which pane it opened, so its screen cannot be shown");
   }
   async launchOpening(l2) {
     const m2 = l2.manifest;
@@ -21318,7 +21615,7 @@ ${who}
     const command = agentCommand(m2, l2, (this.o.agentArgs ?? agentArgs)(l2.agent));
     if (l2.resume && !m2.resumeArgs.length) throw new Error(`${l2.agent} cannot resume a past session here`);
     if (m2.headless) {
-      const child = spawn2(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
+      const child = spawn3(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
       child.on("error", (e) => this.o.log(`launch ${l2.launchId}: ${e.message}`));
       child.unref();
       return "headless";
@@ -21357,7 +21654,7 @@ ${who}
     const m2 = [...this.model.agents(), ...this.known.list()].find((x2) => x2.agent?.id === agent && x2.catalogueCommand.length);
     if (!m2) return false;
     const c2 = m2.catalogueCommand;
-    const child = spawn2(c2[0], c2.slice(1), { env: { ...process.env, ...m2.launchEnv }, detached: true, stdio: "ignore" });
+    const child = spawn3(c2[0], c2.slice(1), { env: { ...process.env, ...m2.launchEnv }, detached: true, stdio: "ignore" });
     child.on("error", (e) => this.o.log(`${agent}'s catalogue: ${e.message}`));
     child.unref();
     return true;
@@ -21930,7 +22227,7 @@ var Pircd = class {
         return;
       case "report": {
         const r2 = k2.value;
-        this.log(`pi ${pi.instanceId} reports ${r2.rex ? `Rex session ${r2.rex.sessionId}` : r2.herdr ? `herdr workspace ${r2.herdr.workspace}` : r2.tmux ? `tmux session ${r2.tmux.session}` : "no multiplexer"}, pi ${r2.command.join(" ")}`);
+        this.log(`pi ${pi.instanceId} reports ${terminalOf(r2)?.groupWords(r2) ?? "no multiplexer"}, pi ${r2.command.join(" ")}`);
         if (pi.carried && pi.version >= 3) this.carry?.frame(pi.carried, f2);
         return;
       }
@@ -22066,7 +22363,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.97" : "dev";
+var VERSION = true ? "0.7.1-test.100" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
@@ -22212,7 +22509,7 @@ function handOver(dir, log) {
   const args = [process.execPath, ...process.execArgv.filter((a2) => !a2.startsWith("--experimental-transform-types") && a2 !== "--no-warnings"), newer.file, ...process.argv.slice(2)];
   const execve = process.execve;
   if (execve) execve(process.execPath, args, process.env);
-  const child = spawn3(process.execPath, args.slice(1), { stdio: "inherit", env: process.env });
+  const child = spawn4(process.execPath, args.slice(1), { stdio: "inherit", env: process.env });
   for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(sig, () => child.kill(sig));
   child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
   throw new HandedOver();
