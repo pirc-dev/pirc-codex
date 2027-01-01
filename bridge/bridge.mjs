@@ -3720,9 +3720,9 @@ var require_websocket_server = __commonJS({
 
 // extension/src/codex/bridge.ts
 import { spawn as spawn2 } from "node:child_process";
-import { mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync5, writeFileSync as writeFileSync7, rmSync as rmSync5, existsSync as existsSync7 } from "node:fs";
-import { homedir as homedir7, tmpdir as tmpdir3 } from "node:os";
-import { dirname as dirname7, join as join11, resolve as resolve3, sep } from "node:path";
+import { mkdirSync as mkdirSync8, readFileSync as readFileSync7, renameSync as renameSync6, statSync as statSync5, writeFileSync as writeFileSync7, rmSync as rmSync5, existsSync as existsSync8 } from "node:fs";
+import { homedir as homedir7, tmpdir as tmpdir4 } from "node:os";
+import { dirname as dirname7, join as join12, resolve as resolve3, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/is-message.js
@@ -8198,15 +8198,15 @@ var AcceptedSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 67)
 var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIpsCCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgSLQoHcGVuZGluZxgKIAMoCzIcLnBpcmMudjJhbHBoYTEuUGVuZGluZ0xhdW5jaCKhAQoNUGVuZGluZ0xhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDgoGZm9sZGVyGAMgASgJEgwKBG5hbWUYBCABKAkSDQoFc3RhdGUYBSABKA0SDgoGc2NyZWVuGAYgASgJEhEKCW9wZW5lZF9hdBgHIAEoAxIRCglzY3JlZW5fYXQYCCABKAMSCwoDd2h5GAkgASgJInYKCUFnZW50SW5mbxIjCgVhZ2VudBgBIAEoCzIULnBpcmMudjJhbHBoYTEuQWdlbnQSDgoGbGF1bmNoGAIgASgIEgsKA3doeRgDIAEoCRIVCg1wYXN0X3Nlc3Npb25zGAQgASgIEhAKCGhlYWRsZXNzGAUgASgIIiQKCExhdW5jaGVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiQgoEUGFydBIMCgRuYW1lGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSDgoGc3RhdHVzGAMgASgNEgsKA3doeRgEIAEoCSLfAwoPQ29tcHV0ZXJSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgFIAEoCRInCgZsYXVuY2gYASABKAsyFS5waXJjLnYyYWxwaGExLkxhdW5jaEgAEjIKDGNoZWNrX2ZvbGRlchgCIAEoCzIaLnBpcmMudjJhbHBoYTEuQ2hlY2tGb2xkZXJIABI4Cg1wYXN0X3Nlc3Npb25zGAMgASgLMh8ucGlyYy52MmFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASKwoGcmVzdW1lGAQgASgLMhkucGlyYy52MmFscGhhMS5SZXN1bWVQYXN0SAASKQoHcmVzdGFydBgGIAEoCzIWLnBpcmMudjJhbHBoYTEuUmVzdGFydEgAEiMKBG1vdmUYByABKAsyEy5waXJjLnYyYWxwaGExLk1vdmVIABIrCgZncm91cHMYCCABKAsyGS5waXJjLnYyYWxwaGExLkxpc3RHcm91cHNIABI0Cg1hbnN3ZXJfbGF1bmNoGAkgASgLMhsucGlyYy52MmFscGhhMS5BbnN3ZXJMYXVuY2hIABI0Cg1mb3JnZXRfbGF1bmNoGAogASgLMhsucGlyYy52MmFscGhhMS5Gb3JnZXRMYXVuY2hIAEIGCgRib2R5IlcKBkxhdW5jaBINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiHQoLQ2hlY2tGb2xkZXISDgoGZm9sZGVyGAEgASgJIk4KEExpc3RQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSDgoGZm9sZGVyGAIgASgJEgsKA21heBgDIAEoDRIOCgZjdXJzb3IYBCABKAkiWQoMUGFzdFNlc3Npb25zEg0KBWFnZW50GAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbhIMCgRuZXh0GAMgASgJIp0BCgtQYXN0U2Vzc2lvbhIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIOCgZmb2xkZXIYAyABKAkSFAoMZmlyc3RfcHJvbXB0GAQgASgJEhIKCmNyZWF0ZWRfYXQYBSABKAMSEwoLbW9kaWZpZWRfYXQYBiABKAMSEAoIbWVzc2FnZXMYByABKA0SEgoKc2Vzc2lvbl9pZBgIIAEoCSJZCgpSZXN1bWVQYXN0Eg0KBWFnZW50GAEgASgJEgwKBHBhc3QYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiLAoHUmVzdGFydBIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJIjgKBE1vdmUSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCRINCgVncm91cBgDIAEoCSIMCgpMaXN0R3JvdXBzIi4KBkdyb3VwcxIkCgZncm91cHMYASADKAsyFC5waXJjLnYyYWxwaGExLkdyb3VwIk8KBUdyb3VwEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgZudW1iZXIYBCABKA1IAIgBAUIJCgdfbnVtYmVyIksKDEFuc3dlckxhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSCwoDa2V5GAIgASgNEgwKBHRleHQYAyABKAkSDQoFZW50ZXIYBCABKAgiIQoMRm9yZ2V0TGF1bmNoEhEKCWxhdW5jaF9pZBgBIAEoCSKjAQoNQ29tcHV0ZXJSZXBseRIrCghsYXVuY2hlZBgBIAEoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZWRIABI0Cg1wYXN0X3Nlc3Npb25zGAIgASgLMhsucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbnNIABInCgZncm91cHMYAyABKAsyFS5waXJjLnYyYWxwaGExLkdyb3Vwc0gAQgYKBGJvZHkiHQoITGF1bmNoZWQSEQoJbGF1bmNoX2lkGAEgASgJQq4BChFjb20ucGlyYy52MmFscGhhMUINQ29tcHV0ZXJQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_session]);
 
 // protocol/gen/pirc/local/v1alpha1/local_pb.ts
-var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL3YxYWxwaGExL2xvY2FsLnByb3RvEhNwaXJjLmxvY2FsLnYxYWxwaGExIpwHCgdQaUZyYW1lEi0KBWhlbGxvGAEgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5QaUhlbGxvSAASKQoEcGluZxgCIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYAyABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABI0CgZzdGF0dXMYBCABKAsyIi5waXJjLmxvY2FsLnYxYWxwaGExLlN0YXR1c1JlcXVlc3RIABIxCghhbm5vdW5jZRgFIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuQW5ub3VuY2VIABI4CgxzZXNzaW9uX2dvbmUYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlNlc3Npb25Hb25lSAASMwoJYnJvYWRjYXN0GAcgASgLMh4ucGlyYy5sb2NhbC52MWFscGhhMS5Ccm9hZGNhc3RIABIrCgVyZXBseRgIIAEoCzIaLnBpcmMubG9jYWwudjFhbHBoYTEuUmVwbHlIABI+Cg9hY2NvdW50X2NoYW5nZWQYCSABKAsyIy5waXJjLmxvY2FsLnYxYWxwaGExLkFjY291bnRDaGFuZ2VkSAASMwoGcmVwb3J0GAogASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnRIABIxCghtYW5pZmVzdBgLIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuTWFuaWZlc3RIABIxCghzbmFwc2hvdBgMIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuU25hcHNob3RIABItCgZldmVudHMYDSABKAsyGy5waXJjLmxvY2FsLnYxYWxwaGExLkV2ZW50c0gAEjoKDWNvbW1hbmRfcmVwbHkYDiABKAsyIS5waXJjLmxvY2FsLnYxYWxwaGExLkNvbW1hbmRSZXBseUgAEjgKDGhpc3RvcnlfcGFnZRgPIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVBhZ2VIABJFChNwYXN0X3Nlc3Npb25zX3JlcGx5GBAgASgLMiYucGlyYy5sb2NhbC52MWFscGhhMS5QYXN0U2Vzc2lvbnNSZXBseUgAEjgKDGtlcHRfcmVwbGllcxgRIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuS2VwdFJlcGxpZXNIAEIGCgRraW5kIj4KC0tlcHRSZXBsaWVzEi8KB3JlcGxpZXMYASADKAsyHi5waXJjLmxvY2FsLnYxYWxwaGExLktlcHRSZXBseSJYCglLZXB0UmVwbHkSEgoKc2Vzc2lvbl9pZBgBIAEoCRISCgpjbGllbnRfa2V5GAIgASgMEhIKCnJlcXVlc3RfaWQYAyABKAkSDwoHbWVzc2FnZRgEIAEoDCLABQoKUGlyY2RGcmFtZRI0Cgd3ZWxjb21lGAEgASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFdlbGNvbWVIABIvCgdyZWZ1c2VkGAIgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5SZWZ1c2VkSAASKQoEcGluZxgDIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYBCABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABIpCgRzdG9wGAUgASgLMhkucGlyYy5sb2NhbC52MWFscGhhMS5TdG9wSAASMgoGc3RhdHVzGAYgASgLMiAucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFN0YXR1c0gAEjAKBXJlbGF5GAcgASgLMh8ucGlyYy5sb2NhbC52MWFscGhhMS5SZWxheVN0YXRlSAASLwoHcmVxdWVzdBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmVxdWVzdEgAEi0KBnB1c2hlZBgJIAEoCzIbLnBpcmMubG9jYWwudjFhbHBoYTEuUHVzaGVkSAASLwoHY29tbWFuZBgKIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuQ29tbWFuZEgAEkAKEHNuYXBzaG90X3JlcXVlc3QYCyABKAsyJC5waXJjLmxvY2FsLnYxYWxwaGExLlNuYXBzaG90UmVxdWVzdEgAEj4KD2hpc3RvcnlfcmVxdWVzdBgMIAEoCzIjLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVJlcXVlc3RIABJJChVwYXN0X3Nlc3Npb25zX3JlcXVlc3QYDSABKAsyKC5waXJjLmxvY2FsLnYxYWxwaGExLlBhc3RTZXNzaW9uc1JlcXVlc3RIAEIGCgRraW5kInAKB1BpSGVsbG8SEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SEwoLaW5zdGFuY2VfaWQYAyABKAkSGQoRZXh0ZW5zaW9uX3ZlcnNpb24YBCABKAkSCwoDcGlkGAUgASgNIpABCgxQaXJjZFdlbGNvbWUSDwoHdmVyc2lvbhgBIAEoDRISCgphY2NvdW50X2lkGAIgASgMEhMKC3NpZ25pbmdfa2V5GAMgASgMEhUKDXBpcmNkX3ZlcnNpb24YBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSCwoDcGlkGAYgASgNEg0KBW1pbm9yGAcgASgNIkMKB1JlZnVzZWQSEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SDgoGcmVhc29uGAMgASgJIhIKBFBpbmcSCgoCaWQYASABKAQiEgoEUG9uZxIKCgJpZBgBIAEoBCJHCgRTdG9wEi8KBnJlYXNvbhgBIAEoDjIfLnBpcmMubG9jYWwudjFhbHBoYTEuU3RvcFJlYXNvbhIOCgZkZXRhaWwYAiABKAkiDwoNU3RhdHVzUmVxdWVzdCJeCgtQaXJjZFN0YXR1cxIPCgd2ZXJzaW9uGAEgASgJEhIKCnN0YXJ0ZWRfbXMYAiABKAQSCwoDcGlzGAMgASgNEhAKCGNoYW5uZWxzGAQgASgNEgsKA3BpZBgFIAEoDSJECghBbm5vdW5jZRISCgpzZXNzaW9uX2lkGAEgASgJEhQKDGFubm91bmNlbWVudBgCIAEoDBIOCgZwdXNoZWQYAyABKAQiIQoLU2Vzc2lvbkdvbmUSEgoKc2Vzc2lvbl9pZBgBIAEoCSIwCglCcm9hZGNhc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgMIk4KB1JlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRISCgpjbGllbnRfa2V5GAMgASgMEg8KB21lc3NhZ2UYBCABKAwiJAoFUmVwbHkSCgoCaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCIQCg5BY2NvdW50Q2hhbmdlZCJ/CgpSZWxheVN0YXRlEiwKBG1vZGUYASABKA4yHi5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5TW9kZRINCgVzdGF0ZRgCIAEoCRIOCgZyZWFzb24YAyABKAkSDgoGb3JpZ2luGAQgASgJEhQKDGxpc3RfY291bnRlchgFIAEoBCIsCgZQdXNoZWQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIOCgZudW1iZXIYAiABKAQi5AIKDExhdW5jaFJlcG9ydBIrCgR0bXV4GAEgASgLMh0ucGlyYy5sb2NhbC52MWFscGhhMS5UbXV4UGFuZRItCgVoZXJkchgCIAEoCzIeLnBpcmMubG9jYWwudjFhbHBoYTEuSGVyZHJQYW5lEikKA3JleBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmV4UGFuZRIPCgdjb21tYW5kGAMgAygJEgwKBHBhdGgYBCABKAkSDQoFc2hlbGwYBSABKAkSNwoDZW52GAYgAygLMioucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnQuRW52RW50cnkSEwoLdG11eF90bXBkaXIYByABKAkSEgoKcmV4X3NlcnZlchgJIAEoCRIRCglhZ2VudF9waWQYCiABKA0aKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJJCghUbXV4UGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIPCgdzZXNzaW9uGAMgASgJEg4KBndpbmRvdxgEIAEoCSJdCgdSZXhQYW5lEg4KBnNlcnZlchgBIAEoCRINCgVibG9jaxgCIAEoCRISCgpzZXNzaW9uX2lkGAMgASgJEg8KB3Nlc3Npb24YBCABKAkSDgoGd2luZG93GAUgASgJIjwKCUhlcmRyUGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIRCgl3b3Jrc3BhY2UYAyABKAkinwIKCE1hbmlmZXN0EiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIWCg5sYXVuY2hfY29tbWFuZBgCIAMoCRJACgpsYXVuY2hfZW52GAMgAygLMiwucGlyYy5sb2NhbC52MWFscGhhMS5NYW5pZmVzdC5MYXVuY2hFbnZFbnRyeRIRCgluYW1lX2FyZ3MYBCADKAkSEwoLcmVzdW1lX2FyZ3MYBSADKAkSGQoRY2F0YWxvZ3VlX2NvbW1hbmQYBiADKAkSDQoFbWlub3IYCCABKA0SEAoIaGVhZGxlc3MYByABKAgaMAoOTGF1bmNoRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoIU25hcHNob3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIqCgVzdGF0ZRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlEg4KBnB1c2hlZBgDIAEoBBISCgpyZXF1ZXN0X2lkGAUgASgEEgwKBG1vcmUYBiABKAhKBAgEEAUiSQoGRXZlbnRzEhIKCnNlc3Npb25faWQYASABKAkSKwoGZXZlbnRzGAIgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQifQoHQ29tbWFuZBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJEhIKCmNsaWVudF9rZXkYAyABKAwSDgoGY2xpZW50GAQgASgJEi4KB2NvbW1hbmQYBSABKAsyHS5waXJjLnYyYWxwaGExLlNlc3Npb25Db21tYW5kIkYKDENvbW1hbmRSZXBseRIKCgJpZBgBIAEoBBIqCgVyZXBseRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlcGx5IjEKD1NuYXBzaG90UmVxdWVzdBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJImUKDkhpc3RvcnlSZXF1ZXN0EgoKAmlkGAEgASgEEhIKCnNlc3Npb25faWQYAiABKAkSDAoEdXB0bxgIIAEoCRINCgVsaW1pdBgEIAEoDUoECAMQBEoECAUQBkoECAYQB0oECAcQCCJOCgtIaXN0b3J5UGFnZRIKCgJpZBgBIAEoBBIhCgRwYWdlGAYgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSgQIAhADSgQIAxAESgQIBRAGIlAKE1Bhc3RTZXNzaW9uc1JlcXVlc3QSCgoCaWQYASABKAQSLQoEbGlzdBgCIAEoCzIfLnBpcmMudjJhbHBoYTEuTGlzdFBhc3RTZXNzaW9ucyKIAQoRUGFzdFNlc3Npb25zUmVwbHkSCgoCaWQYASABKAQSLwoIc2Vzc2lvbnMYAiABKAsyGy5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uc0gAEiwKCHJlamVjdGVkGAMgASgLMhgucGlyYy52MmFscGhhMS5SZWplY3Rpb25IAEIICgZyZXN1bHQqcgoKU3RvcFJlYXNvbhIbChdTVE9QX1JFQVNPTl9VTlNQRUNJRklFRBAAEhkKFVNUT1BfUkVBU09OX1JFQ09OTkVDVBABEhQKEFNUT1BfUkVBU09OX1NUT1AQAhIWChJTVE9QX1JFQVNPTl9ESVJFQ1QQAypWCglSZWxheU1vZGUSGgoWUkVMQVlfTU9ERV9VTlNQRUNJRklFRBAAEhYKElJFTEFZX01PREVfQ0FSUklFRBABEhUKEVJFTEFZX01PREVfRElSRUNUEAJC0QEKF2NvbS5waXJjLmxvY2FsLnYxYWxwaGExQgpMb2NhbFByb3RvUAFaPHBpcmMuZGV2L3JlbGF5L2ludGVybmFsL3BiL3BpcmMvbG9jYWwvdjFhbHBoYTE7bG9jYWx2MWFscGhhMaICA1BMWKoCE1BpcmMuTG9jYWwuVjFhbHBoYTHKAhNQaXJjXExvY2FsXFYxYWxwaGEx4gIfUGlyY1xMb2NhbFxWMWFscGhhMVxHUEJNZXRhZGF0YeoCFVBpcmM6OkxvY2FsOjpWMWFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
+var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL3YxYWxwaGExL2xvY2FsLnByb3RvEhNwaXJjLmxvY2FsLnYxYWxwaGExIpwHCgdQaUZyYW1lEi0KBWhlbGxvGAEgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5QaUhlbGxvSAASKQoEcGluZxgCIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYAyABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABI0CgZzdGF0dXMYBCABKAsyIi5waXJjLmxvY2FsLnYxYWxwaGExLlN0YXR1c1JlcXVlc3RIABIxCghhbm5vdW5jZRgFIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuQW5ub3VuY2VIABI4CgxzZXNzaW9uX2dvbmUYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlNlc3Npb25Hb25lSAASMwoJYnJvYWRjYXN0GAcgASgLMh4ucGlyYy5sb2NhbC52MWFscGhhMS5Ccm9hZGNhc3RIABIrCgVyZXBseRgIIAEoCzIaLnBpcmMubG9jYWwudjFhbHBoYTEuUmVwbHlIABI+Cg9hY2NvdW50X2NoYW5nZWQYCSABKAsyIy5waXJjLmxvY2FsLnYxYWxwaGExLkFjY291bnRDaGFuZ2VkSAASMwoGcmVwb3J0GAogASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnRIABIxCghtYW5pZmVzdBgLIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuTWFuaWZlc3RIABIxCghzbmFwc2hvdBgMIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuU25hcHNob3RIABItCgZldmVudHMYDSABKAsyGy5waXJjLmxvY2FsLnYxYWxwaGExLkV2ZW50c0gAEjoKDWNvbW1hbmRfcmVwbHkYDiABKAsyIS5waXJjLmxvY2FsLnYxYWxwaGExLkNvbW1hbmRSZXBseUgAEjgKDGhpc3RvcnlfcGFnZRgPIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVBhZ2VIABJFChNwYXN0X3Nlc3Npb25zX3JlcGx5GBAgASgLMiYucGlyYy5sb2NhbC52MWFscGhhMS5QYXN0U2Vzc2lvbnNSZXBseUgAEjgKDGtlcHRfcmVwbGllcxgRIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuS2VwdFJlcGxpZXNIAEIGCgRraW5kIj4KC0tlcHRSZXBsaWVzEi8KB3JlcGxpZXMYASADKAsyHi5waXJjLmxvY2FsLnYxYWxwaGExLktlcHRSZXBseSJYCglLZXB0UmVwbHkSEgoKc2Vzc2lvbl9pZBgBIAEoCRISCgpjbGllbnRfa2V5GAIgASgMEhIKCnJlcXVlc3RfaWQYAyABKAkSDwoHbWVzc2FnZRgEIAEoDCLABQoKUGlyY2RGcmFtZRI0Cgd3ZWxjb21lGAEgASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFdlbGNvbWVIABIvCgdyZWZ1c2VkGAIgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5SZWZ1c2VkSAASKQoEcGluZxgDIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYBCABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABIpCgRzdG9wGAUgASgLMhkucGlyYy5sb2NhbC52MWFscGhhMS5TdG9wSAASMgoGc3RhdHVzGAYgASgLMiAucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFN0YXR1c0gAEjAKBXJlbGF5GAcgASgLMh8ucGlyYy5sb2NhbC52MWFscGhhMS5SZWxheVN0YXRlSAASLwoHcmVxdWVzdBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmVxdWVzdEgAEi0KBnB1c2hlZBgJIAEoCzIbLnBpcmMubG9jYWwudjFhbHBoYTEuUHVzaGVkSAASLwoHY29tbWFuZBgKIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuQ29tbWFuZEgAEkAKEHNuYXBzaG90X3JlcXVlc3QYCyABKAsyJC5waXJjLmxvY2FsLnYxYWxwaGExLlNuYXBzaG90UmVxdWVzdEgAEj4KD2hpc3RvcnlfcmVxdWVzdBgMIAEoCzIjLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVJlcXVlc3RIABJJChVwYXN0X3Nlc3Npb25zX3JlcXVlc3QYDSABKAsyKC5waXJjLmxvY2FsLnYxYWxwaGExLlBhc3RTZXNzaW9uc1JlcXVlc3RIAEIGCgRraW5kInAKB1BpSGVsbG8SEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SEwoLaW5zdGFuY2VfaWQYAyABKAkSGQoRZXh0ZW5zaW9uX3ZlcnNpb24YBCABKAkSCwoDcGlkGAUgASgNIpABCgxQaXJjZFdlbGNvbWUSDwoHdmVyc2lvbhgBIAEoDRISCgphY2NvdW50X2lkGAIgASgMEhMKC3NpZ25pbmdfa2V5GAMgASgMEhUKDXBpcmNkX3ZlcnNpb24YBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSCwoDcGlkGAYgASgNEg0KBW1pbm9yGAcgASgNIkMKB1JlZnVzZWQSEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SDgoGcmVhc29uGAMgASgJIhIKBFBpbmcSCgoCaWQYASABKAQiEgoEUG9uZxIKCgJpZBgBIAEoBCJHCgRTdG9wEi8KBnJlYXNvbhgBIAEoDjIfLnBpcmMubG9jYWwudjFhbHBoYTEuU3RvcFJlYXNvbhIOCgZkZXRhaWwYAiABKAkiDwoNU3RhdHVzUmVxdWVzdCJeCgtQaXJjZFN0YXR1cxIPCgd2ZXJzaW9uGAEgASgJEhIKCnN0YXJ0ZWRfbXMYAiABKAQSCwoDcGlzGAMgASgNEhAKCGNoYW5uZWxzGAQgASgNEgsKA3BpZBgFIAEoDSJECghBbm5vdW5jZRISCgpzZXNzaW9uX2lkGAEgASgJEhQKDGFubm91bmNlbWVudBgCIAEoDBIOCgZwdXNoZWQYAyABKAQiIQoLU2Vzc2lvbkdvbmUSEgoKc2Vzc2lvbl9pZBgBIAEoCSIwCglCcm9hZGNhc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgMIk4KB1JlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRISCgpjbGllbnRfa2V5GAMgASgMEg8KB21lc3NhZ2UYBCABKAwiJAoFUmVwbHkSCgoCaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCIQCg5BY2NvdW50Q2hhbmdlZCJ/CgpSZWxheVN0YXRlEiwKBG1vZGUYASABKA4yHi5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5TW9kZRINCgVzdGF0ZRgCIAEoCRIOCgZyZWFzb24YAyABKAkSDgoGb3JpZ2luGAQgASgJEhQKDGxpc3RfY291bnRlchgFIAEoBCIsCgZQdXNoZWQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIOCgZudW1iZXIYAiABKAQilQMKDExhdW5jaFJlcG9ydBIrCgR0bXV4GAEgASgLMh0ucGlyYy5sb2NhbC52MWFscGhhMS5UbXV4UGFuZRItCgVoZXJkchgCIAEoCzIeLnBpcmMubG9jYWwudjFhbHBoYTEuSGVyZHJQYW5lEikKA3JleBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmV4UGFuZRIvCgZ6ZWxsaWoYCyABKAsyHy5waXJjLmxvY2FsLnYxYWxwaGExLlplbGxpalBhbmUSDwoHY29tbWFuZBgDIAMoCRIMCgRwYXRoGAQgASgJEg0KBXNoZWxsGAUgASgJEjcKA2VudhgGIAMoCzIqLnBpcmMubG9jYWwudjFhbHBoYTEuTGF1bmNoUmVwb3J0LkVudkVudHJ5EhMKC3RtdXhfdG1wZGlyGAcgASgJEhIKCnJleF9zZXJ2ZXIYCSABKAkSEQoJYWdlbnRfcGlkGAogASgNGioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiSQoIVG11eFBhbmUSDgoGc29ja2V0GAEgASgJEgwKBHBhbmUYAiABKAkSDwoHc2Vzc2lvbhgDIAEoCRIOCgZ3aW5kb3cYBCABKAkiXQoHUmV4UGFuZRIOCgZzZXJ2ZXIYASABKAkSDQoFYmxvY2sYAiABKAkSEgoKc2Vzc2lvbl9pZBgDIAEoCRIPCgdzZXNzaW9uGAQgASgJEg4KBndpbmRvdxgFIAEoCSI8CglIZXJkclBhbmUSDgoGc29ja2V0GAEgASgJEgwKBHBhbmUYAiABKAkSEQoJd29ya3NwYWNlGAMgASgJIl8KClplbGxpalBhbmUSDwoHc29ja2V0cxgBIAEoCRIPCgdzZXNzaW9uGAIgASgJEhIKCnNlc3Npb25faWQYAyABKAkSDAoEcGFuZRgEIAEoCRINCgVjYWNoZRgFIAEoCSKfAgoITWFuaWZlc3QSIwoFYWdlbnQYASABKAsyFC5waXJjLnYyYWxwaGExLkFnZW50EhYKDmxhdW5jaF9jb21tYW5kGAIgAygJEkAKCmxhdW5jaF9lbnYYAyADKAsyLC5waXJjLmxvY2FsLnYxYWxwaGExLk1hbmlmZXN0LkxhdW5jaEVudkVudHJ5EhEKCW5hbWVfYXJncxgEIAMoCRITCgtyZXN1bWVfYXJncxgFIAMoCRIZChFjYXRhbG9ndWVfY29tbWFuZBgGIAMoCRINCgVtaW5vchgIIAEoDRIQCghoZWFkbGVzcxgHIAEoCBowCg5MYXVuY2hFbnZFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIoIBCghTbmFwc2hvdBISCgpzZXNzaW9uX2lkGAEgASgJEioKBXN0YXRlGAIgASgLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uU3RhdGUSDgoGcHVzaGVkGAMgASgEEhIKCnJlcXVlc3RfaWQYBSABKAQSDAoEbW9yZRgGIAEoCEoECAQQBSJJCgZFdmVudHMSEgoKc2Vzc2lvbl9pZBgBIAEoCRIrCgZldmVudHMYAiADKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25FdmVudCJ9CgdDb21tYW5kEgoKAmlkGAEgASgEEhIKCnNlc3Npb25faWQYAiABKAkSEgoKY2xpZW50X2tleRgDIAEoDBIOCgZjbGllbnQYBCABKAkSLgoHY29tbWFuZBgFIAEoCzIdLnBpcmMudjJhbHBoYTEuU2Vzc2lvbkNvbW1hbmQiRgoMQ29tbWFuZFJlcGx5EgoKAmlkGAEgASgEEioKBXJlcGx5GAIgASgLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uUmVwbHkiMQoPU25hcHNob3RSZXF1ZXN0EgoKAmlkGAEgASgEEhIKCnNlc3Npb25faWQYAiABKAkiZQoOSGlzdG9yeVJlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRIMCgR1cHRvGAggASgJEg0KBWxpbWl0GAQgASgNSgQIAxAESgQIBRAGSgQIBhAHSgQIBxAIIk4KC0hpc3RvcnlQYWdlEgoKAmlkGAEgASgEEiEKBHBhZ2UYBiABKAsyEy5waXJjLnYyYWxwaGExLlBhZ2VKBAgCEANKBAgDEARKBAgFEAYiUAoTUGFzdFNlc3Npb25zUmVxdWVzdBIKCgJpZBgBIAEoBBItCgRsaXN0GAIgASgLMh8ucGlyYy52MmFscGhhMS5MaXN0UGFzdFNlc3Npb25zIogBChFQYXN0U2Vzc2lvbnNSZXBseRIKCgJpZBgBIAEoBBIvCghzZXNzaW9ucxgCIAEoCzIbLnBpcmMudjJhbHBoYTEuUGFzdFNlc3Npb25zSAASLAoIcmVqZWN0ZWQYAyABKAsyGC5waXJjLnYyYWxwaGExLlJlamVjdGlvbkgAQggKBnJlc3VsdCpyCgpTdG9wUmVhc29uEhsKF1NUT1BfUkVBU09OX1VOU1BFQ0lGSUVEEAASGQoVU1RPUF9SRUFTT05fUkVDT05ORUNUEAESFAoQU1RPUF9SRUFTT05fU1RPUBACEhYKElNUT1BfUkVBU09OX0RJUkVDVBADKlYKCVJlbGF5TW9kZRIaChZSRUxBWV9NT0RFX1VOU1BFQ0lGSUVEEAASFgoSUkVMQVlfTU9ERV9DQVJSSUVEEAESFQoRUkVMQVlfTU9ERV9ESVJFQ1QQAkLRAQoXY29tLnBpcmMubG9jYWwudjFhbHBoYTFCCkxvY2FsUHJvdG9QAVo8cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy9sb2NhbC92MWFscGhhMTtsb2NhbHYxYWxwaGExogIDUExYqgITUGlyYy5Mb2NhbC5WMWFscGhhMcoCE1BpcmNcTG9jYWxcVjFhbHBoYTHiAh9QaXJjXExvY2FsXFYxYWxwaGExXEdQQk1ldGFkYXRh6gIVUGlyYzo6TG9jYWw6OlYxYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
 var PiFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 0);
 var PircdFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 3);
-var ManifestSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 24);
-var SnapshotSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 25);
-var EventsSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 26);
-var CommandReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 28);
-var HistoryPageSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 31);
-var PastSessionsReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 33);
+var ManifestSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 25);
+var SnapshotSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 26);
+var EventsSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 27);
+var CommandReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 29);
+var HistoryPageSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 32);
+var PastSessionsReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 34);
 
 // protocol/agents.json
 var agents_default = [
@@ -8283,7 +8283,7 @@ var wrapper_default = import_websocket.default;
 
 // extension/src/agent/standin.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
-import { existsSync as existsSync6 } from "node:fs";
+import { existsSync as existsSync7 } from "node:fs";
 import { homedir as homedir6 } from "node:os";
 
 // protocol/gen/pirc/v1alpha1/common_pb.ts
@@ -13787,7 +13787,7 @@ var BUILTIN_COMMANDS = new Set(BUILTINS.map((b2) => b2.name));
 
 // extension/src/live.ts
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { existsSync as existsSync3 } from "node:fs";
+import { existsSync as existsSync4 } from "node:fs";
 import { hostname as hostname2 } from "node:os";
 
 // extension/src/attachments.ts
@@ -13983,8 +13983,8 @@ var Uploads = class {
   sweep(now = Date.now()) {
     if (!this.exists()) return;
     const base = this.baseDir();
-    for (const session of readdirSync2(base)) {
-      const dir = join4(base, session);
+    for (const session2 of readdirSync2(base)) {
+      const dir = join4(base, session2);
       let uploads;
       try {
         uploads = readdirSync2(dir);
@@ -14563,9 +14563,9 @@ function questionNotice(q2, number) {
 
 // extension/src/launch.ts
 import { execFile as execFile2 } from "node:child_process";
-import { accessSync as accessSync2, constants as constants3, existsSync as existsSync2, statSync as statSync3 } from "node:fs";
+import { accessSync as accessSync2, constants as constants3, existsSync as existsSync3, statSync as statSync3 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
-import { basename as basename2, join as join6 } from "node:path";
+import { basename as basename3, join as join7 } from "node:path";
 
 // extension/src/rex.ts
 import { accessSync, constants as constants2, statSync as statSync2 } from "node:fs";
@@ -15092,17 +15092,17 @@ function tmuxPane(o2, run2) {
 }
 async function paneNow(t2, r2) {
   const out = await t2.run(bin(t2), ["-S", r2.tmux.socket, "display-message", "-p", "-t", r2.tmux.pane, "#{pane_id} #{pane_pid} #{window_panes} #{window_id} #{window_index} #{session_id} #{window_name}"], t2.env);
-  const [id, pid, panes, window2, index2, session, ...name] = out.replace(/\n$/, "").split(" ");
+  const [id, pid, panes, window2, index2, session2, ...name] = out.replace(/\n$/, "").split(" ");
   if (id !== r2.tmux.pane) throw new Error("the agent's tmux pane has gone");
-  return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session };
+  return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session: session2 };
 }
 function tmuxEnvPart(env) {
   return env.TMUX && env.TMUX_PANE ? { tmux: { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" } } : void 0;
 }
 async function tmuxAt(env) {
   if (!env.TMUX || !env.TMUX_PANE) return void 0;
-  const [session = "", window2 = ""] = (await runTool("tmux", ["display-message", "-p", "-t", env.TMUX_PANE, "#{session_name}	#{window_name}"], env)).replace(/\n$/, "").split("	");
-  return { session, window: window2 };
+  const [session2 = "", window2 = ""] = (await runTool("tmux", ["display-message", "-p", "-t", env.TMUX_PANE, "#{session_name}	#{window_name}"], env)).replace(/\n$/, "").split("	");
+  return { session: session2, window: window2 };
 }
 var tmux = {
   kind: "tmux",
@@ -15943,12 +15943,269 @@ var herdr = {
   }
 };
 
+// extension/src/terminals/zellij.ts
+import { existsSync as existsSync2, readdirSync as readdirSync3 } from "node:fs";
+import { tmpdir as tmpdir2 } from "node:os";
+import { basename as basename2, join as join6 } from "node:path";
+var KEYS3 = { enter: "Enter", escape: "Esc", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "Backspace" };
+function zellijSockets(env) {
+  if (env.ZELLIJ_SOCKET_DIR) return env.ZELLIJ_SOCKET_DIR;
+  if (process.platform === "linux" && env.XDG_RUNTIME_DIR) return join6(env.XDG_RUNTIME_DIR, "zellij");
+  return join6(env.TMPDIR || tmpdir2(), `zellij-${process.getuid?.() ?? 0}`);
+}
+function sessionLives(sockets, id) {
+  try {
+    return readdirSync3(sockets).some((v2) => existsSync2(join6(sockets, v2, id)));
+  } catch {
+    return false;
+  }
+}
+function zellijHere(env) {
+  const session2 = env.ZELLIJ_SESSION_NAME;
+  const pane = env.ZELLIJ_PANE_ID;
+  if (env.ZELLIJ === void 0 || !session2 || !pane) return void 0;
+  return { sockets: zellijSockets(env), cache: env.XDG_CACHE_HOME ?? "", session: session2, sessionId: env.ZELLIJ_SESSION_ID ?? "", pane };
+}
+function reaching(env, f2) {
+  const e = { ...env, ZELLIJ_SOCKET_DIR: f2.sockets };
+  if (f2.cache) e.XDG_CACHE_HOME = f2.cache;
+  else delete e.XDG_CACHE_HOME;
+  return e;
+}
+var serverOf = (f2) => JSON.stringify([f2.sockets, f2.cache]);
+function foldersOf(server) {
+  const [sockets = "", cache = ""] = JSON.parse(server);
+  return { sockets, cache };
+}
+function session(run2, zellij2, f2, name, env) {
+  const e = reaching(env, f2);
+  const action = (args) => run2(zellij2, ["--session", name, "action", ...args], e);
+  return {
+    action,
+    async panes() {
+      const out = await action(["list-panes", "--json", "--all"]);
+      let all;
+      try {
+        all = JSON.parse(out);
+      } catch {
+        throw new Error(`zellij listed no panes: ${JSON.stringify(out.slice(0, 200))}`);
+      }
+      return all.filter((p2) => !p2.is_plugin);
+    }
+  };
+}
+function bin3(t2) {
+  return t2.find("zellij", t2.env.PATH ?? "") ?? "zellij";
+}
+var paneName = (id) => `terminal_${id}`;
+function withEnv(t2, env, command) {
+  const vars2 = Object.entries(env).map(([k2, v2]) => `${k2}=${v2}`);
+  return vars2.length ? [t2.find("env", t2.env.PATH ?? "") ?? "/usr/bin/env", ...vars2, ...command] : command;
+}
+async function openTab(t2, f2, group, cwd, label, env, command, sessionId) {
+  const zellij2 = bin3(t2);
+  const s2 = session(t2.run, zellij2, f2, group, t2.env);
+  const argv = withEnv(t2, env, command);
+  const opened2 = (pane) => ({ kind: "zellij", zellij: zellij2, sockets: f2.sockets, cache: f2.cache, session: group, pane, ...sessionId ? { sessionId } : {}, env: t2.env });
+  if ((await s2.action(["list-clients"])).trim().split("\n").length > 1) {
+    const tab = (await s2.action(["new-tab", "--no-focus", ...label ? ["--name", label] : [], "--cwd", cwd, "--", ...argv])).trim();
+    const pane = (await s2.panes()).find((p2) => String(p2.tab_id) === tab);
+    if (pane) return opened2(String(pane.id));
+  }
+  const made = (await s2.action(["new-pane", "--no-focus", "--cwd", cwd, ...label ? ["--name", label] : [], "--", ...argv])).trim();
+  const id = /^terminal_(\d+)$/.exec(made)?.[1];
+  if (!id) throw new Error(`zellij did not say which pane it opened${made ? `: ${made.slice(0, 120)}` : ""}`);
+  return opened2(id);
+}
+async function zellijStarted(t2, o2) {
+  await t2.wait(STARTED_MS);
+  let p2;
+  try {
+    p2 = (await session(t2.run, o2.zellij, o2, o2.session, t2.env).panes()).find((x2) => String(x2.id) === o2.pane);
+  } catch {
+    p2 = void 0;
+  }
+  if (!p2 || p2.exited) {
+    const status = p2?.exit_status;
+    throw new Error(`pi closed as soon as it started${status != null ? `, with status ${status}` : ""}; start pi by hand in that folder to see why`);
+  }
+}
+function zellijPane(o2, run2) {
+  const s2 = session(run2, o2.zellij, o2, o2.session, o2.env);
+  const now = async () => {
+    if (o2.sessionId && !sessionLives(o2.sockets, o2.sessionId)) return void 0;
+    let panes;
+    try {
+      panes = await s2.panes();
+    } catch (e) {
+      if (NOT_THERE.test(e.message) || /not found|no session|no active/i.test(e.message)) return void 0;
+      throw e;
+    }
+    return panes.find((p2) => String(p2.id) === o2.pane);
+  };
+  const ready = async () => {
+    const p2 = await now();
+    if (!p2) throw new Refused2(GONE2);
+    if (p2.exited) throw new Refused2("the agent has ended");
+  };
+  return {
+    async read() {
+      const p2 = await now();
+      if (!p2) return void 0;
+      const screen = await s2.action(["dump-screen", "--pane-id", paneName(o2.pane)]);
+      return { screen: screenText(screen), ended: p2.exited };
+    },
+    async key(k2) {
+      await ready();
+      await s2.action(["send-keys", "--pane-id", paneName(o2.pane), KEYS3[k2]]);
+    },
+    async text(x2, enter) {
+      await ready();
+      await s2.action(["write-chars", "--pane-id", paneName(o2.pane), x2]);
+      if (enter) await s2.action(["send-keys", "--pane-id", paneName(o2.pane), KEYS3.enter]);
+    }
+  };
+}
+function of(t2, r2) {
+  return session(t2.run, bin3(t2), r2.zellij, r2.zellij.session, t2.env);
+}
+async function paneNow3(t2, r2) {
+  const all = await of(t2, r2).panes();
+  const pane = all.find((p2) => String(p2.id) === r2.zellij.pane);
+  if (!pane) throw new Error("the agent's zellij pane has gone");
+  return { pane, panes: all.filter((p2) => p2.tab_id === pane.tab_id && !p2.is_floating).length };
+}
+async function isZellij(t2, pid) {
+  const name = await t2.run("ps", ["-o", "comm=", "-p", String(pid)], t2.env).catch(() => "");
+  return basename2(name.trim()) === "zellij";
+}
+async function parentOf(t2, pid) {
+  const out = await t2.run("ps", ["-o", "ppid=", "-p", String(pid)], t2.env).catch(() => "");
+  const n3 = Number(out.trim());
+  return n3 > 0 ? n3 : void 0;
+}
+function zellijEnvPart(env) {
+  const z2 = zellijHere(env);
+  return z2 && { zellij: { sockets: z2.sockets, cache: z2.cache, session: z2.session, sessionId: z2.sessionId, pane: z2.pane } };
+}
+async function zellijPlace(env) {
+  const z2 = zellijHere(env);
+  if (!z2) return void 0;
+  const pane = (await session(run, "zellij", z2, z2.session, env).panes()).find((p2) => String(p2.id) === z2.pane);
+  return placeOf({ kind: "zellij", group: z2.session, window: pane?.tab_name, windowNumber: pane && pane.tab_position + 1 });
+}
+var zellij = {
+  kind: "zellij",
+  name: "zellij",
+  // The last three find zellij's folders, which a pane is not told.
+  envKeys: ["ZELLIJ", "ZELLIJ_SESSION_NAME", "ZELLIJ_SESSION_ID", "ZELLIJ_PANE_ID", "ZELLIJ_SOCKET_DIR", "XDG_RUNTIME_DIR", "XDG_CACHE_HOME"],
+  paneKey: "ZELLIJ_PANE_ID",
+  envPart: zellijEnvPart,
+  // The session is named by the variables: zellij names no session by its ID.
+  async ownPart(env) {
+    return zellijEnvPart(env);
+  },
+  async locate(env) {
+    const place = await zellijPlace(env);
+    return place && { place };
+  },
+  async openedOf(env) {
+    const z2 = zellijHere(env);
+    if (!z2) return void 0;
+    return { kind: "zellij", zellij: onPath("zellij", env.PATH ?? "") ?? "zellij", sockets: z2.sockets, cache: z2.cache, session: z2.session, pane: z2.pane, ...z2.sessionId ? { sessionId: z2.sessionId } : {}, env };
+  },
+  in: (r2) => !!r2?.zellij,
+  groupKey: (r2) => `zellij\0${serverOf(r2.zellij)}\0${r2.zellij.session}`,
+  commandGroup: (r2) => ({ kind: "zellij", sockets: r2.zellij.sockets, cache: r2.zellij.cache, session: r2.zellij.session }),
+  current: (r2) => r2,
+  groupWords: (r2) => `zellij session ${r2.zellij.session}`,
+  besideWords: (r2, group) => ({ label: "new zellij tab", description: `a tab in zellij session ${group || r2.zellij.session}` }),
+  where: (group) => `a tab in zellij session ${group}`,
+  async openBeside(t2, r2, tab) {
+    const z2 = r2.zellij;
+    const o2 = await openTab(t2, z2, z2.session, tab.cwd, tab.name, tab.env, tab.command, z2.sessionId || void 0);
+    await zellijStarted(t2, o2);
+    return o2;
+  },
+  pane: (o2, run2) => zellijPane(o2, run2),
+  async rename(t2, r2, name) {
+    const { pane, panes } = await paneNow3(t2, r2);
+    if (panes !== 1 || pane.tab_name === name) return false;
+    await of(t2, r2).action(["rename-tab-by-id", String(pane.tab_id), name]);
+    return true;
+  },
+  // zellij names no pane's process: the pane's own program is a child of
+  // zellij's server.
+  async shape(t2, r2, _pid, ppid, via, how) {
+    const { pane, panes } = await paneNow3(t2, r2);
+    const agentRoot = await isZellij(t2, ppid);
+    const above = agentRoot ? void 0 : await parentOf(t2, ppid);
+    const shellRoot = above !== void 0 && await isZellij(t2, above);
+    return {
+      alone: panes === 1,
+      how: how(await via((pp) => pp === ppid && shellRoot), agentRoot),
+      label: pane.tab_name,
+      window: String(pane.tab_id),
+      index: pane.tab_position + 1,
+      tab: String(pane.tab_id)
+    };
+  },
+  // The pane replaced where it lasts (zellij keeps a pane whose command
+  // ended); else a tab in its session.
+  async replace(t2, r2, shape, s2) {
+    const z2 = r2.zellij;
+    const argv = withEnv(t2, s2.env, s2.command);
+    const made = await of(t2, r2).action(["new-pane", "--in-place", "--pane-id", paneName(z2.pane), "--close-replaced-pane", "--cwd", s2.folder, "--", ...argv]).catch(() => "");
+    const id = /^terminal_(\d+)$/.exec(made.trim())?.[1];
+    if (id) return { kind: "zellij", zellij: bin3(t2), sockets: z2.sockets, cache: z2.cache, session: z2.session, pane: id, ...z2.sessionId ? { sessionId: z2.sessionId } : {}, env: t2.env };
+    return openTab(t2, z2, z2.session, s2.folder, shape.label, s2.env, s2.command, z2.sessionId || void 0);
+  },
+  async keepPane() {
+  },
+  async type(t2, r2, line2) {
+    const s2 = of(t2, r2);
+    await s2.action(["write-chars", "--pane-id", paneName(r2.zellij.pane), line2]);
+    await s2.action(["send-keys", "--pane-id", paneName(r2.zellij.pane), KEYS3.enter]);
+  },
+  async paneOfReport(t2, r2) {
+    const z2 = r2.zellij;
+    return { kind: "zellij", zellij: bin3(t2), sockets: z2.sockets, cache: z2.cache, session: z2.session, pane: z2.pane, ...z2.sessionId ? { sessionId: z2.sessionId } : {}, env: t2.env };
+  },
+  // Each zellij the reports name: pircd cannot find the person's own.
+  // Sessions that ended, kept to be brought back, are left out.
+  async groups(tools, reports, _base, add) {
+    const found = /* @__PURE__ */ new Map();
+    for (const r2 of reports) if (r2.zellij) found.set(serverOf(r2.zellij), r2);
+    for (const [server, r2] of found) {
+      const t2 = tools(r2);
+      const zellij2 = t2.find("zellij", t2.env.PATH ?? "");
+      if (!zellij2) continue;
+      try {
+        const out = await t2.run(zellij2, ["list-sessions", "--no-formatting"], reaching(t2.env, r2.zellij));
+        for (const line2 of out.split("\n")) {
+          if (!line2.trim() || line2.includes("(EXITED")) continue;
+          const name = line2.replace(/ \[Created .*$/, "").trim();
+          if (name) add({ kind: "zellij", name, server, target: name });
+        }
+      } catch {
+      }
+    }
+  },
+  movesLive: () => false,
+  async moveLive() {
+    throw new Error("zellij moves no pane to another session");
+  },
+  async startIn(t2, g2, s2, name) {
+    return openTab(t2, foldersOf(g2.server), g2.target, s2.folder, name, s2.env, s2.command);
+  }
+};
+
 // extension/src/terminals/index.ts
 function terminals() {
-  return [rex, tmux, herdr];
+  return [rex, tmux, herdr, zellij];
 }
 function nearestFirst() {
-  return [rex, herdr, tmux];
+  return [rex, herdr, zellij, tmux];
 }
 function isKind2(k2) {
   return terminals().some((t2) => t2.kind === k2);
@@ -15977,7 +16234,7 @@ function parseLauncher(data) {
 }
 function piCommand(argv = process.argv, execPath = process.execPath) {
   const entry = argv[1];
-  return entry && existsSync2(entry) ? [execPath, entry] : ["pi"];
+  return entry && existsSync3(entry) ? [execPath, entry] : ["pi"];
 }
 function runsPi(command, env) {
   return new Promise(
@@ -15992,7 +16249,7 @@ function runsPi(command, env) {
 function onPath(name, path2 = "") {
   for (const dir of path2.split(":")) {
     if (!dir.startsWith("/")) continue;
-    const file = join6(dir, name);
+    const file = join7(dir, name);
     try {
       accessSync2(file, constants3.X_OK);
       if (statSync3(file).isFile()) return file;
@@ -16005,7 +16262,7 @@ async function runnable(command, env = process.env, check = runsPi) {
   const [runtime, entry, ...rest] = command;
   const tries = [command];
   if (runtime && entry && !rest.length) {
-    const named2 = onPath(basename2(runtime), env.PATH);
+    const named2 = onPath(basename3(runtime), env.PATH);
     if (named2 && named2 !== runtime) tries.push([named2, entry]);
     tries.push([entry]);
   }
@@ -16035,7 +16292,7 @@ function launchEnv(env, launchId) {
 function launchFolder(cwd, home = homedir3()) {
   const given = cwd.trim();
   if (!given) return { problem: "no folder given" };
-  const path2 = given === "~" ? home : given.startsWith("~/") ? join6(home, given.slice(2)) : given;
+  const path2 = given === "~" ? home : given.startsWith("~/") ? join7(home, given.slice(2)) : given;
   if (!path2.startsWith("/")) return { problem: `not a full path: ${given}` };
   try {
     if (!statSync3(path2).isDirectory()) return { problem: `not a folder: ${path2}` };
@@ -16066,16 +16323,6 @@ function beside(kind, label, tools, where) {
   };
 }
 var report = (part) => ({ command: [], path: "", shell: "", env: {}, ...part });
-function tmuxLauncher(env, exec = run, wait = sleep) {
-  const pane = env.TMUX_PANE;
-  if (!env.TMUX || !pane) return void 0;
-  return beside("tmux", "new tmux window", () => own(env, exec, wait), async () => report({ tmux: { socket: env.TMUX.split(",")[0], pane, session: "", window: "" } }));
-}
-function herdrLauncher(env, connect2 = herdrSession) {
-  const at3 = herdrPane(env);
-  if (!at3) return void 0;
-  return beside("herdr", "new herdr tab", () => own(env, run, sleep, connect2), async () => report({ herdr: { socket: at3.socket, pane: at3.paneId, workspace: "" } }));
-}
 var runLaunch = (cmd, args, env) => new Promise(
   (resolve4, reject) => execFile2(cmd, args, { env, timeout: LAUNCH_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve4(out))
 );
@@ -16088,8 +16335,19 @@ function rexLauncher(env, at3, exec = runLaunch, wait = sleep, here = rexHere) {
     return report({ rex: { server: now.server, block: now.block, sessionId: now.sessionId, session: now.session, window: now.window } });
   });
 }
+function envLauncher(t2, env) {
+  const part = t2.envPart(env);
+  if (!part) return void 0;
+  const at3 = report(part);
+  return beside(t2.kind, t2.besideWords(at3, "").label, () => own(env, run, sleep), async () => at3);
+}
 function builtInLauncher(env = process.env, rex2) {
-  return rexLauncher(env, rex2) ?? herdrLauncher(env) ?? tmuxLauncher(env);
+  if (rex2) return rexLauncher(env, rex2);
+  for (const t2 of nearestFirst()) {
+    const l2 = t2.kind === "rex" ? void 0 : envLauncher(t2, env);
+    if (l2) return l2;
+  }
+  return void 0;
 }
 var LauncherChoice = class {
   // builtIn: the built-in one now, as where pi runs is found.
@@ -16115,8 +16373,8 @@ var LauncherChoice = class {
 // extension/src/pi/session-info.ts
 import { execFile as execFile3 } from "node:child_process";
 import { mkdirSync as mkdirSync6, mkdtempSync, rmSync as rmSync3, writeFileSync as writeFileSync5 } from "node:fs";
-import { basename as basename3, dirname as dirname5, isAbsolute, join as join7, resolve as resolve2 } from "node:path";
-import { homedir as homedir4, tmpdir as tmpdir2 } from "node:os";
+import { basename as basename4, dirname as dirname5, isAbsolute, join as join8, resolve as resolve2 } from "node:path";
+import { homedir as homedir4, tmpdir as tmpdir3 } from "node:os";
 function sessionInfo(sm, context) {
   const m2 = { total: 0, user: 0, assistant: 0, toolCalls: 0, toolResults: 0 };
   const t2 = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -16188,7 +16446,7 @@ function runPi(command, ms4 = EXPORT_MS) {
 async function exportSession(sm, path2, run2) {
   const cwd = sm.getCwd();
   const want = unquote(path2.trim());
-  const out = want ? want.startsWith("~/") ? join7(homedir4(), want.slice(2)) : isAbsolute(want) ? want : resolve2(cwd, want) : void 0;
+  const out = want ? want.startsWith("~/") ? join8(homedir4(), want.slice(2)) : isAbsolute(want) ? want : resolve2(cwd, want) : void 0;
   if (out?.endsWith(".jsonl")) {
     mkdirSync6(dirname5(out), { recursive: true });
     writeFileSync5(out, branchJsonl(sm));
@@ -16196,11 +16454,11 @@ async function exportSession(sm, path2, run2) {
   }
   const file = sm.getSessionFile();
   if (!file || !sm.getEntries().length) throw new Error("the session is not saved yet: send a message first");
-  const html = out ?? join7(cwd, `pi-session-${basename3(file, ".jsonl")}.html`);
+  const html = out ?? join8(cwd, `pi-session-${basename4(file, ".jsonl")}.html`);
   mkdirSync6(dirname5(html), { recursive: true });
-  const dir = mkdtempSync(join7(tmpdir2(), "pirc-export-"));
+  const dir = mkdtempSync(join8(tmpdir3(), "pirc-export-"));
   try {
-    const copy = join7(dir, basename3(file));
+    const copy = join8(dir, basename4(file));
     writeFileSync5(copy, sessionCopy(sm));
     await run2(["--export", copy, html]);
   } finally {
@@ -16353,7 +16611,7 @@ function forkProblem(ctx, id, position) {
   if (position === "before" && !(e.type === "message" && e.message.role === "user")) return "not a user message of this session";
   const target = position === "at" ? e.id : e.parentId;
   const file = sm.getSessionFile();
-  if (target && file && !existsSync3(file)) return "pi has not saved this session yet: it has no reply to keep";
+  if (target && file && !existsSync4(file)) return "pi has not saved this session yet: it has no reply to keep";
   return void 0;
 }
 function treeProblem(ctx, id) {
@@ -16373,7 +16631,7 @@ async function resumeProblem(ctx, path2) {
   const find = async (all) => (await pastSessions(ctx, all)).find((s2) => s2.path === path2);
   const info = await find(false) ?? await find(true);
   if (!info) return "pi has no such saved session";
-  if (info.cwd && !existsSync3(info.cwd)) return `its folder no longer exists: ${info.cwd}`;
+  if (info.cwd && !existsSync4(info.cwd)) return `its folder no longer exists: ${info.cwd}`;
   return void 0;
 }
 var ACTION_FOR = {
@@ -16562,7 +16820,7 @@ var Live = class {
   /** The session's file, once pi has saved it (pi writes it with the first reply). */
   sessionFile() {
     const file = this.ctx.sessionManager.getSessionFile();
-    return file && existsSync3(file) ? file : void 0;
+    return file && existsSync4(file) ? file : void 0;
   }
   /** pi's /session, as text (pi/session-info.ts). */
   sessionInfo() {
@@ -17222,7 +17480,7 @@ var Live = class {
       case "launch": {
         const { requestId } = body.value;
         const launcher = this.sink.launcher();
-        if (!launcher) return respond(errorReply(requestId, 4 /* INVALID */, "this pi cannot open another: it runs in none of Rex, tmux and herdr, and no extension gives a launcher"));
+        if (!launcher) return respond(errorReply(requestId, 4 /* INVALID */, "this pi cannot open another: it runs in none of Rex, tmux, herdr and zellij, and no extension gives a launcher"));
         if (launcher.unavailable) return respond(errorReply(requestId, 4 /* INVALID */, launcher.unavailable));
         const folder2 = launchFolder(body.value.cwd);
         if ("problem" in folder2) return respond(errorReply(requestId, 4 /* INVALID */, folder2.problem));
@@ -17716,7 +17974,7 @@ var ChildLog = class {
   // an earlier part's. Undefined when no message's is.
   part(lines) {
     const byId = new Map(lines.map((l2) => [l2.e.id, l2.e]));
-    const parentOf = (e) => {
+    const parentOf2 = (e) => {
       let p2 = e.parentId ?? null;
       for (let i2 = 0; p2 && i2 < 1e4; i2++) {
         const r2 = byId.get(p2);
@@ -17730,7 +17988,7 @@ var ChildLog = class {
     for (let i2 = 0; i2 < lines.length; i2++) {
       const e = lines[i2].e;
       if (!isMessage2(e)) continue;
-      const parent = parentOf(e);
+      const parent = parentOf2(e);
       if (parent !== void 0) return { lines: lines.slice(i2), parent, at: lines[i2].at };
     }
     return void 0;
@@ -20651,7 +20909,7 @@ function joinWidget(text, qr2) {
 // extension/src/hosted.ts
 import { randomBytes as randomBytes4 } from "node:crypto";
 import { writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join8 } from "node:path";
+import { join as join9 } from "node:path";
 
 // relay-client/channel.ts
 var PIECE_DATA_MAX = 65518;
@@ -21480,7 +21738,7 @@ var Hosted = class _Hosted {
     const end = !ours ? { kind: "left" } : conflict !== void 0 ? { kind: "conflict", counter: conflict } : { kind: "removed" };
     if (ours) {
       try {
-        writeFileSync6(join8(this.dir, ENDED_FILE), end.kind + "\n", { mode: 384 });
+        writeFileSync6(join9(this.dir, ENDED_FILE), end.kind + "\n", { mode: 384 });
       } catch {
       }
     }
@@ -21708,7 +21966,7 @@ function parseLaunch(v2) {
     const requests = Array.isArray(o2.requests) ? o2.requests.filter((r2) => typeof r2 === "string") : ["launch"];
     return { kind: "command", command, label: text(o2.label, 64) || "command", description: text(o2.description, 120), timeoutMs: timeout, requests };
   }
-  return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
+  return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", "zellij", a command, or {"command": [...]}' };
 }
 var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
@@ -21946,7 +22204,7 @@ function signalGroup(child, sig) {
 }
 var sleep2 = (ms4) => new Promise((r2) => setTimeout(r2, ms4));
 function reportFrame(r2) {
-  return { case: "report", value: { rex: r2.rex, tmux: r2.tmux, herdr: r2.herdr, command: r2.command, path: r2.path, shell: r2.shell, env: r2.env, tmuxTmpdir: r2.tmuxTmpdir ?? "", rexServer: r2.rexServer ?? "", agentPid: r2.agentPid ?? 0 } };
+  return { case: "report", value: { rex: r2.rex, tmux: r2.tmux, herdr: r2.herdr, zellij: r2.zellij, command: r2.command, path: r2.path, shell: r2.shell, env: r2.env, tmuxTmpdir: r2.tmuxTmpdir ?? "", rexServer: r2.rexServer ?? "", agentPid: r2.agentPid ?? 0 } };
 }
 async function ownReport(env, command, pid = process.pid, part = (t2) => t2.ownPart(env, pid)) {
   const r2 = baseReport(env, command);
@@ -23463,9 +23721,9 @@ var Host = class _Host {
     return { agent: "pi", ...page(all, list) };
   }
   // --- Sink -------------------------------------------------------------
-  routed(session, clientKey, m2) {
+  routed(session2, clientKey, m2) {
     this.conn?.send(create(FrameSchema, {
-      body: { case: "routed", value: { session, clientKey, payload: toBinary(SessionMessageSchema, m2) } }
+      body: { case: "routed", value: { session: session2, clientKey, payload: toBinary(SessionMessageSchema, m2) } }
     }));
   }
   broadcast(live, m2) {
@@ -23599,20 +23857,20 @@ var Host = class _Host {
       return;
     }
     if (body.case !== "routed") return;
-    const { session, clientKey, payload } = body.value;
+    const { session: session2, clientKey, payload } = body.value;
     let m2;
     try {
       m2 = fromBinary(SessionMessageSchema, payload);
     } catch {
-      if (session) this.routed(session, clientKey, errorReply("", 4 /* INVALID */, "undecodable message"));
+      if (session2) this.routed(session2, clientKey, errorReply("", 4 /* INVALID */, "undecodable message"));
       return;
     }
-    if (!session || !this.key || !sameBytes(session.hostKey, this.key.publicKey)) return;
-    if (session.instanceId !== this.instanceId) {
-      this.routed(session, clientKey, errorReply(messageRequestId(m2), 7 /* SESSION_GONE */, "session is no longer live in this process"));
+    if (!session2 || !this.key || !sameBytes(session2.hostKey, this.key.publicKey)) return;
+    if (session2.instanceId !== this.instanceId) {
+      this.routed(session2, clientKey, errorReply(messageRequestId(m2), 7 /* SESSION_GONE */, "session is no longer live in this process"));
       return;
     }
-    this.request(session.sessionId, clientKey, m2, (reply) => this.routed(session, clientKey, reply));
+    this.request(session2.sessionId, clientKey, m2, (reply) => this.routed(session2, clientKey, reply));
   }
   // A client's request for a session: run, or answered from the replies
   // kept for repeats; deliver sends the answer to that client.
@@ -23701,18 +23959,18 @@ function endedOf(reason, file) {
 
 // extension/src/pircd/link.ts
 import { spawn as spawnChild2 } from "node:child_process";
-import { closeSync as closeSync3, existsSync as existsSync5, openSync as openSync3 } from "node:fs";
+import { closeSync as closeSync3, existsSync as existsSync6, openSync as openSync3 } from "node:fs";
 import { connect } from "node:net";
-import { join as join10 } from "node:path";
+import { join as join11 } from "node:path";
 import { performance } from "node:perf_hooks";
 
 // extension/src/pircd/builds.ts
-import { appendFileSync as appendFileSync2, copyFileSync as copyFileSync2, existsSync as existsSync4, mkdirSync as mkdirSync7, readdirSync as readdirSync3, readFileSync as readFileSync5, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync4, statSync as statSync4 } from "node:fs";
-import { dirname as dirname6, join as join9 } from "node:path";
+import { appendFileSync as appendFileSync2, copyFileSync as copyFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync7, readdirSync as readdirSync4, readFileSync as readFileSync5, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync4, statSync as statSync4 } from "node:fs";
+import { dirname as dirname6, join as join10 } from "node:path";
 var BUILD_FILE = "pircd.js";
 var SOURCES_FILE = "sources";
 function buildsDir(stateDir) {
-  return join9(dirname6(stateDir), "builds");
+  return join10(dirname6(stateDir), "builds");
 }
 function parse(v2) {
   const m2 = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v2.trim());
@@ -23722,27 +23980,27 @@ function isRelease(v2) {
   return parse(v2) !== void 0;
 }
 function publishBuild(dir, version, file) {
-  if (!isRelease(version) || !/\.m?js$/.test(file) || !existsSync4(file)) return;
-  const target = join9(dir, version, BUILD_FILE);
-  mkdirSync7(join9(dir, version), { recursive: true, mode: 448 });
+  if (!isRelease(version) || !/\.m?js$/.test(file) || !existsSync5(file)) return;
+  const target = join10(dir, version, BUILD_FILE);
+  mkdirSync7(join10(dir, version), { recursive: true, mode: 448 });
   if (realpathSync2(file).startsWith(`${realpathSync2(dir)}/`)) return;
   const st2 = statSync4(file);
   const line2 = `${realpathSync2(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
-  if (!sourcesOf(dir, version).includes(line2)) appendFileSync2(join9(dir, version, SOURCES_FILE), `${line2}
+  if (!sourcesOf(dir, version).includes(line2)) appendFileSync2(join10(dir, version, SOURCES_FILE), `${line2}
 `, { mode: 384 });
-  if (existsSync4(target)) return;
+  if (existsSync5(target)) return;
   const temp = `${target}.${process.pid}.${Date.now()}`;
   copyFileSync2(file, temp);
   try {
     renameSync5(temp, target);
   } catch (e) {
     rmSync4(temp, { force: true });
-    if (!existsSync4(target)) throw e;
+    if (!existsSync5(target)) throw e;
   }
 }
 function sourcesOf(dir, version) {
   try {
-    return readFileSync5(join9(dir, version, SOURCES_FILE), "utf8").split("\n").filter(Boolean);
+    return readFileSync5(join10(dir, version, SOURCES_FILE), "utf8").split("\n").filter(Boolean);
   } catch {
     return [];
   }
@@ -23777,7 +24035,7 @@ var PircdLink = class {
   sys;
   readers = /* @__PURE__ */ new WeakMap();
   get pidPath() {
-    return join10(this.o.paths.stateDir, PID_FILE);
+    return join11(this.o.paths.stateDir, PID_FILE);
   }
   setState(s2) {
     this.state = s2;
@@ -23840,7 +24098,7 @@ var PircdLink = class {
     this.failures++;
     this.o.log(`pircd: ${why} (${this.failures} in a row)`);
     if (this.failures >= FAILED_STARTS) {
-      if (this.state.kind !== "direct") this.o.say(`pirc: pircd failed to start ${this.failures} times; this pi connects directly and tries pircd again every minute (log: ${join10(this.o.paths.stateDir, LOG_FILE)})`, "warning");
+      if (this.state.kind !== "direct") this.o.say(`pirc: pircd failed to start ${this.failures} times; this pi connects directly and tries pircd again every minute (log: ${join11(this.o.paths.stateDir, LOG_FILE)})`, "warning");
       this.setState({ kind: "direct", why: `pircd failed to start: ${why}` });
       this.later(RETRY_MS, () => void this.run());
       return;
@@ -23884,7 +24142,7 @@ var PircdLink = class {
     const first = await this.connectOnce();
     if (first) return first;
     privateDir(this.o.paths.stateDir, this.o.uid);
-    const release = await takeLock(join10(this.o.paths.stateDir, LOCK_FILE), this.me(), { timeoutMs: 2 * LISTEN_WAIT_MS + 5e3, sys: this.sys });
+    const release = await takeLock(join11(this.o.paths.stateDir, LOCK_FILE), this.me(), { timeoutMs: 2 * LISTEN_WAIT_MS + 5e3, sys: this.sys });
     try {
       const again = await this.connectOnce();
       if (again) return again;
@@ -23934,7 +24192,7 @@ var PircdLink = class {
   }
   spawn() {
     const cmd = this.o.command();
-    const log = openSync3(join10(this.o.paths.stateDir, LOG_FILE), "a", 384);
+    const log = openSync3(join11(this.o.paths.stateDir, LOG_FILE), "a", 384);
     const spawn3 = this.o.spawn ?? spawnChild2;
     const opts = { detached: true, stdio: ["ignore", log, log], env: this.o.env, cwd: this.o.cwd };
     const plain2 = () => {
@@ -24070,7 +24328,7 @@ var PircdLink = class {
   async replaceHung(welcome) {
     try {
       privateDir(this.o.paths.stateDir, this.o.uid);
-      const release = await takeLock(join10(this.o.paths.stateDir, LOCK_FILE), this.me(), { timeoutMs: 2 * LISTEN_WAIT_MS + 5e3, sys: this.sys });
+      const release = await takeLock(join11(this.o.paths.stateDir, LOCK_FILE), this.me(), { timeoutMs: 2 * LISTEN_WAIT_MS + 5e3, sys: this.sys });
       try {
         const rec = readRecord(this.pidPath);
         if (rec && rec.pid === welcome.pid) await this.kill(rec);
@@ -24131,7 +24389,7 @@ var PircdLink = class {
    */
   async restart() {
     privateDir(this.o.paths.stateDir, this.o.uid);
-    const release = await takeLock(join10(this.o.paths.stateDir, LOCK_FILE), this.me(), { timeoutMs: 2 * LISTEN_WAIT_MS + 5e3, sys: this.sys });
+    const release = await takeLock(join11(this.o.paths.stateDir, LOCK_FILE), this.me(), { timeoutMs: 2 * LISTEN_WAIT_MS + 5e3, sys: this.sys });
     try {
       const rec = readRecord(this.pidPath);
       if (rec && rec.pid && alive(rec, this.sys)) {
@@ -24517,14 +24775,14 @@ function standIn(agent2, first) {
         }
       },
       enabled: () => pircdSettings(config).enabled && hasAccount(dir),
-      command: () => agent2.pircd && existsSync6(agent2.pircd) ? [process.execPath, agent2.pircd] : ["/usr/bin/false"],
+      command: () => agent2.pircd && existsSync7(agent2.pircd) ? [process.execPath, agent2.pircd] : ["/usr/bin/false"],
       // The bridge's pircd joins the computer's builds, so that the newest
       // installed runs (pircd/builds.ts); agent.version is the PiRC release.
       ...agent2.pircd ? { build: { version: agent2.version, file: agent2.pircd } } : {},
       ...agent2.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
       // The model's settings reach the pircd it starts only with the model on.
       env: cleanEnv(process.env, !!agent2.model && pircdSettings(config).model),
-      systemd: process.platform === "linux" && existsSync6(`/run/user/${process.getuid?.() ?? -1}/systemd/private`),
+      systemd: process.platform === "linux" && existsSync7(`/run/user/${process.getuid?.() ?? -1}/systemd/private`),
       cwd: homedir6(),
       log: (line2) => host.log(line2),
       say: (text) => process.stderr.write(`pirc: ${text}
@@ -26257,7 +26515,7 @@ ${String(e.additionalDetails).trim()}` : message;
 
 // extension/src/codex/terminal.ts
 import { readFileSync as readFileSync6, readlinkSync } from "node:fs";
-import { basename as basename4 } from "node:path";
+import { basename as basename5 } from "node:path";
 
 // extension/src/opened.ts
 async function openedOf(env, pid) {
@@ -26276,8 +26534,8 @@ function terminals2(procs) {
   const out = [];
   for (const p2 of procs) {
     let a2 = p2.args;
-    if (a2.length > 1 && basename4(a2[0]) === "node") a2 = a2.slice(1);
-    if (basename4(a2[0] ?? "") !== "codex") continue;
+    if (a2.length > 1 && basename5(a2[0]) === "node") a2 = a2.slice(1);
+    if (basename5(a2[0] ?? "") !== "codex") continue;
     if (HEADLESS.has(a2[1] ?? "")) continue;
     out.push({ ...p2, args: a2 });
   }
@@ -26418,16 +26676,16 @@ async function codexTerminal(pid, env) {
 
 // extension/src/codex/bridge.ts
 var SELF2 = agent("codex");
-var VERSION = true ? "0.7.1-test.110" : "dev";
+var VERSION = true ? "0.7.1-test.112" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
-var CODEX_HOME = process.env.CODEX_HOME || join11(homedir7(), ".codex");
+var CODEX_HOME = process.env.CODEX_HOME || join12(homedir7(), ".codex");
 var LEFT_MS = 1e4;
-var MARKS = join11(dirname7(configPath()), "codex-sessions");
+var MARKS = join12(dirname7(configPath()), "codex-sessions");
 var marks = {
   read(id) {
     if (!/^[\w-]+$/.test(id)) return void 0;
     try {
-      const m2 = JSON.parse(readFileSync7(join11(MARKS, `${id}.json`), "utf8"));
+      const m2 = JSON.parse(readFileSync7(join12(MARKS, `${id}.json`), "utf8"));
       return { muted: m2.muted === true, pinned: typeof m2.pinned === "number" && Number.isFinite(m2.pinned) && m2.pinned > 0 ? m2.pinned : 0, hidden: m2.hidden === true };
     } catch {
       return void 0;
@@ -26436,22 +26694,22 @@ var marks = {
   write(id, m2) {
     if (!/^[\w-]+$/.test(id)) throw new Error(`not a session ID: ${id}`);
     mkdirSync8(MARKS, { recursive: true, mode: 448 });
-    const path2 = join11(MARKS, `${id}.json`);
+    const path2 = join12(MARKS, `${id}.json`);
     writeFileSync7(`${path2}.tmp`, JSON.stringify(m2) + "\n", { mode: 384 });
     renameSync6(`${path2}.tmp`, path2);
   }
 };
-var PHOTOS = join11(tmpdir3(), "pirc-codex");
+var PHOTOS = join12(tmpdir4(), "pirc-codex");
 var files = new Uploads();
 try {
   files.sweep();
 } catch {
 }
 function savePhoto(sessionId, data, mediaType) {
-  const dir = join11(PHOTOS, sessionId || "session");
+  const dir = join12(PHOTOS, sessionId || "session");
   mkdirSync8(dir, { recursive: true, mode: 448 });
   const ext = mediaType.split("/")[1]?.replace(/[^a-z0-9]/g, "") || "png";
-  const path2 = join11(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`);
+  const path2 = join12(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`);
   writeFileSync7(path2, data, { mode: 384 });
   return path2;
 }
@@ -26474,18 +26732,18 @@ function startBridge(thread, replaces) {
   child.unref();
 }
 function startChatBridge(replaces, o2) {
-  const dir = join11(tmpdir3(), "pirc-codex-start");
+  const dir = join12(tmpdir4(), "pirc-codex-start");
   mkdirSync8(dir, { recursive: true, mode: 448 });
-  const file = join11(dir, `${replaces}.${process.pid}.${Date.now()}.json`);
+  const file = join12(dir, `${replaces}.${process.pid}.${Date.now()}.json`);
   writeFileSync7(file, JSON.stringify(o2), { mode: 384 });
   const child = spawn2(process.execPath, [fileURLToPath(import.meta.url), "--start", replaces, file], { detached: true, stdio: "ignore", env: process.env });
   child.unref();
 }
-var upFile = (thread) => join11(tmpdir3(), "pirc-codex-up", `${thread}.up`);
+var upFile = (thread) => join12(tmpdir4(), "pirc-codex-up", `${thread}.up`);
 function claim(thread) {
-  const dir = join11(process.env.PLUGIN_DATA || join11(tmpdir3(), "pirc-codex"), "bridges");
+  const dir = join12(process.env.PLUGIN_DATA || join12(tmpdir4(), "pirc-codex"), "bridges");
   mkdirSync8(dir, { recursive: true, mode: 448 });
-  const file = join11(dir, `${thread.replace(/[^A-Za-z0-9-]/g, "")}.pid`);
+  const file = join12(dir, `${thread.replace(/[^A-Za-z0-9-]/g, "")}.pid`);
   const take = () => {
     try {
       writeFileSync7(file, String(process.pid), { flag: "wx" });
@@ -26552,8 +26810,8 @@ async function bridge(threadId, replaces, startFile) {
   }
   let terminalsTimer;
   let leftTimer;
-  const socket = join11(CODEX_HOME, "app-server-control", "app-server-control.sock");
-  if (!existsSync7(socket)) {
+  const socket = join12(CODEX_HOME, "app-server-control", "app-server-control.sock");
+  if (!existsSync8(socket)) {
     release();
     return;
   }
@@ -26643,7 +26901,7 @@ async function bridge(threadId, replaces, startFile) {
         effort = EFFORT[level] ?? "medium";
       },
       status: (text) => s2.log(text),
-      pircd: join11(HERE, "pircd.mjs"),
+      pircd: join12(HERE, "pircd.mjs"),
       offline: (joined) => joined ? "PiRC: pircd is turned off" : "PiRC: this computer is not on a PiRC account",
       model: {
         connected: (sendFrame, version) => {
@@ -26665,10 +26923,10 @@ async function bridge(threadId, replaces, startFile) {
     for (const [i2, p2] of parts.entries()) {
       if (p2.type === "text" && p2.text) out.push({ type: "text", text: p2.text, text_elements: [] });
       if (p2.type === "image" && p2.data) {
-        const dir = join11(tmpdir3(), "pirc-codex", thread);
+        const dir = join12(tmpdir4(), "pirc-codex", thread);
         mkdirSync8(dir, { recursive: true, mode: 448 });
         const ext = (p2.mimeType ?? "image/png").split("/")[1]?.replace(/[^a-z0-9]/g, "") || "png";
-        const path2 = join11(dir, `${Date.now()}-${i2}.${ext}`);
+        const path2 = join12(dir, `${Date.now()}-${i2}.${ext}`);
         writeFileSync7(path2, Buffer.from(p2.data, "base64"), { mode: 384 });
         out.push({ type: "localImage", path: path2 });
       }
@@ -26907,7 +27165,7 @@ async function bridge(threadId, replaces, startFile) {
     if (!started2) rmSync5(upFile(next), { force: true });
     if (!started2) startBridge(next, thread);
     chatStarted = void 0;
-    for (let i2 = 0; i2 < 50 && !closed && !existsSync7(upFile(next)); i2++) await new Promise((r2) => setTimeout(r2, 100));
+    for (let i2 = 0; i2 < 50 && !closed && !existsSync8(upFile(next)); i2++) await new Promise((r2) => setTimeout(r2, 100));
     await request2("thread/unsubscribe", { threadId: thread }).catch(() => void 0);
     quit(2, next);
   }
