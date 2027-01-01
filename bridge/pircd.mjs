@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.114. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.120. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -15893,6 +15893,8 @@ var ModelHost = class _ModelHost {
   // numbers on from there, so a client's old position is never taken as
   // one of its new life.
   ended = /* @__PURE__ */ new Map();
+  // An ended session's key, to the session that took its place.
+  replaced = /* @__PURE__ */ new Map();
   clients = /* @__PURE__ */ new Map();
   adapters = /* @__PURE__ */ new Map();
   // Every link of an instance open now; `adapters` has its latest.
@@ -16039,6 +16041,16 @@ var ModelHost = class _ModelHost {
         if (!p2 || p2.adapter !== a2) return;
         this.pending.delete(k2.value.id);
         const reply = k2.value.reply ?? create(SessionReplySchema, { body: { case: "accepted", value: {} } });
+        const n2 = reply.body.case === "rejection" && reply.body.value.code === GONE2 && !this.sessions.has(p2.held.key) ? this.successor(p2.held.key) : void 0;
+        if (n2) {
+          const waiters = p2.waiters;
+          p2.waiters = [];
+          this.settle(p2, reply, true);
+          return this.run(n2, p2.cmd, { ...p2.from, done: (r2) => {
+            for (const w2 of waiters.slice(1)) w2(r2);
+            p2.from.done(r2);
+          } });
+        }
         return this.settle(p2, reply, true);
       }
       case "historyPage": {
@@ -16213,6 +16225,10 @@ var ModelHost = class _ModelHost {
     this.o.onSession?.({ kind: "ended", instance: h2.instance, session: h2.session, state: h2.state, reason, replacedBy });
     this.ended.set(h2.key, h2.seq);
     if (this.ended.size > ENDED_KEPT) this.ended.delete(this.ended.keys().next().value);
+    if (replacedBy) {
+      this.replaced.set(h2.key, replacedBy);
+      if (this.replaced.size > ENDED_KEPT) this.replaced.delete(this.replaced.keys().next().value);
+    }
     for (const c2 of this.live()) {
       c2.subs.delete(h2.key);
       c2.left.delete(h2.key);
@@ -16513,7 +16529,11 @@ var ModelHost = class _ModelHost {
       c2.reasons.delete(key2);
       return this.reply(c2, s2.clientSeq, key2, { case: "done", value: {} });
     }
-    if (!h2) return this.reject(c2, s2.clientSeq, key2, GONE2, this.ended.has(key2) ? "the session has ended" : "no such session");
+    if (!h2) {
+      const n2 = b2.case === "command" && b2.value.body.case === "action" ? this.successor(key2) : void 0;
+      if (n2 && b2.case === "command") return this.command(c2, s2.clientSeq, n2, b2.value);
+      return this.reject(c2, s2.clientSeq, key2, GONE2, this.ended.has(key2) ? "the session has ended" : "no such session");
+    }
     switch (b2.case) {
       case "subscribe":
         return this.subscribe(c2, s2.clientSeq, h2, b2.value.from);
@@ -16579,11 +16599,34 @@ var ModelHost = class _ModelHost {
    * to `from.done` once.
    */
   sessionCommand(instance, session2, cmd, from) {
-    const h2 = this.sessions.get(keyOf2(instance, session2));
-    if (!h2) return from.done(rejection(GONE2, this.ended.has(keyOf2(instance, session2)) ? "the session has ended" : "no such session"));
+    const key2 = keyOf2(instance, session2);
+    const h2 = this.sessions.get(key2) ?? (cmd.body.case === "action" ? this.successor(key2) : void 0);
+    if (!h2) return from.done(rejection(GONE2, this.ended.has(key2) ? "the session has ended" : "no such session"));
     this.run(h2, cmd, from);
   }
+  /**
+   * The live session that took an ended one's place, through any that
+   * took its place in turn. Found by its ID: an agent that runs one
+   * adapter per session (Antigravity's) has it in another instance, which
+   * may have come only after the end.
+   */
+  successor(key2) {
+    const seen = /* @__PURE__ */ new Set();
+    for (let k2 = key2; !seen.has(k2); ) {
+      seen.add(k2);
+      const to = this.replaced.get(k2);
+      if (to === void 0) return void 0;
+      const instance = k2.slice(0, k2.indexOf("\n"));
+      const live = this.sessions.get(keyOf2(instance, to)) ?? [...this.sessions.values()].find((x2) => x2.session === to);
+      if (live) return live;
+      const next = [...this.replaced.keys()].find((x2) => x2.slice(x2.indexOf("\n") + 1) === to);
+      if (next === void 0) return void 0;
+      k2 = next;
+    }
+    return void 0;
+  }
   run(h2, cmd, from) {
+    const asked = { cmd, from };
     const accepted2 = this.o.accepted;
     if (accepted2) {
       const given = cmd;
@@ -16679,7 +16722,7 @@ ${att.ref}`;
       }
     }
     const id = ++this.nextId;
-    const p2 = { held: h2, adapter: h2.adapter, id, waiters: [from.done], dedupe, answer, uploads };
+    const p2 = { held: h2, adapter: h2.adapter, id, waiters: [from.done], dedupe, answer, uploads, ...asked };
     this.pending.set(id, p2);
     if (dedupe) this.waiting.set(dedupe, p2);
     if (answer) h2.answering.set(answer, id);
@@ -19399,7 +19442,7 @@ import { randomBytes as randomBytes6 } from "node:crypto";
 import { homedir as homedir9, hostname as hostname3 } from "node:os";
 
 // extension/src/pircd/pending.ts
-var WAIT_MS2 = 1e4;
+var WAIT_MS2 = 2e3;
 var READ_MS = 3e3;
 var GIVE_UP_MS = 15 * 6e4;
 var KEEP_MS = 60 * 6e4;
@@ -21399,7 +21442,8 @@ function quitCommand(idempotencyKey = randomBytes5(16).toString("hex")) {
 }
 
 // extension/src/relocate.ts
-import { execFile as execFile4 } from "node:child_process";
+import { execFile as execFile4, execFileSync as execFileSync2 } from "node:child_process";
+import { readFileSync as readFileSync12 } from "node:fs";
 import { basename as basename6 } from "node:path";
 var TOOL_MS2 = 5e3;
 var QUIT_MS = 5e3;
@@ -21493,12 +21537,7 @@ var Relocator = class {
   // --- Stopping -------------------------------------------------------------
   alive(pid) {
     if (this.o.alive) return this.o.alive(pid);
-    try {
-      process.kill(pid, 0);
-      return true;
-    } catch (e) {
-      return e.code === "EPERM";
-    }
+    return running2(pid);
   }
   async gone(pid, ms3) {
     for (let t2 = 0; t2 < ms3; t2 += POLL_MS) {
@@ -21523,7 +21562,7 @@ var Relocator = class {
       }
       if (await this.gone(pid, ms3)) return;
     }
-    throw new Error("the agent did not stop");
+    throw new Error(`the agent did not stop${psOf(pid)}`);
   }
   // --- Restart --------------------------------------------------------------
   /** Starts the agent again in its pane, as `shape` found it before it stopped; the pane it runs in. */
@@ -21570,6 +21609,30 @@ var Relocator = class {
     return terminal(g2.kind).startIn(this.tools({ ...base }), g2, s2, name);
   }
 };
+function running2(pid) {
+  try {
+    process.kill(pid, 0);
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+  return !zombie(pid);
+}
+function zombie(pid) {
+  try {
+    if (process.platform === "linux") return /^\d+ \(.*\) Z/s.test(readFileSync12(`/proc/${pid}/stat`, "utf8"));
+    return execFileSync2("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8", timeout: 2e3 }).trim().startsWith("Z");
+  } catch {
+    return false;
+  }
+}
+function psOf(pid) {
+  try {
+    const out = execFileSync2("ps", ["-o", "stat=,ppid=,comm=", "-p", String(pid)], { encoding: "utf8", timeout: 2e3 }).trim().replace(/\s+/g, " ");
+    return out ? ` (ps: ${out})` : "";
+  } catch {
+    return "";
+  }
+}
 
 // extension/src/pircd/selfrelay.ts
 var LINGER_MS = 5e3;
@@ -22357,8 +22420,20 @@ ${who}
         if (this.current(pi.instanceId) !== pi || this.mode !== 1 /* CARRIED */) return;
         return this.hosted?.broadcast(k2.value.sessionId, k2.value.message, pi.instanceId);
       case "report": {
-        this.o.machine?.reported(pi, toReport(k2.value));
-        if (this.o.machine?.announcing) this.announceOwn();
+        const m2 = this.o.machine;
+        const was = m2?.defaultLauncher(this.newestReport());
+        m2?.reported(pi, toReport(k2.value));
+        const now = m2?.defaultLauncher(this.newestReport());
+        if (m2 && now !== was) {
+          this.o.log(`the default launcher is now ${now || "none"}, was ${was || "none"}`);
+          this.service.changed();
+          this.model.computerChanged();
+          for (const key2 of this.derived.keys()) {
+            const [instance, session2] = key2.split("\n");
+            this.announceModel(instance, session2);
+          }
+        }
+        if (m2?.announcing) this.announceOwn();
         return;
       }
       case "reply": {
@@ -22666,7 +22741,7 @@ var SelfHosted = class {
 
 // extension/src/pircd/server.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
-import { appendFileSync as appendFileSync2, readFileSync as readFileSync12, renameSync as renameSync9, statSync as statSync10, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync13, renameSync as renameSync9, statSync as statSync10, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
 import { createServer } from "node:net";
 import { join as join15 } from "node:path";
 var PING_MS = 15e3;
@@ -22983,7 +23058,7 @@ var Pircd = class {
 };
 function keptInstance(path2) {
   try {
-    const v3 = readFileSync12(path2, "utf8").trim();
+    const v3 = readFileSync13(path2, "utf8").trim();
     if (/^[0-9a-f]{16}$/.test(v3)) return v3;
   } catch {
   }
@@ -23009,7 +23084,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.114" : "dev";
+var VERSION = true ? "0.7.1-test.120" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
