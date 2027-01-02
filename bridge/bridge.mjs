@@ -26940,7 +26940,7 @@ async function codexTerminal(pid, env) {
 
 // extension/src/codex/bridge.ts
 var SELF2 = agent("codex");
-var VERSION = true ? "0.7.1-test.120" : "dev";
+var VERSION = true ? "0.7.1-test.121" : "dev";
 var HERE = dirname7(fileURLToPath(import.meta.url));
 var CODEX_HOME = process.env.CODEX_HOME || join12(homedir7(), ".codex");
 var LEFT_MS = 1e4;
